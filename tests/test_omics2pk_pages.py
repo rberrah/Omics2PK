@@ -140,12 +140,16 @@ class Omics2PKPagesTests(unittest.TestCase):
             "https://rberrah.github.io/stats/",
             "https://rberrah.github.io/Omics2PK/?lang=fr",
             "https://rberrah.github.io/pgx/?lang=fr",
+            "https://rberrah.github.io/aih/?lang=fr",
+            "https://rberrah.github.io/biomarkers/?lang=fr",
         ])
         for page in ("index.html","ecosystem/index.html","disciplines/index.html"):
             html=(self.root/page).read_text(encoding="utf-8")
             group=html.split('data-testid="goal-disciplines"',1)[1].split('</details>',1)[0]
             positions=[group.index('href="'+url+'"') for url in urls]
             self.assertEqual(positions,sorted(positions))
+            self.assertEqual(group.count('href="'),len(urls))
+            self.assertEqual(group.count('data-ecosystem-localized="true"'),sum(row["localized"] for row in expected))
         ecosystem=(self.root/"ecosystem/index.html").read_text(encoding="utf-8")
         self.assertIn('data-testid="ecosystem-links"',ecosystem)
         self.assertIn('../demo/',ecosystem)
