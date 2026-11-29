@@ -20,6 +20,9 @@
   function setLanguage(value) {
     const lang = languages.includes(value) ? value : 'fr';
     root.lang = lang;
+    nav?.setAttribute('aria-label', lang === 'fr' ? 'Navigation principale' : 'Main navigation');
+    burger?.setAttribute('aria-label', lang === 'fr' ? 'Menu de navigation' : 'Navigation menu');
+    document.querySelector('.language-toggle')?.setAttribute('aria-label', lang === 'fr' ? 'Langue' : 'Language');
     document.querySelectorAll('[data-fr][data-en]').forEach(el => {
       el.textContent = el.getAttribute('data-' + lang);
     });

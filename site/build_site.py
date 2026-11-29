@@ -46,6 +46,7 @@ LUCIDE = {
     "analyze": '<path d="M12 16v5"/><path d="M16 14.639V21"/><path d="M20 10.656V21"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18.463V21"/><path d="M8 14.656V21"/>',
     "disciplines": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
     "resources": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+    "explore": '<path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/>',
     "down": '<path d="m6 9 6 6 6-6"/>',
 }
 
@@ -60,10 +61,12 @@ def nav(base,page):
       ("learn","Apprendre","Learn",[
          ("game/","Omics2PK Game","Omics2PK Game",False),
          ("guide/","Cours","Learn",False),
-         ("practice/","Exercices","Practice",False),
+         ("practice/","Exercices","Practice",False)
+      ]),
+      ("explore","Explorer","Explore",[
          ("demo/","Illustrations","Explore",False)
       ]),
-      ("analyze","Analyze","Analyze",[
+      ("analyze","Analyser","Analyze",[
          ("analyze/","En cours de développement","In development",False)
       ]),
       ("disciplines","Écosystème","Ecosystem",[]),
@@ -77,7 +80,7 @@ def nav(base,page):
     for key,fr,en,links in groups:
         inner=ecosystem_links() if key=="disciplines" else "".join(a(path,lfr,len_,base=base,external=ext) for path,lfr,len_,ext in links)
         details.append('<details class="goal" name="site-objective" data-testid="goal-'+key+'">'
-          '<summary'+(' class="active"' if (page==key or (key=="learn" and page in ("demo","guide","learn","game","practice")) or (key=="disciplines" and page=="ecosystem")) else '')+'>'+lucide(key,16)
+          '<summary'+(' class="active"' if (page==key or (key=="learn" and page in ("guide","learn","game","practice")) or (key=="explore" and page=="demo") or (key=="disciplines" and page=="ecosystem")) else '')+'>'+lucide(key,16)
           +t(fr,en)+lucide("down",13)+'</summary><div class="goal-links">'+inner+'</div></details>')
     return ('<header class="site-header"><a class="logo" href="'+base+'" data-testid="logo-link">'
         '<span class="mark" aria-hidden="true">oP</span><span class="word">Omics<em>2PK</em></span></a>'
