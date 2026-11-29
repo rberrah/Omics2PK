@@ -40,11 +40,17 @@ class Omics2PKPagesTests(unittest.TestCase):
     def test_pages_keep_shared_navigation_and_learn_subpages(self):
         for page in self.pages():
             html=(self.root/page).read_text(encoding="utf-8")
-            self.assertEqual(html.count('<details class="goal"'),4,page)
-            for goal in ("learn","analyze","disciplines","resources"):
+            self.assertEqual(html.count('<details class="goal"'),5,page)
+            for goal in ("learn","explore","analyze","disciplines","resources"):
                 self.assertIn('data-testid="goal-'+goal+'"',html,page)
             self.assertIn('data-fr="Apprendre"',html,page)
-            self.assertIn('data-fr="Analyze"',html,page)
+            self.assertIn('data-fr="Analyser"',html,page)
+            self.assertIn('data-fr="Explorer"',html,page)
+            learn=html.split('data-testid="goal-learn"',1)[1].split('</details>',1)[0]
+            explore=html.split('data-testid="goal-explore"',1)[1].split('</details>',1)[0]
+            self.assertEqual(len(re.findall(r'<a\b',learn)),3,page)
+            self.assertNotIn('demo/',learn,page)
+            self.assertIn('demo/',explore,page)
             self.assertIn('data-fr="Écosystème"',html,page)
             self.assertIn('data-fr="Ressources"',html,page)
             for fr,en in (("Cours","Learn"),("Exercices","Practice"),("Illustrations","Explore"),("Omics2PK Game","Omics2PK Game")):
@@ -133,6 +139,7 @@ class Omics2PKPagesTests(unittest.TestCase):
             "https://rberrah.github.io/multiomics/?lang=fr",
             "https://rberrah.github.io/stats/",
             "https://rberrah.github.io/Omics2PK/?lang=fr",
+            "https://rberrah.github.io/pgx/?lang=fr",
         ])
         for page in ("index.html","ecosystem/index.html","disciplines/index.html"):
             html=(self.root/page).read_text(encoding="utf-8")
