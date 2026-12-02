@@ -47,6 +47,10 @@ try{
   await choice('target','pk').click();await go.click();await stage(1);
   await choice('timing','postdose').click();assert.ok(await go.isDisabled());await choice('timing','predose').click();await go.click();await stage(2);
   await choice('fold','all').click();assert.ok(await go.isDisabled());await choice('fold','local').click();await go.click();await stage(3);
+  const metrics=page.locator('.case-metrics > table');
+  assert.equal(await metrics.getAttribute('tabindex'),'0');
+  assert.ok(await metrics.locator('caption').isVisible());
+  await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
   assert.ok(await go.isDisabled());await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
   await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();assert.ok(await page.locator('#game-metformin-clr').isChecked());assert.ok(await go.isEnabled());
   await go.click();await stage(4);await choice('conclusion','equivalent').click();assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);
