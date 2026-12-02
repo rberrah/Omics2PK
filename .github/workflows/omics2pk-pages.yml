@@ -17,7 +17,7 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -34,6 +34,20 @@ jobs:
           node site/scripts/bundle_fonts.mjs site/dist
       - name: Validate menu parity, links, theme, FR/EN and no clinical overclaims
         run: python -m unittest discover -s tests -p 'test_omics2pk_pages.py' -v
+      - name: Verify metformin progression contract
+        run: node site/scripts/test_metformin_game.mjs
+      - name: Qualify actual served metformin journey in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/omics2pk-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/omics2pk-browser/node_modules/.bin/playwright" install --with-deps chromium
+          OMICS2PK_BROWSER_DIR="$RUNNER_TEMP/omics2pk-browser" node site/scripts/test_metformin_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: omics2pk-metformin-browser-evidence
+          path: site/browser-evidence
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify bundled three original PMx families are real local WOFF2 fonts
         run: |
           test -f site/dist/index.html
