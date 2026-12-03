@@ -42,21 +42,53 @@ try{
    await page.screenshot({path:resolve(output,[width,lang,theme,i].join('-')+'.png'),animations:'disabled'});
    assert.deepEqual(violations,[]);
   }
+  const run=page.locator('[data-case-run]'),freeze=page.locator('[data-case-validate]'),reveal=page.locator('[data-case-reveal]');
+  const sim=page.locator('[data-case-sim-output]'),real=page.locator('[data-case-real]');
+  const cell=k=>page.locator('[data-sim="'+k+'"]');
+  async function evidenceAt(name){
+   const audit=await new AxeBuilder({page}).include('[data-testid=metformin-case]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
+   evidence.push({width,lang,theme,step:name,violations});
+   await page.screenshot({path:resolve(output,[width,lang,theme,name].join('-')+'.png'),animations:'disabled'});
+   assert.deepEqual(violations,[]);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
+  }
   await page.goto(origin+'/game/?lang='+lang);await page.locator('[data-case-map][aria-current=step]').waitFor();
-  await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isDisabled());
-  await choice('target','pk').click();await go.click();await stage(1);
-  await choice('timing','postdose').click();assert.ok(await go.isDisabled());await choice('timing','predose').click();await go.click();await stage(2);
-  await choice('fold','all').click();assert.ok(await go.isDisabled());await choice('fold','local').click();await go.click();await stage(3);
-  const metrics=page.locator('.case-metrics > table');
-  assert.equal(await metrics.getAttribute('tabindex'),'0');
-  assert.ok(await metrics.locator('caption').isVisible());
+  await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isEnabled());await go.click();
+  await stage(1);await choice('timing','postdose').click();assert.ok(await go.isEnabled());await go.click();
+  await stage(2);await choice('baseline','mean').click();await choice('fold','all').click();await choice('signal','null').click();await go.click();
+  await stage(3);assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
+  assert.ok(await sim.isVisible());assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
+  assert.match(await cell('external-delta').innerText(),/Non ouverte|Not opened/);
+  await freeze.click();assert.match(await cell('external-delta').innerText(),/Indisponible|Unavailable/);
+  assert.match(await page.locator('[data-case-sim-feedback]').innerText(),/PD|post-dose|postdose/);
+  await evidenceAt('postdose-invalid');await reveal.click();assert.ok(await real.isVisible());assert.ok(await go.isEnabled());
+  // Recovery: change upstream decisions and compare the preserved strategy history.
+  await prev.click();await prev.click();await prev.click();await choice('target','auc').click();await go.click();
+  await choice('timing','predose').click();await go.click();await choice('baseline','clinical').click();await choice('fold','all').click();await go.click();
+  assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
+  const cv=await cell('cv-delta').innerText();assert.ok(parseFloat(cv)<0);
+  await freeze.click();const ext=await cell('external-delta').innerText();assert.ok(parseFloat(ext)>0);
+  assert.equal(await page.locator('[data-case-history-rows] tr').count(),2);
+  await evidenceAt('global-selection');
+  // Locale/theme and reload must preserve data and frozen validation.
+  await page.locator('[data-set-lang="'+(lang==='fr'?'en':'fr')+'"]').click();assert.equal(await cell('cv-delta').innerText(),cv);
+  await page.locator('[data-testid="theme-toggle"]').click();assert.equal(await cell('external-delta').innerText(),ext);
+  await page.locator('[data-set-lang="'+lang+'"]').click();
+  await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();
+  assert.equal(await cell('external-delta').innerText(),ext);assert.ok(await freeze.isDisabled());
+  await prev.click();await choice('fold','local').click();await go.click();await run.click();assert.ok(parseFloat(await cell('cv-delta').innerText())>0);await freeze.click();
+  assert.equal(await page.locator('[data-case-history-rows] tr').count(),3);
+  await evidenceAt('local-selection');
+  await reveal.click();const metrics=real.locator('.case-metrics > table');
+  assert.equal(await metrics.getAttribute('tabindex'),'0');assert.ok(await metrics.locator('caption').isVisible());
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
-  assert.ok(await go.isDisabled());await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
+  await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
   await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();assert.ok(await page.locator('#game-metformin-clr').isChecked());assert.ok(await go.isEnabled());
-  await go.click();await stage(4);await choice('conclusion','equivalent').click();assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);
+  await evidenceAt('real-evidence');await go.click();await stage(4);await choice('conclusion','equivalent').click();assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);
   assert.ok(await page.getByTestId('metformin-report').isVisible());assert.ok(await go.isDisabled());
-  await prev.click();await prev.click();await prev.click();await choice('fold','all').click();assert.ok(await go.isDisabled());
-  await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isDisabled());
+  await page.locator('[data-case-reset]').click();await stage(0);assert.ok(await go.isDisabled());
+  await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isEnabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
   await page.locator('label[for=game-metformin-clr]').click();await go.click();await choice('conclusion','uncertain').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());
   assert.deepEqual(errors,[]);await context.close();
  }
