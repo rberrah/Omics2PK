@@ -165,3 +165,51 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .case-workspace button[aria-pressed=true]{border:2px solid var(--accent-pk);font-weight:650}.case-actions [data-case-next]:not(:disabled){background:var(--accent-pk);color:var(--bg-primary);font-weight:700}
 .case-workspace button:disabled{opacity:.55;cursor:not-allowed}.case-feedback p{border-left:3px solid var(--accent-pk);padding:.6rem;background:var(--bg-primary)}
 .case-metrics table{width:100%;table-layout:fixed;font-size:clamp(.72rem,2.4vw,.92rem);overflow-wrap:anywhere}.case-metrics th,.case-metrics td{padding:.5rem;text-align:left}.case-metrics caption{white-space:normal;text-align:left;font-weight:600;padding:.5rem 0}.case-metrics table:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Scoped metformin investigation: visual distinction from the frozen real benchmark. */
+.case-stage [data-case-simulation],.case-stage [data-case-real]{border-top:2px solid var(--border-strong);padding-top:.8rem;margin-top:1rem}
+.case-stage [data-case-sim-output]{margin-top:1rem}
+.case-delta-plot{margin:.8rem 0 1rem;padding:.7rem;border:1px solid var(--border-strong);border-radius:5px;background:var(--bg-primary);font-size:.875rem}
+.case-delta-plot p{margin:.4rem 0}.case-delta-plot [data-case-plot-row]{margin:.6rem 0}.case-delta-plot .ci-track{margin:.35rem 0}
+.case-stage [data-case-history-rows] td:first-child{width:50%;font-size:.8rem}
+
+.case-stage .case-justification{margin:1rem 0}.case-justification label{display:block;font-weight:600}.case-justification textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;color:var(--text-primary);background:var(--bg-primary);border:1px solid var(--border-strong);border-radius:5px;padding:.7rem;resize:vertical}.case-stage [data-case-justification-text]{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Metformin investigation: preserve readable comparisons at narrow widths. */
+.case-workspace .case-metrics table,.case-workspace .metformin-explore table{display:table;table-layout:fixed;width:100%;white-space:normal;overflow-wrap:normal}
+.case-workspace .case-metrics th,.case-workspace .case-metrics td,.case-workspace .metformin-explore th,.case-workspace .metformin-explore td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.case-workspace [data-case-history-rows] td:first-child{width:50%;overflow-wrap:break-word}
+.case-workspace .case-mission{font-size:var(--text-base);line-height:1.55;color:var(--text-secondary)}
+@media(max-width:600px){
+ .case-workspace .case-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+ .case-workspace .case-map li{padding:.4rem;font-size:.72rem;line-height:1.35;min-width:0}
+ .case-workspace .case-metrics table,.case-workspace .metformin-explore table{font-size:.72rem}
+ .case-workspace .case-metrics th,.case-workspace .case-metrics td,.case-workspace .metformin-explore th,.case-workspace .metformin-explore td{padding:.35rem .2rem}
+ .case-workspace [data-case-history-rows] td:first-child{font-size:.72rem}
+}
+
+/* The concluding report is sequential reasoning, not a two-column icon callout. */
+.case-workspace [data-testid="metformin-report"]{grid-template-columns:minmax(0,1fr);gap:.65rem;overflow-wrap:anywhere}
+.case-workspace [data-testid="metformin-report"] p{margin:0}
+.case-workspace [data-testid="metformin-report"]>strong{margin-top:.4rem}
+
+/* Coordinator pilot refinement: compact progress, readable individual numbers,
+ * optional detail, and actual viewport clearance below the sticky header. */
+.case-workspace .case-disclosure{margin:1rem 0;border:1px solid var(--border-strong);border-radius:5px;padding:.65rem;background:var(--bg-primary)}
+.case-workspace .case-disclosure summary{cursor:pointer;min-height:44px;display:list-item;padding:.5rem;font-weight:650}
+.case-workspace .case-numeric th:first-child{width:24%}
+.case-workspace .case-numeric td{font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
+.case-workspace .case-numeric th{overflow-wrap:normal;word-break:normal}
+.case-workspace [data-case-sim-status],.case-workspace [data-case-validation-note],.case-workspace [data-case-real]{scroll-margin-top:calc(var(--header-h) + 32px)}
+.case-workspace .case-disclosure .case-metrics table{margin:.5rem 0}
+.case-workspace .case-disclosure [data-case-history-rows] td:first-child{font-size:.875rem;overflow-wrap:normal}
+.case-workspace .case-disclosure [data-case-history-rows] td:not(:first-child){font-variant-numeric:tabular-nums;overflow-wrap:normal}
+@media(max-width:600px){
+ .case-workspace .case-map{display:block;margin:.5rem 0}
+ .case-workspace .case-map li:not([aria-current=step]){display:none}
+ .case-workspace .case-map li[aria-current=step]{padding:.4rem .6rem;font-size:.8rem}
+ .case-workspace .case-numeric{font-size:.8rem}
+ .case-workspace .case-numeric th,.case-workspace .case-numeric td{padding:.35rem .2rem}
+ .case-workspace .case-disclosure [data-case-history-rows] td:first-child{font-size:.75rem}
+ .case-workspace .case-disclosure [data-case-history-rows] td:not(:first-child){font-size:.72rem}
+}
