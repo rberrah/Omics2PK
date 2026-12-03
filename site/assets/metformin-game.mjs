@@ -1,8 +1,8 @@
 import {simulate} from './metformin-simulation.mjs';
-const groups=[['target'],['timing'],['baseline','fold','signal'],[],['conclusion'],[]];
-const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],fold:['local','all'],signal:['null','present'],conclusion:['gain','equivalent','uncertain']};
+const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['conclusion'],[]];
+const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],conclusion:['gain','equivalent','uncertain']};
 const endpoints=['auc','clr'];
-const planKeys=['target','timing','baseline','fold','signal'];
+const planKeys=['target','timing','baseline','preprocess','fold','signal'];
 const planOf=a=>Object.fromEntries(planKeys.map(k=>[k,a[k]]));
 const planId=a=>JSON.stringify(planOf(a));
 const validPlan=a=>a&&planKeys.every(k=>options[k].includes(a[k]));
@@ -45,7 +45,7 @@ export function mount(root,win=window){
  const get=q=>root.querySelector(q);
  const next=get('[data-case-next]'),prev=get('[data-case-back]'),reset=get('[data-case-reset]');
  const radios=[...root.querySelectorAll('.metformin-choice')],remaining=get('[data-case-remaining]'),review=get('[data-case-review]');
- const storageKey=mode=>'o2pk-metformin-v3-'+mode;
+ const storageKey=mode=>'o2pk-metformin-v4-'+mode;
  const modeFromHash=()=>win.location.hash==='#interpret-results'?'review':'study';
  const read=mode=>{try{return restore(JSON.parse(win.localStorage.getItem(storageKey(mode))||'null'),mode)}catch{return restore(null,mode)}};
  let state=read(modeFromHash()),cacheKey='',cached=null;
@@ -90,6 +90,7 @@ export function mount(root,win=window){
    }
    const a=state.answers,fr=[],en=[];
    if(a.target==='glucose'){fr.push('Une AUC glycémique est une cible PD, pas une cible PK. Le calcul porte sur une réponse fictive distincte : même une bonne prédiction ne répond pas à la question PK.');en.push('Glucose AUC is a PD, not PK, endpoint. The calculation uses a distinct fictional response: even good prediction does not answer the PK question.');}
+   if(a.preprocess==='raw'){fr.push('La covariance et la pénalisation dépendent de l’échelle : une intensité très variable peut dominer la sélection sans être plus informative. Comparez au centrage-réduction.');en.push('Covariance and penalization depend on scale: a high-variance intensity can dominate selection without being more informative. Compare with centering and scaling.');}
    if(a.fold==='all'){fr.push('La sélection globale a utilisé les résultats des 32 sujets, y compris les sujets tests : le score LOPO est contaminé.');en.push('Global selection used all 32 outcomes, including held-out people: the LOPO score is contaminated.');}
    if(a.timing==='postdose'){fr.push('Le signal post-dose est une conséquence simulée de la cible. Il est indisponible avant la dose : aucune validation prospective de cette stratégie.');en.push('The postdose signal is a simulated consequence of the target. It is unavailable before dosing: no prospective validation of this strategy.');}
    if(a.baseline==='mean'){fr.push('Une moyenne est une référence faible ; un gain ne démontre pas une valeur ajoutée sur une référence clinique.');en.push('A mean is a weak baseline; improvement does not establish added value over a clinical reference.');}
@@ -99,6 +100,9 @@ export function mount(root,win=window){
    bilingual(get('[data-case-sim-status]'),'Calcul reproductible sur sujets fictifs, aucune donnée clinique.','Reproducible calculation on fictional subjects, no clinical data.');
    bilingual(get('[data-case-sim-feedback]'),fr.join(' '),en.join(' '));
    const labels=planLabel(a);bilingual(get('[data-case-sim-plan]'),labels[0],labels[1]);
+   const marker=r.selected===96?'B/C':'M'+String(r.selected+1).padStart(2,'0');
+   const stability=r.selectionStability+'/32';
+   bilingual(get('[data-case-signature]'),'Signature fictive sur le développement complet : '+marker+'. Retrouvée dans '+stability+' plis'+(a.fold==='all'?' (imposée globalement, ce n’est pas une preuve de stabilité).':'.'),'Fictional signature on full development data: '+marker+'. Recovered in '+stability+' folds'+(a.fold==='all'?' (globally imposed, not evidence of stability).':'.'));
    bilingual(get('[data-case-validation-note]'),state.validated?'Stratégie gelée pour cette expérience. Toute révision après ouverture est une analyse de sensibilité.':'Évaluez le développement, puis gelez votre stratégie avant de consulter la validation indépendante.',state.validated?'Strategy frozen for this experiment. Any revision after opening is a sensitivity analysis.':'Evaluate development, then freeze your strategy before opening independent validation.');
   }
   const history=get('[data-case-history]'),body=get('[data-case-history-rows]');
