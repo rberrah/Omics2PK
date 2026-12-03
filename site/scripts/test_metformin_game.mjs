@@ -1,15 +1,41 @@
 import assert from 'node:assert/strict';
-import {restore,choose,view,advance,back,canAdvance} from '../assets/metformin-game.mjs';
-let n=0;const ck=(a,b)=>{assert.deepEqual(a,b);n++};
+import {simulate} from '../assets/metformin-simulation.mjs';
+import {restore,choose,view,run,validate,reveal,advance,back,canAdvance,results} from '../assets/metformin-game.mjs';
+let n=0;const ck=(a,b)=>{assert.deepEqual(a,b);n++};const ok=a=>{assert.ok(a);n++};
+for(const target of ['auc','clr','glucose'])for(const baseline of ['clinical','mean'])for(const fold of ['local','all'])for(const timing of ['predose','postdose'])for(const signal of ['null','present']){
+ const plan={target,baseline,fold,timing,signal},r=simulate(plan);
+ ck(r,simulate(plan));
+ ck(r.cv.n,32);ck(r.external===null,timing==='postdose');
+ if(r.external)ck(r.external.n,96);
+ for(const v of [r.cv,r.external].filter(Boolean)){
+  ok(v.mae.every(Number.isFinite)&&v.rmse.every(Number.isFinite)&&Number.isFinite(v.delta));
+  ok(v.interval[0]<=v.interval[1]);
+  ok(Math.abs(v.delta-(v.mae[1]-v.mae[0]))<1e-10);
+  ok(v.rmse.every((x,j)=>x+1e-10>=v.mae[j]));
+ }
+ const closed=simulate({...plan,independent:false});ck(closed.external,null);ck(closed.cv,r.cv);
+}
+const global=simulate({fold:'all'}),local=simulate({fold:'local'}),signal=simulate({signal:'present'});
+ok(global.cv.delta<0&&global.external.delta>0);
+ok(local.cv.delta>global.cv.delta);ck(local.external,global.external);
+ok(signal.external.delta<0&&signal.selected===0);
 let s=restore(null);ck(s.step,0);ck(canAdvance(s),false);
-s=choose(s,'target','glucose');ck(advance(s).step,0);s=choose(s,'target','pk');s=advance(s);ck(s.step,1);
-s=choose(s,'timing','postdose');ck(advance(s).step,1);s=choose(s,'timing','predose');s=advance(s);ck(s.step,2);
-s=choose(s,'fold','all');ck(advance(s).step,2);s=choose(s,'fold','local');s=advance(s);ck(s.step,3);
-s=view(s,'auc');ck(advance(s).step,3);s=view(s,'clr');ck(s.seen,['auc','clr']);ck(s.endpoint,'clr');s=advance(s);ck(s.step,4);
-for(const value of ['gain','equivalent']){s=choose(s,'conclusion',value);ck(advance(s).step,4)}
-s=choose(s,'conclusion','uncertain');s=advance(s);ck(s.step,5);ck(restore(JSON.parse(JSON.stringify(s))).step,5);
-s=back(back(back(s)));ck(s.step,2);s=choose(s,'fold','all');ck(s.seen,[]);ck(s.answers.conclusion,undefined);ck(advance(s).step,2);
-ck(restore({step:5,answers:{target:'glucose'},seen:['auc','clr']}).step,0);
-ck(restore({step:5,answers:{target:'pk',timing:'predose',fold:'local',conclusion:'uncertain'},seen:['auc']}).step,3);
-let r=restore(null,'review');ck(r.step,3);ck(back(r).step,3);r=view(view(r,'auc'),'clr');r=advance(r);r=choose(r,'conclusion','uncertain');r=advance(r);ck(r.step,5);ck(restore(r,'review').step,5);ck(restore(r).step,0);
-ck(choose(r,'target','pk'),r);ck(view(r,'auc'),r);console.log(n+' metformin journey contract assertions passed');
+s=choose(s,'target','glucose');s=advance(s);ck(s.step,1);
+s=choose(s,'timing','postdose');s=advance(s);ck(s.step,2);
+s=choose(s,'baseline','mean');s=choose(s,'fold','all');ck(canAdvance(s),false);
+s=choose(s,'signal','null');s=advance(s);ck(s.step,3);
+ck(s.ran,false);ck(reveal(s),s);ck(validate(s),s);
+s=run(s);ck(s.ran,true);ck(results(s).external,null);ck(s.validated,false);ck(canAdvance(s),false);
+s=validate(s);ck(s.validated,true);ck(s.history.length,1);ck(results(s).external,null);
+s=reveal(s);ck(s.revealed,true);ck(canAdvance(s),false);s=view(s,'auc');ck(canAdvance(s),true);
+s=advance(s);ck(s.step,4);s=choose(s,'conclusion','equivalent');ck(canAdvance(s),false);
+s=choose(s,'conclusion','uncertain');s=advance(s);ck(s.step,5);
+ck(restore(JSON.parse(JSON.stringify(s))),s);
+s=back(back(back(back(back(s)))));ck(s.step,0);s=choose(s,'target','auc');ck(s.ran,false);ck(s.revealed,false);ck(s.answers.conclusion,undefined);ck(s.history.length,1);
+s=advance(s);s=choose(s,'timing','predose');s=advance(s);s=choose(s,'baseline','clinical');s=advance(s);s=run(s);s=validate(s);ck(s.history.length,2);ok(results(s).external.delta>0);
+s=back(s);s=choose(s,'fold','local');ck(s.history.length,2);ck(s.validated,false);ck(s.ran,false);
+s=advance(s);s=validate(run(s));ck(s.history.length,3);s=reveal(s);s=view(s,'auc');s=advance(s);s=choose(s,'conclusion','uncertain');s=advance(s);ck(s.step,5);
+ck(restore({step:5,answers:{target:'glucose'},history:[{target:'fake'}],ran:true,validated:true,revealed:true,seen:['auc']}).step,1);
+ck(restore(null).history,[]);
+let r=restore(null,'review');ck(r.step,3);ck(r.revealed,true);ck(back(r).step,3);ck(run(r),r);r=view(r,'clr');r=advance(r);r=choose(r,'conclusion','uncertain');r=advance(r);ck(r.step,5);ck(restore(r,'review'),r);ck(restore(r).step,0);ck(r.history,[]);
+console.log(n+' metformin investigation and simulation assertions passed');
