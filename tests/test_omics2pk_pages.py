@@ -191,7 +191,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertEqual(game.count('data-case-stage="'),6)
         self.assertIn('data-testid="metformin-case"',game)
         self.assertIn('assets/metformin-game.mjs',game)
-        self.assertEqual(game.count('data-case-choice="'),14)
+        self.assertEqual(game.count('data-case-choice="'),16)
         for marker in ('data-case-run','data-case-validate','data-case-reveal','data-case-sim-output','data-case-history-rows','data-case-real'):
             self.assertIn(marker,game)
         self.assertIn('TEACHING SIMULATION',game)
