@@ -187,3 +187,8 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
  .case-workspace .case-metrics th,.case-workspace .case-metrics td,.case-workspace .metformin-explore th,.case-workspace .metformin-explore td{padding:.35rem .2rem}
  .case-workspace [data-case-history-rows] td:first-child{font-size:.72rem}
 }
+
+/* The concluding report is sequential reasoning, not a two-column icon callout. */
+.case-workspace [data-testid="metformin-report"]{grid-template-columns:minmax(0,1fr);gap:.65rem;overflow-wrap:anywhere}
+.case-workspace [data-testid="metformin-report"] p{margin:0}
+.case-workspace [data-testid="metformin-report"]>strong{margin-top:.4rem}
