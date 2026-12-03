@@ -56,7 +56,7 @@ try{
   await page.goto(origin+'/game/?lang='+lang);await page.locator('[data-case-map][aria-current=step]').waitFor();
   await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isEnabled());await go.click();
   await stage(1);await choice('timing','postdose').click();assert.ok(await go.isEnabled());await go.click();
-  await stage(2);await choice('baseline','mean').click();await choice('fold','all').click();await choice('signal','null').click();await go.click();
+  await stage(2);await choice('baseline','mean').click();await choice('preprocess','scaled').click();await choice('fold','all').click();await choice('signal','null').click();await go.click();
   await stage(3);assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
   assert.ok(await sim.isVisible());assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
   assert.match(await cell('external-delta').innerText(),/Non ouverte|Not opened/);assert.ok(await page.locator('[data-case-plot-row="external"]').isHidden());
@@ -81,6 +81,10 @@ try{
   await prev.click();await choice('fold','local').click();await go.click();await run.click();assert.ok(parseFloat(await cell('cv-delta').innerText())>0);await freeze.click();
   assert.equal(await page.locator('[data-case-history-rows] tr').count(),3);
   await evidenceAt('local-selection');
+  await prev.click();await choice('signal','present').click();await choice('preprocess','raw').click();await go.click();await run.click();await freeze.click();
+  const rawDelta=parseFloat(await cell('external-delta').innerText());const rawMarker=await page.locator('[data-case-signature]').innerText();await evidenceAt('raw-scale');
+  await prev.click();await choice('preprocess','scaled').click();await go.click();await run.click();await freeze.click();
+  assert.ok(parseFloat(await cell('external-delta').innerText())<rawDelta);assert.notEqual(await page.locator('[data-case-signature]').innerText(),rawMarker);assert.equal(await page.locator('[data-case-history-rows] tr').count(),5);await evidenceAt('scaled-signal');
   await reveal.click();const metrics=real.locator('.case-metrics > table');
   assert.equal(await metrics.getAttribute('tabindex'),'0');assert.ok(await metrics.locator('caption').isVisible());
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
