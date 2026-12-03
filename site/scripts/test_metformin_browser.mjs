@@ -30,12 +30,26 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const go=page.locator('[data-case-next]'),prev=page.locator('[data-case-back]');
   const choice=(k,v)=>page.locator('[data-case-choice="'+k+'"][data-value="'+v+'"]');
+  async function viewport(name,selector){
+   const el=page.locator(selector);await el.waitFor({state:'visible'});
+   await page.waitForFunction(selector=>{
+    const el=document.querySelector(selector),header=document.querySelector('.site-header');
+    if(!el||!header)return false;
+    const r=el.getBoundingClientRect(),h=header.getBoundingClientRect();
+    return r.top>=h.bottom-1&&r.top<innerHeight-24&&r.left>=-1&&r.right<=innerWidth+1;
+   },selector,{timeout:5000});
+   const geometry=await el.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();return {top:r.top,headerBottom:h.bottom,left:r.left,right:r.right,viewport:innerHeight}});
+   evidence.push({width,lang,theme,step:'viewport-'+name,geometry});
+   await page.screenshot({path:resolve(output,[width,lang,theme,'viewport-'+name].join('-')+'.png'),animations:'disabled'});
+  }
   async function stage(i){
    const el=page.locator('[data-case-stage="'+i+'"]');await el.waitFor({state:'visible'});
    assert.equal(await page.locator('[data-case-stage]:visible').count(),1);
    assert.equal(await page.locator('[data-case-map][aria-current=step]').getAttribute('data-case-map'),String(i));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   if(width<=600)assert.equal(await page.locator('[data-case-map]:visible').count(),1);
+   if(i>0)await viewport('stage-'+i,'[data-case-stage="'+i+'"] h2');
    const audit=await new AxeBuilder({page}).include('[data-testid=metformin-case]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
    const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
    evidence.push({width,lang,theme,step:i,violations});
@@ -67,9 +81,9 @@ try{
   await stage(1);await choice('timing','postdose').click();assert.ok(await go.isEnabled());await go.click();
   await stage(2);await choice('baseline','mean').click();await choice('preprocess','scaled').click();await choice('fold','all').click();await choice('signal','null').click();await go.click();
   await stage(3);assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
-  assert.ok(await sim.isVisible());assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
+  assert.ok(await sim.isVisible());await viewport('first-result','[data-case-sim-status]');assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
   assert.match(await cell('external-delta').innerText(),/Non ouverte|Not opened/);assert.ok(await page.locator('[data-case-plot-row="external"]').isHidden());
-  await freeze.click();assert.match(await cell('external-delta').innerText(),/Indisponible|Unavailable/);
+  await freeze.click();await viewport('first-validation','[data-case-validation-note]');assert.match(await cell('external-delta').innerText(),/Indisponible|Unavailable/);
   assert.match(await page.locator('[data-case-sim-feedback]').innerText(),/PD|post-dose|postdose/);
   await evidenceAt('postdose-invalid');await reveal.click();assert.ok(await real.isVisible());assert.ok(await go.isEnabled());
   // Recovery: change upstream decisions and compare the preserved strategy history.
@@ -101,7 +115,9 @@ try{
   const rawDelta=parseFloat(await cell('external-delta').innerText());const rawMarker=await page.locator('[data-case-signature]').innerText();await evidenceAt('raw-scale');
   await prev.click();await choice('preprocess','scaled').click();await go.click();await run.click();await freeze.click();
   assert.ok(parseFloat(await cell('external-delta').innerText())<rawDelta);assert.notEqual(await page.locator('[data-case-signature]').innerText(),rawMarker);assert.equal(await page.locator('[data-case-history-rows] tr').count(),5);await evidenceAt('scaled-signal');await plotCapture('scaled-signal');
-  await reveal.click();const metrics=real.locator('.case-metrics > table');
+  const history=page.locator('details[data-case-history]');assert.equal(await history.getAttribute('open'),null);await history.locator('summary').click();assert.ok(await history.locator('table').isVisible());await evidenceAt('history-expanded');await history.locator('summary').click();assert.ok(await history.locator('table').isHidden());
+  const method=page.locator('details.case-disclosure').filter({has:page.locator('[data-case-sim-plan]')});assert.equal(await method.getAttribute('open'),null);await method.locator('summary').click();assert.ok(await method.locator('[data-case-sim-plan]').isVisible());await method.locator('summary').click();
+  await reveal.click();await viewport('real-results','[data-case-real]');const metrics=real.locator('.case-metrics > table');
   assert.equal(await metrics.getAttribute('tabindex'),'0');assert.ok(await metrics.locator('caption').isVisible());
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
   await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
