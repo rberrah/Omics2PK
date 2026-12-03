@@ -18,7 +18,7 @@ export function restore(raw,mode='study'){
  const seen=revealed?endpoints.filter(e=>Array.isArray(x.seen)&&x.seen.includes(e)):[];
  if(limit===3&&revealed&&seen.length)limit=answers.conclusion==='uncertain'?5:4;
  const min=review?3:0,step=Number.isInteger(x.step)?Math.max(min,Math.min(limit,x.step)):min;
- return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
+ return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
 }
 export function canAdvance(s){
  if(s.step===5)return false;
@@ -30,8 +30,9 @@ export function choose(s,key,value){
  if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value)return s;
  const answers={...s.answers,[key]:value};
  if(s.step<4)delete answers.conclusion;
- return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
+ return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
 }
+export function justify(s,text){return s.step===4&&typeof text==='string'?restore({...s,justification:text.slice(0,1200)},s.mode):s;}
 export function run(s){return s.step===3&&s.mode==='study'?restore({...s,ran:true},s.mode):s;}
 export function validate(s){if(s.step!==3||!s.ran||s.validated)return s;const plan=planOf(s.answers);return restore({...s,validated:true,history:[...s.history.filter(a=>planId(a)!==planId(plan)),plan]},s.mode);}
 export function reveal(s){return s.step===3&&s.validated?restore({...s,revealed:true},s.mode):s;}
@@ -43,6 +44,7 @@ export function mount(root,win=window){
  const panels=[...root.querySelectorAll('[data-case-stage]')],map=[...root.querySelectorAll('[data-case-map]')];
  const buttons=[...root.querySelectorAll('[data-case-choice]')],feedback=[...root.querySelectorAll('[data-case-feedback]')];
  const get=q=>root.querySelector(q);
+ const justification=get('[data-case-justification]');
  const next=get('[data-case-next]'),prev=get('[data-case-back]'),reset=get('[data-case-reset]');
  const radios=[...root.querySelectorAll('.metformin-choice')],remaining=get('[data-case-remaining]'),review=get('[data-case-review]');
  const storageKey=mode=>'o2pk-metformin-v4-'+mode;
@@ -128,10 +130,14 @@ export function mount(root,win=window){
    if(state.answers.target==='glucose'){fr+=' Votre cible initiale ne répond pas à la question PK.';en+=' Your initial endpoint does not answer the PK question.';}
    bilingual(get('[data-case-summary]'),fr,en);
   }
+  if(justification.value!==state.justification)justification.value=state.justification;
+  get('[data-case-justification-report]').hidden=!state.justification.trim();
+  get('[data-case-justification-text]').textContent=state.justification;
   next.disabled=!canAdvance(state);prev.disabled=state.step===(state.mode==='review'?3:0);
   try{win.localStorage.setItem(storageKey(state.mode),JSON.stringify(state))}catch{}
   if(focus){const h=panels[state.step].querySelector('h2');h.focus({preventScroll:true});h.scrollIntoView({block:'start'});}
  };
+ justification.addEventListener('input',()=>{state=justify(state,justification.value);render()});
  buttons.forEach(b=>b.addEventListener('click',()=>{state=choose(state,b.dataset.caseChoice,b.dataset.value);render()}));
  radios.forEach(r=>r.addEventListener('change',()=>{if(r.checked){state=view(state,r.classList.contains('auc')?'auc':'clr');render()}}));
  get('[data-case-run]').addEventListener('click',()=>{state=run(state);render();get('[data-case-sim-status]').focus()});
