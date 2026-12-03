@@ -38,6 +38,19 @@ try{
     const r=el.getBoundingClientRect(),h=header.getBoundingClientRect();
     return r.top>=h.bottom-1&&r.top<innerHeight-24&&r.left>=-1&&r.right<=innerWidth+1;
    },selector,{timeout:5000});
+   // A visible target during smooth scrolling is insufficient: require the actual
+   // settled readout position near the sticky header, and the graph in view.
+   if(['first-result','first-validation','real-results'].includes(name)){
+    await page.waitForFunction(selector=>{
+     const r=document.querySelector(selector).getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();
+     const limit=Math.min(innerHeight-100,h.bottom+190);
+     return r.top>=h.bottom-1&&r.top<=limit;
+    },selector,{timeout:5000});
+    if(name!=='real-results')await page.waitForFunction(()=>{
+     const r=document.querySelector('.case-delta-plot').getBoundingClientRect();
+     return r.top>=document.querySelector('.site-header').getBoundingClientRect().bottom-1&&r.top<innerHeight-100;
+    },null,{timeout:5000});
+   }
    const geometry=await el.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();return {top:r.top,headerBottom:h.bottom,left:r.left,right:r.right,viewport:innerHeight}});
    evidence.push({width,lang,theme,step:'viewport-'+name,geometry});
    await page.screenshot({path:resolve(output,[width,lang,theme,'viewport-'+name].join('-')+'.png'),animations:'disabled'});
