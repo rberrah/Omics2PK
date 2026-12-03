@@ -52,6 +52,15 @@ try{
    await page.screenshot({path:resolve(output,[width,lang,theme,name].join('-')+'.png'),animations:'disabled'});
    assert.deepEqual(violations,[]);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
+   const tables=await page.locator('.case-workspace .case-metrics table:visible, .case-workspace .metformin-explore table:visible').evaluateAll(tables=>tables.map(t=>({width:t.clientWidth,scroll:t.scrollWidth})));
+   assert.ok(tables.every(t=>t.scroll<=t.width+2),'Game tables must fit without horizontal scrolling: '+JSON.stringify(tables));
+  }
+  async function plotCapture(name){
+   const plot=page.locator('.case-delta-plot');
+   await plot.scrollIntoViewIfNeeded();
+   await plot.screenshot({path:resolve(output,[width,lang,theme,name+'-plot'].join('-')+'.png'),animations:'disabled'});
+   const table=sim.locator('.case-metrics table').first();
+   await table.screenshot({path:resolve(output,[width,lang,theme,name+'-table'].join('-')+'.png'),animations:'disabled'});
   }
   await page.goto(origin+'/game/?lang='+lang);await page.locator('[data-case-map][aria-current=step]').waitFor();
   await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isEnabled());await go.click();
@@ -70,7 +79,7 @@ try{
   const cv=await cell('cv-delta').innerText();assert.ok(parseFloat(cv)<0);
   await freeze.click();const ext=await cell('external-delta').innerText();assert.ok(parseFloat(ext)>0);assert.ok(await page.locator('[data-case-plot-row="external"]').isVisible());
   assert.equal(await page.locator('[data-case-history-rows] tr').count(),2);
-  await evidenceAt('global-selection');
+  await evidenceAt('global-selection');await plotCapture('global-selection');
   // Locale/theme and reload must preserve data and frozen validation.
   const language=code=>page.locator('[data-set-lang="'+code+'"]');
   const menu=page.getByTestId('nav-toggle');
@@ -91,7 +100,7 @@ try{
   await prev.click();await choice('signal','present').click();await choice('preprocess','raw').click();await go.click();await run.click();await freeze.click();
   const rawDelta=parseFloat(await cell('external-delta').innerText());const rawMarker=await page.locator('[data-case-signature]').innerText();await evidenceAt('raw-scale');
   await prev.click();await choice('preprocess','scaled').click();await go.click();await run.click();await freeze.click();
-  assert.ok(parseFloat(await cell('external-delta').innerText())<rawDelta);assert.notEqual(await page.locator('[data-case-signature]').innerText(),rawMarker);assert.equal(await page.locator('[data-case-history-rows] tr').count(),5);await evidenceAt('scaled-signal');
+  assert.ok(parseFloat(await cell('external-delta').innerText())<rawDelta);assert.notEqual(await page.locator('[data-case-signature]').innerText(),rawMarker);assert.equal(await page.locator('[data-case-history-rows] tr').count(),5);await evidenceAt('scaled-signal');await plotCapture('scaled-signal');
   await reveal.click();const metrics=real.locator('.case-metrics > table');
   assert.equal(await metrics.getAttribute('tabindex'),'0');assert.ok(await metrics.locator('caption').isVisible());
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
