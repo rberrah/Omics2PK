@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {simulate} from '../assets/metformin-simulation.mjs';
-import {restore,choose,view,run,validate,reveal,advance,back,canAdvance,results} from '../assets/metformin-game.mjs';
+import {restore,choose,view,justify,run,validate,reveal,advance,back,canAdvance,results} from '../assets/metformin-game.mjs';
 let n=0;const ck=(a,b)=>{assert.deepEqual(a,b);n++};const ok=a=>{assert.ok(a);n++};
 for(const target of ['auc','clr','glucose'])for(const baseline of ['clinical','mean'])for(const fold of ['local','all'])for(const timing of ['predose','postdose'])for(const signal of ['null','present'])for(const preprocess of ['scaled','raw']){
  const plan={target,baseline,fold,timing,signal,preprocess},r=simulate(plan);
@@ -30,10 +30,10 @@ ck(s.ran,false);ck(reveal(s),s);ck(validate(s),s);
 s=run(s);ck(s.ran,true);ck(results(s).external,null);ck(s.validated,false);ck(canAdvance(s),false);
 s=validate(s);ck(s.validated,true);ck(s.history.length,1);ck(results(s).external,null);
 s=reveal(s);ck(s.revealed,true);ck(canAdvance(s),false);s=view(s,'auc');ck(canAdvance(s),true);
-s=advance(s);ck(s.step,4);s=choose(s,'conclusion','equivalent');ck(canAdvance(s),false);
+s=advance(s);ck(s.step,4);s=justify(s,'AUC : intervalle traversant zéro.');ck(s.justification,'AUC : intervalle traversant zéro.');ck(justify(s,'x'.repeat(1300)).justification.length,1200);s=choose(s,'conclusion','equivalent');ck(canAdvance(s),false);
 s=choose(s,'conclusion','uncertain');s=advance(s);ck(s.step,5);
 ck(restore(JSON.parse(JSON.stringify(s))),s);
-s=back(back(back(back(back(s)))));ck(s.step,0);s=choose(s,'target','auc');ck(s.ran,false);ck(s.revealed,false);ck(s.answers.conclusion,undefined);ck(s.history.length,1);
+s=back(back(back(back(back(s)))));ck(s.step,0);s=choose(s,'target','auc');ck(s.ran,false);ck(s.revealed,false);ck(s.answers.conclusion,undefined);ck(s.justification,'');ck(s.history.length,1);
 s=advance(s);s=choose(s,'timing','predose');s=advance(s);s=choose(s,'baseline','clinical');s=advance(s);s=run(s);s=validate(s);ck(s.history.length,2);ok(results(s).external.delta>0);
 s=back(s);s=choose(s,'fold','local');ck(s.history.length,2);ck(s.validated,false);ck(s.ran,false);
 s=advance(s);s=validate(run(s));ck(s.history.length,3);s=reveal(s);s=view(s,'auc');s=advance(s);s=choose(s,'conclusion','uncertain');s=advance(s);ck(s.step,5);
