@@ -165,3 +165,10 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .case-workspace button[aria-pressed=true]{border:2px solid var(--accent-pk);font-weight:650}.case-actions [data-case-next]:not(:disabled){background:var(--accent-pk);color:var(--bg-primary);font-weight:700}
 .case-workspace button:disabled{opacity:.55;cursor:not-allowed}.case-feedback p{border-left:3px solid var(--accent-pk);padding:.6rem;background:var(--bg-primary)}
 .case-metrics table{width:100%;table-layout:fixed;font-size:clamp(.72rem,2.4vw,.92rem);overflow-wrap:anywhere}.case-metrics th,.case-metrics td{padding:.5rem;text-align:left}.case-metrics caption{white-space:normal;text-align:left;font-weight:600;padding:.5rem 0}.case-metrics table:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Scoped metformin investigation: visual distinction from the frozen real benchmark. */
+.case-stage [data-case-simulation],.case-stage [data-case-real]{border-top:2px solid var(--border-strong);padding-top:.8rem;margin-top:1rem}
+.case-stage [data-case-sim-output]{margin-top:1rem}
+.case-delta-plot{margin:.8rem 0 1rem;padding:.7rem;border:1px solid var(--border-strong);border-radius:5px;background:var(--bg-primary);font-size:.875rem}
+.case-delta-plot p{margin:.4rem 0}.case-delta-plot [data-case-plot-row]{margin:.6rem 0}.case-delta-plot .ci-track{margin:.35rem 0}
+.case-stage [data-case-history-rows] td:first-child{width:50%;font-size:.8rem}
