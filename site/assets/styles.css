@@ -174,3 +174,16 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .case-stage [data-case-history-rows] td:first-child{width:50%;font-size:.8rem}
 
 .case-stage .case-justification{margin:1rem 0}.case-justification label{display:block;font-weight:600}.case-justification textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;color:var(--text-primary);background:var(--bg-primary);border:1px solid var(--border-strong);border-radius:5px;padding:.7rem;resize:vertical}.case-stage [data-case-justification-text]{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Metformin investigation: preserve readable comparisons at narrow widths. */
+.case-workspace .case-metrics table,.case-workspace .metformin-explore table{display:table;table-layout:fixed;width:100%;white-space:normal;overflow-wrap:normal}
+.case-workspace .case-metrics th,.case-workspace .case-metrics td,.case-workspace .metformin-explore th,.case-workspace .metformin-explore td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.case-workspace [data-case-history-rows] td:first-child{width:50%;overflow-wrap:break-word}
+.case-workspace .case-mission{font-size:var(--text-base);line-height:1.55;color:var(--text-secondary)}
+@media(max-width:600px){
+ .case-workspace .case-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+ .case-workspace .case-map li{padding:.4rem;font-size:.72rem;line-height:1.35;min-width:0}
+ .case-workspace .case-metrics table,.case-workspace .metformin-explore table{font-size:.72rem}
+ .case-workspace .case-metrics th,.case-workspace .case-metrics td,.case-workspace .metformin-explore th,.case-workspace .metformin-explore td{padding:.35rem .2rem}
+ .case-workspace [data-case-history-rows] td:first-child{font-size:.72rem}
+}
