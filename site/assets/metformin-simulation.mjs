@@ -6,7 +6,7 @@ export function simulate({baseline='clinical',fold='local',timing='predose',sign
  let seed=381729;
  const u=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296};
  const norm=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
- const make=n=>Array.from({length:n},()=>{const x=norm(),z=Array.from({length:96},norm),y=(target==='clr'?-.65:.85)*x+(signal==='present'?.85*z[0]:0)+norm();return {x,y,z:[...z,y+.08*norm()]}});
+ const make=n=>Array.from({length:n},()=>{const x=norm(),z=Array.from({length:96},norm),y=(target==='clr'?-.65:target==='glucose'?.4:.85)*x+(signal==='present'?1.8*z[0]:0)+norm();return {x,y,z:[...z,y+.08*norm()]}});
  const dev=make(32),test=make(96),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
  const simple=(rows,feature,ys)=>{const a=rows.map(feature),mx=mean(a),my=mean(ys),slope=a.reduce((s,v,i)=>s+(v-mx)*(ys[i]-my),0)/(a.reduce((s,v)=>s+(v-mx)**2,0)+1);return r=>my+slope*(feature(r)-mx)};
  const base=rows=>baseline==='clinical'?simple(rows,r=>r.x,rows.map(r=>r.y)):(()=>{const m=mean(rows.map(r=>r.y));return ()=>m})();
