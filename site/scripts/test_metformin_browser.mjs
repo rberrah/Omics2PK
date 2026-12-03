@@ -72,10 +72,17 @@ try{
   assert.equal(await page.locator('[data-case-history-rows] tr').count(),2);
   await evidenceAt('global-selection');
   // Locale/theme and reload must preserve data and frozen validation.
-  await page.locator('[data-set-lang="'+(lang==='fr'?'en':'fr')+'"]').click();assert.equal(await cell('cv-delta').innerText(),cv);
-  await page.locator('[data-testid="theme-toggle"]').click();assert.equal(await cell('external-delta').innerText(),ext);
-  await page.locator('[data-testid="theme-toggle"]').click();await page.locator('[data-testid="theme-toggle"]').click();
-  await page.locator('[data-set-lang="'+lang+'"]').click();
+  const language=code=>page.locator('[data-set-lang="'+code+'"]');
+  const menu=page.getByTestId('nav-toggle');
+  const mobile=await menu.isVisible();
+  if(mobile){await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');}
+  const other=lang==='fr'?'en':'fr';
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);assert.equal(await cell('cv-delta').innerText(),cv);
+  const themeToggle=page.getByTestId('theme-toggle');
+  await themeToggle.click();assert.equal(await cell('external-delta').innerText(),ext);
+  await themeToggle.click();await themeToggle.click();
+  await language(lang).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  if(mobile){await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'false');}
   await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();
   assert.equal(await cell('external-delta').innerText(),ext);assert.ok(await freeze.isDisabled());
   await prev.click();await choice('fold','local').click();await go.click();await run.click();assert.ok(parseFloat(await cell('cv-delta').innerText())>0);await freeze.click();
