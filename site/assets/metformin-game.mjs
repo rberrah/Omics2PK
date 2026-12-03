@@ -56,7 +56,7 @@ export function mount(root,win=window){
  const pair=(a,k)=>{const b=buttons.find(b=>b.dataset.caseChoice===k&&b.dataset.value===a[k]);const el=b?.querySelector('[data-fr][data-en]');return [el?.getAttribute('data-fr')||a[k]||'—',el?.getAttribute('data-en')||a[k]||'—'];};
  const planLabel=a=>[0,1].map(i=>planKeys.map(k=>pair(a,k)[i]).join(' · '));
  const historyCache=new Map();
- const focusReadout=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'});};
+ const focusReadout=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});};
  const render=(focus=false)=>{
   if(state.step===3&&state.revealed)state=view(state,state.endpoint);
   panels.forEach((p,i)=>{p.hidden=i!==state.step});
@@ -136,14 +136,14 @@ export function mount(root,win=window){
   get('[data-case-justification-text]').textContent=state.justification;
   next.disabled=!canAdvance(state);prev.disabled=state.step===(state.mode==='review'?3:0);
   try{win.localStorage.setItem(storageKey(state.mode),JSON.stringify(state))}catch{}
-  if(focus){const h=panels[state.step].querySelector('h2');h.focus({preventScroll:true});h.scrollIntoView({block:'start'});}
+  if(focus){const h=panels[state.step].querySelector('h2');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:'instant'});}
  };
  justification.addEventListener('input',()=>{state=justify(state,justification.value);render()});
  buttons.forEach(b=>b.addEventListener('click',()=>{state=choose(state,b.dataset.caseChoice,b.dataset.value);render()}));
  radios.forEach(r=>r.addEventListener('change',()=>{if(r.checked){state=view(state,r.classList.contains('auc')?'auc':'clr');render()}}));
  get('[data-case-run]').addEventListener('click',()=>{state=run(state);render();focusReadout(get('[data-case-sim-status]'))});
  get('[data-case-validate]').addEventListener('click',()=>{state=validate(state);render();focusReadout(get('[data-case-validation-note]'))});
- get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render();get('[data-case-real]').scrollIntoView({block:'start'})});
+ get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render();focusReadout(get('[data-case-real]'))});
  next.addEventListener('click',()=>{state=advance(state);render(true)});
  prev.addEventListener('click',()=>{state=back(state);render(true)});
  reset.addEventListener('click',()=>{state=restore(null,state.mode);render(true)});
