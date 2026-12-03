@@ -172,3 +172,5 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .case-delta-plot{margin:.8rem 0 1rem;padding:.7rem;border:1px solid var(--border-strong);border-radius:5px;background:var(--bg-primary);font-size:.875rem}
 .case-delta-plot p{margin:.4rem 0}.case-delta-plot [data-case-plot-row]{margin:.6rem 0}.case-delta-plot .ci-track{margin:.35rem 0}
 .case-stage [data-case-history-rows] td:first-child{width:50%;font-size:.8rem}
+
+.case-stage .case-justification{margin:1rem 0}.case-justification label{display:block;font-weight:600}.case-justification textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;color:var(--text-primary);background:var(--bg-primary);border:1px solid var(--border-strong);border-radius:5px;padding:.7rem;resize:vertical}.case-stage [data-case-justification-text]{white-space:pre-wrap;overflow-wrap:anywhere}
