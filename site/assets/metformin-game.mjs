@@ -80,6 +80,14 @@ export function mount(root,win=window){
      bilingual(el,str,str);
     }
    }
+   const displayed=[r.cv,r.external].filter(Boolean);
+   const bound=Math.max(.1,...displayed.flatMap(v=>[Math.abs(v.delta),...v.interval.map(Math.abs)]))*1.12;
+   const pos=x=>50+50*x/bound;
+   get('[data-case-plot-min]').textContent='−'+fmt(bound);get('[data-case-plot-max]').textContent='+'+fmt(bound);
+   for(const [name,v] of [['cv',r.cv],['external',r.external]]){
+    const row=get('[data-case-plot-row="'+name+'"]');row.hidden=!v;
+    if(v){const line=row.querySelector('.ci-line'),dot=row.querySelector('.ci-dot');line.style.left=pos(v.interval[0])+'%';line.style.width=(pos(v.interval[1])-pos(v.interval[0]))+'%';dot.style.left=pos(v.delta)+'%';}
+   }
    const a=state.answers,fr=[],en=[];
    if(a.target==='glucose'){fr.push('Une AUC glycémique est une cible PD, pas une cible PK. Le calcul porte sur une réponse fictive distincte : même une bonne prédiction ne répond pas à la question PK.');en.push('Glucose AUC is a PD, not PK, endpoint. The calculation uses a distinct fictional response: even good prediction does not answer the PK question.');}
    if(a.fold==='all'){fr.push('La sélection globale a utilisé les résultats des 32 sujets, y compris les sujets tests : le score LOPO est contaminé.');en.push('Global selection used all 32 outcomes, including held-out people: the LOPO score is contaminated.');}
@@ -117,8 +125,8 @@ export function mount(root,win=window){
  };
  buttons.forEach(b=>b.addEventListener('click',()=>{state=choose(state,b.dataset.caseChoice,b.dataset.value);render()}));
  radios.forEach(r=>r.addEventListener('change',()=>{if(r.checked){state=view(state,r.classList.contains('auc')?'auc':'clr');render()}}));
- get('[data-case-run]').addEventListener('click',()=>{state=run(state);render()});
- get('[data-case-validate]').addEventListener('click',()=>{state=validate(state);render()});
+ get('[data-case-run]').addEventListener('click',()=>{state=run(state);render();get('[data-case-sim-status]').focus()});
+ get('[data-case-validate]').addEventListener('click',()=>{state=validate(state);render();get('[data-case-validation-note]').focus()});
  get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render()});
  next.addEventListener('click',()=>{state=advance(state);render(true)});
  prev.addEventListener('click',()=>{state=back(state);render(true)});
