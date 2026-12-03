@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {simulate} from '../assets/metformin-simulation.mjs';
 import {restore,choose,view,run,validate,reveal,advance,back,canAdvance,results} from '../assets/metformin-game.mjs';
 let n=0;const ck=(a,b)=>{assert.deepEqual(a,b);n++};const ok=a=>{assert.ok(a);n++};
-for(const target of ['auc','clr','glucose'])for(const baseline of ['clinical','mean'])for(const fold of ['local','all'])for(const timing of ['predose','postdose'])for(const signal of ['null','present']){
- const plan={target,baseline,fold,timing,signal},r=simulate(plan);
+for(const target of ['auc','clr','glucose'])for(const baseline of ['clinical','mean'])for(const fold of ['local','all'])for(const timing of ['predose','postdose'])for(const signal of ['null','present'])for(const preprocess of ['scaled','raw']){
+ const plan={target,baseline,fold,timing,signal,preprocess},r=simulate(plan);
  ck(r,simulate(plan));
- ck(r.cv.n,32);ck(r.external===null,timing==='postdose');
+ ck(r.cv.n,32);ok(Number.isInteger(r.selected)&&r.selected>=0&&r.selected<(timing==='postdose'?97:96));ok(r.selectionStability>=0&&r.selectionStability<=32);if(fold==='all')ck(r.selectionStability,32);ck(r.external===null,timing==='postdose');
  if(r.external)ck(r.external.n,96);
  for(const v of [r.cv,r.external].filter(Boolean)){
   ok(v.mae.every(Number.isFinite)&&v.rmse.every(Number.isFinite)&&Number.isFinite(v.delta));
@@ -19,10 +19,11 @@ const global=simulate({fold:'all'}),local=simulate({fold:'local'}),signal=simula
 ok(global.cv.delta<0&&global.external.delta>0);
 ok(local.cv.delta>global.cv.delta);ck(local.external,global.external);
 ok(signal.external.delta<0&&signal.selected===0);
+const rawSignal=simulate({signal:'present',preprocess:'raw'});ok(rawSignal.selected!==signal.selected);ok(rawSignal.external.delta>signal.external.delta);ok(rawSignal.selectionStability<signal.selectionStability);
 let s=restore(null);ck(s.step,0);ck(canAdvance(s),false);
 s=choose(s,'target','glucose');s=advance(s);ck(s.step,1);
 s=choose(s,'timing','postdose');s=advance(s);ck(s.step,2);
-s=choose(s,'baseline','mean');s=choose(s,'fold','all');ck(canAdvance(s),false);
+s=choose(s,'baseline','mean');s=choose(s,'preprocess','scaled');s=choose(s,'fold','all');ck(canAdvance(s),false);
 s=choose(s,'signal','null');s=advance(s);ck(s.step,3);
 ck(s.ran,false);ck(reveal(s),s);ck(validate(s),s);
 s=run(s);ck(s.ran,true);ck(results(s).external,null);ck(s.validated,false);ck(canAdvance(s),false);
