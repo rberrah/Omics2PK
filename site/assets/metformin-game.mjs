@@ -56,6 +56,7 @@ export function mount(root,win=window){
  const pair=(a,k)=>{const b=buttons.find(b=>b.dataset.caseChoice===k&&b.dataset.value===a[k]);const el=b?.querySelector('[data-fr][data-en]');return [el?.getAttribute('data-fr')||a[k]||'—',el?.getAttribute('data-en')||a[k]||'—'];};
  const planLabel=a=>[0,1].map(i=>planKeys.map(k=>pair(a,k)[i]).join(' · '));
  const historyCache=new Map();
+ const focusReadout=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'});};
  const render=(focus=false)=>{
   if(state.step===3&&state.revealed)state=view(state,state.endpoint);
   panels.forEach((p,i)=>{p.hidden=i!==state.step});
@@ -95,8 +96,8 @@ export function mount(root,win=window){
    if(a.preprocess==='raw'){fr.push('La covariance et la pénalisation dépendent de l’échelle : une intensité très variable peut dominer la sélection sans être plus informative. Comparez au centrage-réduction.');en.push('Covariance and penalization depend on scale: a high-variance intensity can dominate selection without being more informative. Compare with centering and scaling.');}
    if(a.fold==='all'){fr.push('La sélection globale a utilisé les résultats des 32 sujets, y compris les sujets tests : le score LOPO est contaminé.');en.push('Global selection used all 32 outcomes, including held-out people: the LOPO score is contaminated.');}
    if(a.timing==='postdose'){
-    fr.push('La sélection a autorisé un signal post-dose dérivé de la cible. Il a été retenu dans '+r.postdoseFolds+'/32 plis ; ces prédictions ne sont pas prospectives.');
-    en.push('Selection allowed an outcome-derived postdose signal. It was retained in '+r.postdoseFolds+'/32 folds; these predictions are not prospective.');
+    fr.push('La sélection a autorisé un signal post-dose dérivé de la cible. Il a été retenu dans '+r.postdoseFolds+'/32 plis.'+(r.postdoseFolds?' Ces prédictions ne sont pas prospectives.':' Aucun pli ne l’a retenu ici, mais la stratégie autorise une information indisponible avant la dose.'));
+    en.push('Selection allowed an outcome-derived postdose signal. It was retained in '+r.postdoseFolds+'/32 folds.'+(r.postdoseFolds?' Those predictions are not prospective.':' No fold selected it here, but the strategy allows information unavailable before dosing.'));
     if(r.selected===96){fr.push('Le modèle final nécessite ce signal indisponible avant la dose : aucune validation prospective.');en.push('The final model requires this signal, unavailable before dosing: no prospective validation.');}
     else {fr.push('Le modèle final ne retient qu’un signal pré-dose : sa validation indépendante est réalisable, mais elle ne valide pas les prédictions post-dose des plis.');en.push('The final model retains only a predose signal: independent validation is feasible, but does not validate any postdose fold predictions.');}
    }
@@ -140,9 +141,9 @@ export function mount(root,win=window){
  justification.addEventListener('input',()=>{state=justify(state,justification.value);render()});
  buttons.forEach(b=>b.addEventListener('click',()=>{state=choose(state,b.dataset.caseChoice,b.dataset.value);render()}));
  radios.forEach(r=>r.addEventListener('change',()=>{if(r.checked){state=view(state,r.classList.contains('auc')?'auc':'clr');render()}}));
- get('[data-case-run]').addEventListener('click',()=>{state=run(state);render();get('[data-case-sim-status]').focus()});
- get('[data-case-validate]').addEventListener('click',()=>{state=validate(state);render();get('[data-case-validation-note]').focus()});
- get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render()});
+ get('[data-case-run]').addEventListener('click',()=>{state=run(state);render();focusReadout(get('[data-case-sim-status]'))});
+ get('[data-case-validate]').addEventListener('click',()=>{state=validate(state);render();focusReadout(get('[data-case-validation-note]'))});
+ get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render();get('[data-case-real]').scrollIntoView({block:'start'})});
  next.addEventListener('click',()=>{state=advance(state);render(true)});
  prev.addEventListener('click',()=>{state=back(state);render(true)});
  reset.addEventListener('click',()=>{state=restore(null,state.mode);render(true)});
