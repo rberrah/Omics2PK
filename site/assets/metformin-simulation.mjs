@@ -2,7 +2,7 @@
 // Seeded development (32) and independent (96) synthetic subjects. One clinical proxy;
 // 96 candidate predose features; optional postdose outcome proxy. Residual ridge (penalty 1).
 // Global feature selection deliberately leaks held-out outcomes. Bootstrap intervals descriptive.
-export function simulate({baseline='clinical',fold='local',timing='predose',signal='null',target='auc'}={}){
+export function simulate({baseline='clinical',fold='local',timing='predose',signal='null',target='auc',independent=true}={}){
  let seed=381729;
  const u=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296};
  const norm=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());
@@ -14,7 +14,7 @@ export function simulate({baseline='clinical',fold='local',timing='predose',sign
  const fit=(rows,j)=>{const b=base(rows),adjust=simple(rows,r=>r.z[j],rows.map(r=>r.y-b(r)));return r=>[b(r),b(r)+adjust(r)]};
  const all=select(dev);
  const cv=dev.map((r,i)=>{const train=dev.filter((_,k)=>k!==i);return {y:r.y,p:fit(train,fold==='all'?all:select(train))(r)}});
- const full=fit(dev,all),external=timing==='postdose'?null:test.map(r=>({y:r.y,p:full(r)}));
+ const full=fit(dev,all),external=!independent||timing==='postdose'?null:test.map(r=>({y:r.y,p:full(r)}));
  const summarize=rows=>{const e=rows.map(r=>r.p.map(p=>Math.abs(p-r.y))),diff=e.map(a=>a[1]-a[0]),mae=[0,1].map(j=>mean(e.map(a=>a[j]))),rmse=[0,1].map(j=>Math.sqrt(mean(e.map(a=>a[j]**2))));const boot=Array.from({length:999},()=>mean(diff.map(()=>diff[Math.floor(u()*diff.length)]))).sort((a,b)=>a-b);return {mae,rmse,delta:mean(diff),interval:[boot[24],boot[974]],n:rows.length}};
  return {cv:summarize(cv),external:external?summarize(external):null,selected:all};
 }
