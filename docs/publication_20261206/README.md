@@ -7,10 +7,13 @@ Une information moléculaire mesurée améliore-t-elle la prédiction de la phar
 
 ## Livrables
 - [aggregate_contrasts.csv](aggregate_contrasts.csv) : 41 contrastes de sept groupes de sources historiques sélectionnés pour la synthèse, y compris les résultats défavorables. Les MAE proviennent de rapports antérieurs exécutés sur de vraies données. Les différences et ratios ont été recalculés le 06/12. Pas de nouvelle réestimation sur données originales dans ce tableau.
-- [manuscript_draft.md](manuscript_draft.md) : première version anglaise, à compléter après les vérifications et analyses de sensibilité.
+- [manuscript_draft.md](manuscript_draft.md) : version anglaise révisée avec metformine, ARIANA, diagnostic et légendes; abstract de 218 mots, à relire.
 - [robustness_protocol.md](robustness_protocol.md) : analyses exploratoires complémentaires bornées, et audit de sources.
 - [metformin_robustness_results.md](metformin_robustness_results.md) and [full JSON](metformin_robustness_results.json): successful original-source run, fixed sensitivity analyses, permutations and refits; not external validation.
 - [ARIANA protocol](ariana_protocol.md), [results](ariana_results.md) and [full JSON](ariana_results.json): new real-source 47-patient metoprolol trough analysis with clinical+PGx comparison, fixed targeted endogenous markers, refits and diagnostic permutations. Favorable point estimates, unstable primary uncertainty; not external validation.
+- [ARIANA diagnostic](ariana_bootstrap_diagnostic.json): 199 historical refits reproduced; nested deletion and extrapolation-associated instability, post hoc only.
+- Figures: [in vitro](figures/figure1_in_vitro.svg), [clinical contrasts](figures/figure2_clinical.svg), [ARIANA arms](figures/figure3_ariana.svg), vector originals with captions in the manuscript.
+- [Submission audit](submission_audit.md): evidence boundaries and human approval checklist.
 - [check_aggregate.py](check_aggregate.py) : vérifie les 41 calculs, les intervalles historiques et les effectifs ; produit le résumé agrégé sans accès à des personnes.
 
 ## Règles d'analyse
