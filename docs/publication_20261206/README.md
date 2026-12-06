@@ -1,0 +1,22 @@
+# Omics2PK — dossier de consolidation pour publication (6 décembre 2026)
+
+**Statut :** travail de synthèse rétrospectif, pas un protocole confirmatoire, pas de validation externe, pas de dispositif clinique. Les rapports historiques et leurs critères sont gelés et inchangés. Cette branche est distincte du site Explain.
+
+## Question
+Une information moléculaire mesurée améliore-t-elle la prédiction de la pharmacologie au-delà de l'information disponible conventionnellement ? Distinguer une première couche informative, la contribution incrémentale après ajout à une référence, et la fusion de deux couches. Ne pas assimiler RNA/protéines/activité/PGx et ne pas convertir un résultat in vitro en PK systémique.
+
+## Livrables
+- [aggregate_contrasts.csv](aggregate_contrasts.csv) : 41 contrastes de sept groupes de sources historiques sélectionnés pour la synthèse, y compris les résultats défavorables. Les MAE proviennent de rapports antérieurs exécutés sur de vraies données. Les différences et ratios ont été recalculés le 06/12. Pas de nouvelle réestimation sur données originales dans ce tableau.
+- [manuscript_draft.md](manuscript_draft.md) : première version anglaise, à compléter après les vérifications et analyses de sensibilité.
+- [robustness_protocol.md](robustness_protocol.md) : analyses exploratoires complémentaires bornées, et audit de sources.
+- [check_aggregate.py](check_aggregate.py) : vérifie les 41 calculs, les intervalles historiques et les effectifs ; produit le résumé agrégé sans accès à des personnes.
+
+## Règles d'analyse
+Relative delta (%) = 100 × (MAE_augmenté / MAE_référence − 1). Valeur négative = réduction d'erreur. L'intervalle de delta est conservé dans les unités de la MAE historique, et non traité comme un IC exact du ratio. Une MAE log et une MAE en unités physiques ne mesurent pas la même chose. Les contrastes sont présentés individuellement : ni moyenne globale, ni méta-analyse, ni test groupant les lignes comme indépendantes. Les groupes EPA et Wegler comportent des mesures répétées sur les mêmes donneurs ; les deux articles Latham utilisent un même panel ; les deux dates Jarmusch sont les mêmes volontaires. Les comparaisons alternatives et de sensibilité ne sont pas des gains incrémentaux. NCI60 relève du PD, pas de la PK. Les données de Jarmusch nécessitent l'archive légitime locale et ne doivent pas être exportées.
+
+## Points à clôturer avant soumission
+1. Exécuter la sensibilité metformine aux filtres train-only (le filtre initial historique utilise un seuil de disponibilité sur tous les sujets), modèles fixes, permutations et bootstrap refitté ; ne pas remplacer rétroactivement les résultats historiques.
+2. Vérifier les unités et l'éligibilité des covariables conventionnelles dans les sources, particulièrement fonction rénale et PGx pour metformine ; marquer les champs absents/chronologie non vérifiée.
+3. Reproduire Jarmusch si l'archive autorisée est disponible ; sinon déclarer le résultat historique et son périmètre de reproductibilité. La dépendance au prétraitement global upstream ne peut être écartée sans données originales.
+4. Qualifier une source clinique indépendante supplémentaire si réellement accessible. Ne pas retarder la rédaction en attendant ABIS. Évaluer la littérature récente et documenter les études exclues ; cette sélection de sources historiques n'est pas une revue systématique exhaustive.
+5. Validation par l'auteur et les co-auteurs, revue des droits de réutilisation, références originales, figures, politique de partage, limitations ; décider GO manuscrit exploratoire / NO-GO. Aucun seuil d'efficacité ni promesse de soumission ne sont posés a posteriori.
