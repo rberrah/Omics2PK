@@ -10,6 +10,7 @@ Une information moléculaire mesurée améliore-t-elle la prédiction de la phar
 - [manuscript_draft.md](manuscript_draft.md) : première version anglaise, à compléter après les vérifications et analyses de sensibilité.
 - [robustness_protocol.md](robustness_protocol.md) : analyses exploratoires complémentaires bornées, et audit de sources.
 - [metformin_robustness_results.md](metformin_robustness_results.md) and [full JSON](metformin_robustness_results.json): successful original-source run, fixed sensitivity analyses, permutations and refits; not external validation.
+- [ARIANA protocol](ariana_protocol.md), [results](ariana_results.md) and [full JSON](ariana_results.json): new real-source 47-patient metoprolol trough analysis with clinical+PGx comparison, fixed targeted endogenous markers, refits and diagnostic permutations. Favorable point estimates, unstable primary uncertainty; not external validation.
 - [check_aggregate.py](check_aggregate.py) : vérifie les 41 calculs, les intervalles historiques et les effectifs ; produit le résumé agrégé sans accès à des personnes.
 
 ## Règles d'analyse
@@ -19,5 +20,5 @@ Relative delta (%) = 100 × (MAE_augmenté / MAE_référence − 1). Valeur nég
 1. TERMINÉ : sensibilité metformine aux filtres train-only, modèles fixes, permutations et bootstrap refitté (run 47659012339). Aucun gain incrémental démontré. Ne pas relancer une recherche de résultat positif sur ces 32 personnes.
 2. Vérifier les unités et l'éligibilité des covariables conventionnelles dans les sources, particulièrement fonction rénale et PGx pour metformine ; marquer les champs absents/chronologie non vérifiée.
 3. Reproduire Jarmusch si l'archive autorisée est disponible ; sinon déclarer le résultat historique et son périmètre de reproductibilité. La dépendance au prétraitement global upstream ne peut être écartée sans données originales.
-4. Qualifier une source clinique indépendante supplémentaire si réellement accessible. Ne pas retarder la rédaction en attendant ABIS. Évaluer la littérature récente et documenter les études exclues ; cette sélection de sources historiques n'est pas une revue systématique exhaustive.
+4. TERMINÉ pour le cycle ciblé : ARIANA, 47 patients, source auteur vérifiée, nouvelle analyse exécutée (run 47672528999). Signal clinique favorable mais incertain. Cohorte distincte des précédents médicaments, pas validation externe d'un modèle entraîné. Pas de nouvelle optimisation de marqueurs. Confirmer les droits de réutilisation avant soumission ; cette sélection de sources n'est pas une revue systématique exhaustive.
 5. Validation par l'auteur et les co-auteurs, revue des droits de réutilisation, références originales, figures, politique de partage, limitations ; décider GO manuscrit exploratoire / NO-GO. Aucun seuil d'efficacité ni promesse de soumission ne sont posés a posteriori.
