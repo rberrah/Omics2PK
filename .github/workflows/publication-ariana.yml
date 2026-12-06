@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/validate_publication_ariana.py'
+      - 'scripts/diagnose_publication_ariana_bootstrap.py'
       - '.github/workflows/publication-ariana.yml'
   workflow_dispatch:
 permissions:
@@ -24,3 +25,9 @@ jobs:
           OMP_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
         run: python -m scripts.validate_publication_ariana
+      - name: Post hoc aggregate diagnosis of frozen bootstrap
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m scripts.diagnose_publication_ariana_bootstrap
