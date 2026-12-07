@@ -93,7 +93,7 @@ def epa():
     schema={}
     for sheet,(header,rows) in wb.items():
         matched=[(i,h) for i,h in enumerate(header) if "2c8" in h.lower()]
-        schema[sheet]={"CYP2C8_headers":[h for i,h in matched],"numeric_counts":[sum(i<len(r) and isinstance(r[i],(int,float)) and not isinstance(r[i],bool) and np.isfinite(r[i]) for r in rows) for i,h in matched]}
+        schema[sheet]={"CYP2C8_headers":[h for i,h in matched],"numeric_counts":[int(sum(i<len(r) and isinstance(r[i],(int,float)) and not isinstance(r[i],bool) and np.isfinite(r[i]) for r in rows)) for i,h in matched]}
     return {"status":"EPA_ROUND3_EXECUTED","n":len(ids),"endpoints":out,"CYP2C8_schema":schema,
             "historical_reproduced":True,"no_rows_exported":True}
 
@@ -156,5 +156,7 @@ if __name__=="__main__":
     import sys
     try:print(json.dumps({"epa":epa,"rotroff":rotroff}[sys.argv[1]](),indent=2,allow_nan=False))
     except Exception as e:
-        print(json.dumps({"status":"ABSTAIN_OR_FAILED","error_type":type(e).__name__}))
+        import traceback
+        frames=traceback.extract_tb(e.__traceback__)
+        print(json.dumps({"status":"ABSTAIN_OR_FAILED","error_type":type(e).__name__,"code_frames":[[Path(f.filename).name,f.lineno,f.name] for f in frames]}))
         raise SystemExit(2)
