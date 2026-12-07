@@ -28,3 +28,17 @@ Primary paper DOI 10.1021/acs.molpharmaceut.1c00053, published main-text eq 7 us
 
 ## HLC scope
 Historical reported target RNA improves age/sex MAE in 10/10 measured activities and beats broad mechanistic panel in 9/10, whole-transcriptome PCA8 in 5/5 prespecified endpoints. Fixed XGBoost gives target improvement 10/10 versus its baseline, targeted vs broad 7/10; XGB versus Ridge targeted 5/10. Limited SNP subsets n171–172: compare SNP plus RNA versus SNP only as well as RNA versus RNA+SNP; do not conflate adding genotype to RNA with adding RNA to genotype. No reexecution of private data in this revision. The results are internal, with shared donors across outcomes, possible upstream array preprocessing and incomplete genotyping. Dimension not matched in HLC, addressed separately by new EPA comparison. Original report and fixed code remain unchanged.
+
+## Source-family selection schematic
+
+```mermaid
+flowchart TD
+    A["Repository source-family inventory (retrospective)"] --> B{"Qualified paired measured molecular predictors and pharmacological outcomes?"}
+    B -->|Yes| C{"Outcome is tissue function, drug metabolism or clinical PK?"}
+    C -->|Yes| D["Main: EPA, HLC, Wegler, Latham, Lanphier, Rotroff, Jarmusch, ARIANA"]
+    C -->|PD only| E["Supplement: NCI60, RACE"]
+    B -->|Joint rows unavailable or unqualified| F["Source acquisition gates / not evaluated"]
+    B -->|PK-only, omics-only or synthetic| G["Software and feasibility evidence only"]
+```
+
+This is a schematic of the documented source-family inventory, not a counted systematic-review flow. The included historical HLC and Jarmusch private-source analyses are distinguished from the newly executed original-source analyses.
