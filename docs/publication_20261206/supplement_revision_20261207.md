@@ -85,3 +85,22 @@ Successful original-source run [47806321552](https://github.com/rberrah/Omics2PK
 
 All refits completed. No superiority established, no transporter-specific activity inferred. Full MAE/RMSE/P20/MALE/bias and provenance in [JSON](revision_rotroff_targeting.json); [source schema](revision_rotroff_schema.json). Creatinine and urea are named GC-TOF predose intensity features, not the unqualified serum creatinine field. No independent predose clinical kidney-function measure or transporter genotype was qualified. The historical global-PCA result is unchanged; follow-up uses full SVD and final design scaling.
 
+
+## Table S8. Final dimension-matched PLS1 score comparison
+
+Fixed protocol [round3_protocol.md](round3_protocol.md); [executed results and schema checks](round3_results.md). Same donors and train-only transformations; prior target/PCA1 MAEs reproduced. EPA descriptive 99.375% paired-loss raw delta ranges; metformin 199 donor-refitted descriptive delta ranges. Negative delta favors targeted feature. Not calibrated external-risk intervals.
+
+| Assay | n | Baseline MAE | Target MAE | PCA1 MAE | PLS1 MAE | Target vs PLS1 (%) | Raw delta range |
+|---|---:|---:|---:|---:|---:|---:|---|
+| CYP1A2 | 92 | 30.64 | 25.91 | 29.88 | 29.14 | -11.08 | -5.8948 to -0.7792 |
+| CYP2B6 | 92 | 60.17 | 46.98 | 50.80 | 49.72 | -5.52 | -8.1578 to 2.2506 |
+| CYP2C9 | 92 | 614.18 | 591.44 | 580.57 | 576.76 | 2.55 | -10.8718 to 40.1381 |
+| CYP2C19 | 92 | 70.05 | 69.22 | 70.39 | 76.79 | -9.86 | -15.8074 to -0.3603 |
+| CYP2D6 | 92 | 139.49 | 116.72 | 137.01 | 130.67 | -10.68 | -28.7281 to 0.0062 |
+| CYP2E1 | 92 | 987.85 | 979.31 | 956.36 | 954.80 | 2.57 | -60.8677 to 109.3073 |
+| CYP3A4 | 92 | 2063.09 | 1747.03 | 1894.15 | 1838.43 | -4.97 | -233.6622 to 55.1464 |
+| CYP4A11 | 92 | 616.75 | 605.18 | 587.45 | 584.12 | 3.60 | -22.9208 to 61.1017 |
+| Metformin AUC | 32 | 2826.05 | 2401.36 | 2911.47 | 2712.29 | -11.46 | -1083.09 to 550.06 |
+| Metformin CLr | 32 | 115.11 | 104.99 | 118.60 | 157.69 | -33.42 | -105.44 to 3.21 |
+
+Figures [S1 EPA](figures/figureS1_supervised_EPA.svg) and [S2 metformin](figures/figureS2_supervised_metformin.svg). Full machine-readable [EPA](round3_epa_results.json) and [Rotroff](round3_rotroff_results.json). All 199 refits per clinical endpoint succeeded. The two metformin refit ranges cross zero. The EPA CYP2D6 upper bound is +0.0062, not zero. PLS1 is an endpoint-supervised score fitted on training-only molecular features, followed by the same ridge estimator; not pure PLS regression. Source schema: CYP2C8 activity has 75 numeric values in Figure 2 but no matched transcript header in Table 3. Rotroff A/B/C each have 33 x 384 finite cells; upstream imputation is unverified. Different EPA and HLC procurement pathways do not establish donor independence.
