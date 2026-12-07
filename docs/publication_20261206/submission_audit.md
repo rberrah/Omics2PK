@@ -24,3 +24,7 @@ The journal describes AI use for drafting/readability and figures/tables and req
 
 ## Next action
 Author/coauthor review of scientific scope and numerical evidence; resolve remaining unit, data access, permission, ethics and journal-format issues. No new source-search loop or generic software development requested. If scientific novelty or source permissions are insufficient, narrow/reposition the manuscript or hold submission. No publication/acceptance guarantee.
+
+## Superseding scientific readiness assessment — 7 December 2026
+
+See [second review](second_external_review_20261207.md) and [major-revision results](revision_results_20261207.md). Historical 6 December metrics and provisional CPT:PSP format above are retained as dated history, not current submission requirements. New EPA/ARIANA/Rotroff source runs succeeded; HLC reinstated. Four figures and three main tables in the Word review copy. CTS or PR&P provisional journal choice only. Not submission-cleared: source preprocessing, CYP2C8 eligibility, source units, private reproduction, rights/ethics and author verification remain unresolved. No new statistical fits in second audit.
