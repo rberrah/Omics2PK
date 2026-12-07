@@ -1,0 +1,125 @@
+{
+  "status": "ROTROFF_ROUND3_EXECUTED",
+  "source": {
+    "n_original_unique_source_patients": 33,
+    "n_original_triplet_source_samples": 99,
+    "original_predose_sample_category": "A, collected BEFORE first drug dose",
+    "n_source_predose_molecular_features": 384,
+    "n_subjects_complete_by_original_measured_PK_target": {
+      "metformin_AUClast_0_24_original_units": 32,
+      "metformin_CLr_renal_clearance_original_units": 32
+    },
+    "original_clinical_workbook_SHA256": "76ef6d62e1809f37b7fcf0d9a07e38eb55a67331b23bd058890911547fa9681a",
+    "original_untargeted_metabolomic_workbook_SHA256": "1debb35eac7c22383031d4aaeaa47c0362d57609956f16fa4420626efd4a8fe6",
+    "original_subject_rows_or_numeric_measurements_exported": false
+  },
+  "endpoints": {
+    "metformin_AUClast_0_24_original_units": {
+      "n": 32,
+      "metrics": {
+        "baseline": {
+          "MAE": 2826.0472108232457,
+          "RMSE": 3264.227120632348,
+          "P20_pct": 56.25,
+          "bias": -285.74540489713837
+        },
+        "target": {
+          "MAE": 2401.3578867536703,
+          "RMSE": 2989.277005001385,
+          "P20_pct": 59.375,
+          "bias": -213.96737099352083
+        },
+        "PCA1": {
+          "MAE": 2911.471963021956,
+          "RMSE": 3340.4373786864485,
+          "P20_pct": 46.875,
+          "bias": -141.69152075997
+        },
+        "PLS1": {
+          "MAE": 2712.2942133584615,
+          "RMSE": 3157.662377452618,
+          "P20_pct": 46.875,
+          "bias": -245.57929487470375
+        }
+      },
+      "target_vs_PLS1_relative_pct": -11.463960107033467,
+      "target_vs_PLS1_delta_MAE": -310.93632660479125,
+      "bootstrap_n_success": 199,
+      "bootstrap_n_failed": 0,
+      "descriptive_refit_quantiles": [
+        -1083.0863770475844,
+        -332.7568201411136,
+        550.0617706302578
+      ]
+    },
+    "metformin_CLr_renal_clearance_original_units": {
+      "n": 32,
+      "metrics": {
+        "baseline": {
+          "MAE": 115.1113197892286,
+          "RMSE": 131.22516192791392,
+          "P20_pct": 37.5,
+          "bias": -17.720474718833074
+        },
+        "target": {
+          "MAE": 104.98770356549053,
+          "RMSE": 129.06837507883844,
+          "P20_pct": 40.625,
+          "bias": -15.145740801327157
+        },
+        "PCA1": {
+          "MAE": 118.60347172586165,
+          "RMSE": 135.8765822739037,
+          "P20_pct": 37.5,
+          "bias": -17.97811704932643
+        },
+        "PLS1": {
+          "MAE": 157.6891225012749,
+          "RMSE": 191.87873214839175,
+          "P20_pct": 31.25,
+          "bias": 0.1867927457037446
+        }
+      },
+      "target_vs_PLS1_relative_pct": -33.42108707298963,
+      "target_vs_PLS1_delta_MAE": -52.701418935784375,
+      "bootstrap_n_success": 199,
+      "bootstrap_n_failed": 0,
+      "descriptive_refit_quantiles": [
+        -105.43935088961787,
+        -29.584910540354613,
+        3.2111579245644863
+      ]
+    }
+  },
+  "source_schema": {
+    "A": {
+      "n_samples": 33,
+      "n_features": 384,
+      "nonfinite_cells": 0,
+      "zero_cells": 0,
+      "negative_cells": 0
+    },
+    "B": {
+      "n_samples": 33,
+      "n_features": 384,
+      "nonfinite_cells": 0,
+      "zero_cells": 0,
+      "negative_cells": 0
+    },
+    "C": {
+      "n_samples": 33,
+      "n_features": 384,
+      "nonfinite_cells": 0,
+      "zero_cells": 2,
+      "negative_cells": 0
+    }
+  },
+  "source_upstream_preprocessing_verified": false,
+  "historical_reproduced": true,
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 47872027592,
+    "job_id": 146813763149,
+    "head_sha": "7a89bf69b4e6329e439ed4b31cbfbe2e3df685ba"
+  }
+}
