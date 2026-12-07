@@ -1,0 +1,74 @@
+# Supplement to major revision — 7 December 2026
+
+All data are aggregate, source-specific and exploratory. No pooled risk estimate across endpoints. Historical results are retained unchanged; exact values in prior source reports and JSON. Negative findings remain.
+
+## Table S1. Historical contrasts
+[41 original matched-unit comparisons](aggregate_contrasts.csv), raw endpoint-specific MAEs and descriptive intervals, source and comparator definitions. This is the original frozen inventory, not the complete revised manuscript evidence inventory.
+
+## Table S2. Original clinical robustness
+[Metformin results](metformin_robustness_results.json), [ARIANA original results](ariana_results.json), [ARIANA instability diagnostic](ariana_bootstrap_diagnostic.json). The original primary OH comparison is unchanged.
+
+## Table S3. EPA targeting
+[Revision results and full table](revision_results_20261207.md) and [all eight individual transcript comparator scores and uncertainty](revision_epa_results.json), common n92; 99.375% paired-loss descriptive intervals (not fully refitted). Wrong-gene comparators can be informative due to shared regulation.
+
+## Table S4A. Human Liver Cohort — historical source, fixed Ridge
+
+Source: [HLC original report](../HLC_ORIGINAL_400_LIVER_CYP_RNA_GENOTYPE_RESULTS_20261018.md). Original matched private files previously executed, no fresh run on private bytes in this revision. Activity in source numerical units, source physical units require confirmation. Target-RNA increment intervals are descriptive 99.5% paired-loss, not refitted. Same study donors across endpoints; not ten independent studies.
+
+| Measured activity | n | Age+sex MAE | + matching RNA MAE | + broad panel MAE | Target − baseline interval |
+|---|---:|---:|---:|---:|---|
+| CYP1A2 | 397 | 477.107 | 399.395 | 554.614 | [-113.245, -44.562] |
+| CYP2A6 | 396 | 627.885 | 557.330 | 584.425 | [-110.415, -28.594] |
+| CYP2B6 | 397 | 234.057 | 206.682 | 231.987 | [-42.034, -12.299] |
+| CYP2C8 | 387 | 58.848 | 49.797 | 51.936 | [-12.301, -5.417] |
+| CYP2C9 | 397 | 272.456 | 244.353 | 250.047 | [-44.931, -12.455] |
+| CYP2C19 | 397 | 46.342 | 43.838 | 41.937 | [-4.462, -0.342] |
+| CYP2D6 | 396 | 115.655 | 98.380 | 103.049 | [-28.123, -6.933] |
+| CYP2E1 | 397 | 1281.911 | 1234.069 | 2899.692 | [-99.409, +4.543] |
+| CYP3A4 midazolam | 396 | 851.109 | 719.247 | 733.487 | [-188.052, -80.654] |
+| CYP3A4 testosterone | 396 | 3571.417 | 3144.195 | 3206.573 | [-625.198, -241.424] |
+
+## Table S4B. Targeted vs whole transcriptome PCA8, historical
+
+| Assay | n | + target probes | + PCA8 | + both |
+|---|---:|---:|---:|---:|
+| CYP1A2 | 397 | 399.395 | 430.359 | 399.753 |
+| CYP2C9 | 397 | 244.353 | 245.010 | 242.664 |
+| CYP2D6 | 396 | 98.380 | 113.015 | 96.098 |
+| CYP3A4 midazolam | 396 | 719.247 | 814.962 | 705.895 |
+| CYP3A4 testosterone | 396 | 3144.195 | 3466.780 | 3057.984 |
+
+## Table S4C. Limited matched SNP subset, historical
+
+| Assay | n | Age+sex | + RNA | + SNP | + RNA and SNP |
+|---|---:|---:|---:|---:|---:|
+| CYP3A4 midazolam | 171 | 706.771 | 641.842 | 697.803 | 641.836 |
+| CYP3A4 testosterone | 171 | 3452.323 | 3188.553 | 3453.227 | 3176.100 |
+| CYP2C9 | 172 | 182.367 | 172.270 | 183.260 | 173.455 |
+
+Fixed SNP calls (rs776746 or rs1799853) are limited, not full PGx. RNA alone vs SNP alone are alternative arms; RNA+SNP vs SNP directly addresses incremental RNA beyond the limited genotype. Fixed XGBoost sensitivity and negative controls are in the original HLC report. HLC and EPA potential source donor overlap is unknown. All measures are in-vitro functional activity.
+
+## Table S5. ARIANA body size and secondary uncertainty
+[Complete revision table](revision_results_20261207.md) and [aggregate JSON](revision_ariana_results.json). Same n47; no independent prospective or clinical utility validation.
+
+## Table S6. Ancillary pharmacodynamic context (excluded from main PK claims)
+
+NCI60 (47 cross-study matched cell-line identities): tumor-adjusted RNA PCA MAE 0.334666 vs RNA+metabolite PCA 0.351537 (+5.04%); paired-line descriptive delta interval [+0.00611,+0.02858]. Without tumor adjustment RNA 0.308916 vs joint 0.318915 (+3.24%), interval [-0.00190,+0.02220]. Different biological evidence level; not measured PK. [Source report](../RESULTS_NCI60_TWOOMICS_20261016.md).
+
+RACE/CaPS (225 unique matched patients): baseline dual-platform metabolomics and 90-day outcome, not systemic drug PK. Retained positive and negative outcomes; two metabolomic assays rather than distinct omics classes. Fixed same folds and clinical/treatment reference.
+
+| Model | AUROC | Brier | Log loss |
+|---|---:|---:|---:|
+| Clinical + assigned treatment | 0.724037 | 0.215019 | 0.624823 |
+| + LCMS PCA3 | 0.742746 | 0.206803 | 0.603147 |
+| + NMR PCA3 | 0.763755 | 0.199114 | 0.591150 |
+| + both | 0.759553 | 0.199573 | 0.588787 |
+| + both × treatment interactions | 0.744094 | 0.207318 | 0.610574 |
+
+See [source report](../CAPS_RACE_PUBLIC_ORIGINAL_PD_BENCHMARK_20261018.md); no causal treatment heterogeneity inferred.
+
+## Methods S1
+[Source-family eligibility and dependency audit](source_selection_audit_20261207.md), [fixed revision protocol](revision_protocol_20261207.md), [clinical reporting audit](tripod_ai_audit.md). Historical study contracts, original source hashes and scripts linked in source reports. Clinical outcomes and assay activity must not be pooled as comparable estimates.
+
+## Table S7. Clinical same-person renal marker comparison
+Pending executed aggregate output of the fixed R3b protocol. No independent predose clinical kidney-function measure or transporter genotype has been qualified.
