@@ -42,3 +42,9 @@ flowchart TD
 ```
 
 This is a schematic of the documented source-family inventory, not a counted systematic-review flow. The included historical HLC and Jarmusch private-source analyses are distinguished from the newly executed original-source analyses.
+
+## Round 3: source procurement and preprocessing
+
+Liu et al. (2021, https://doi.org/10.1080/00498254.2020.1867929) report 100 livers purchased from XenoTech, age 0–79 years. Yang et al. (2010, https://doi.org/10.1101/gr.103341.109) and Schadt et al. (2008, https://doi.org/10.1371/journal.pbio.0060107; GEO GSE9588) describe Vanderbilt, University of Pittsburgh and Merck collections of the HLC. The different documented procurement pathways support separate source panels, but do not establish donor-level non-overlap. No attempt to identify or link protected donors was made. HLC is not an external validation of a trained EPA model.
+
+Rotroff et al. (2016, https://doi.org/10.3389/fphar.2016.00135) describe log(x+1) and population-mean imputation in their analysis. Their article does not establish that the released workbook is untouched raw data or document which imputation operations are already incorporated. A/B/C counts and missingness diagnostics from the round-3 audit cannot establish absence of transductive preprocessing. SrCR remains of unverified chronology. HLC original microarray processing used a pooled reference from 192 liver samples (Yang et al. Methods); this is also source-level preprocessing, not removed by downstream CV. Do not equate fold-local model fitting with fully independent upstream assay processing.
