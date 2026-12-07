@@ -32,3 +32,7 @@ Relative delta (%) = 100 × (MAE_augmenté / MAE_référence − 1). Valeur nég
 [Revised manuscript](manuscript_draft.md) • [point-by-point response](response_to_internal_review_20261207.md) • [executed revision results](revision_results_20261207.md) • [supplement](supplement_revision_20261207.md) • [source selection](source_selection_audit_20261207.md) • [TRIPOD+AI-informed audit](tripod_ai_audit.md).
 
 Three new original-source analyses: EPA targeted vs dimension-matched PCA/alternative transcripts; ARIANA strengthened body-size comparator and secondary marker uncertainty; Rotroff predose renal-proxy vs dimension-matched PCA. Historical HLC reinstated, PD separated. Four main figures (1/2 updated uncertainty; 4 direct targeting). Source data and frozen historical reports unchanged. No external validation. Review complete for this bounded cycle; no new tuning. Prior Word export is superseded by this Markdown revision.
+
+## Second review — 7 December 2026
+
+[Second simulated external review](second_external_review_20261207.md) records remaining scientific limitations, source metadata checks and one optional supervised dimension-matched comparator if a stronger claim is intended. Manuscript inconsistencies corrected; clinical figures refreshed and renumbered by first citation (legacy filenames preserved). The new Word author-review export is delivered separately with three main tables and S1–S7; no binary uploaded to GitHub. All original fit outputs and protocols remain unchanged. Ready for coauthor review, not cleared for submission.
