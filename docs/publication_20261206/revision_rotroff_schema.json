@@ -1,0 +1,46 @@
+{
+  "status": "METFORMIN_SCHEMA_ONLY",
+  "source": {
+    "n_original_unique_source_patients": 33,
+    "n_original_triplet_source_samples": 99,
+    "original_predose_sample_category": "A, collected BEFORE first drug dose",
+    "n_source_predose_molecular_features": 384,
+    "n_subjects_complete_by_original_measured_PK_target": {
+      "metformin_AUClast_0_24_original_units": 32,
+      "metformin_CLr_renal_clearance_original_units": 32
+    },
+    "original_clinical_workbook_SHA256": "76ef6d62e1809f37b7fcf0d9a07e38eb55a67331b23bd058890911547fa9681a",
+    "original_untargeted_metabolomic_workbook_SHA256": "1debb35eac7c22383031d4aaeaa47c0362d57609956f16fa4420626efd4a8fe6",
+    "original_subject_rows_or_numeric_measurements_exported": false
+  },
+  "clinical_PK_column_labels": [
+    "Subject_ID",
+    "Age",
+    "Gender",
+    "Weight",
+    "AUClast (0-24)",
+    "CLsrM",
+    "CLsrC-G",
+    "CLsrEGFR",
+    "SrCR (mg/dL)",
+    "Amount of metformin in urine (0-24) (mg)",
+    "CLr_renal clearance",
+    "CLsrM_secretory clearance"
+  ],
+  "renal_candidate_headers": [
+    "CLsrEGFR",
+    "CLr_renal clearance"
+  ],
+  "PGx_candidate_headers": [],
+  "candidate_molecular_headers": [
+    "creatinine",
+    "urea"
+  ],
+  "predose_renal_covariate_verified": false,
+  "stronger_renal_baseline_status": "BLOCKED_PENDING_INDEPENDENT_BASELINE_PROVENANCE",
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 47805240752,
+    "job_id": 146582665613
+  }
+}
