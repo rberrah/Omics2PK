@@ -25,3 +25,10 @@ Relative delta (%) = 100 × (MAE_augmenté / MAE_référence − 1). Valeur nég
 3. Reproduire Jarmusch si l'archive autorisée est disponible ; sinon déclarer le résultat historique et son périmètre de reproductibilité. La dépendance au prétraitement global upstream ne peut être écartée sans données originales.
 4. TERMINÉ pour le cycle ciblé : ARIANA, 47 patients, source auteur vérifiée, nouvelle analyse exécutée (run 47672528999). Signal clinique favorable mais incertain. Cohorte distincte des précédents médicaments, pas validation externe d'un modèle entraîné. Pas de nouvelle optimisation de marqueurs. Confirmer les droits de réutilisation avant soumission ; cette sélection de sources n'est pas une revue systématique exhaustive.
 5. Validation par l'auteur et les co-auteurs, revue des droits de réutilisation, références originales, figures, politique de partage, limitations ; décider GO manuscrit exploratoire / NO-GO. Aucun seuil d'efficacité ni promesse de soumission ne sont posés a posteriori.
+
+
+## Major revision — 7 December 2026
+
+[Revised manuscript](manuscript_draft.md) • [point-by-point response](response_to_internal_review_20261207.md) • [executed revision results](revision_results_20261207.md) • [supplement](supplement_revision_20261207.md) • [source selection](source_selection_audit_20261207.md) • [TRIPOD+AI-informed audit](tripod_ai_audit.md).
+
+Three new original-source analyses: EPA targeted vs dimension-matched PCA/alternative transcripts; ARIANA strengthened body-size comparator and secondary marker uncertainty; Rotroff predose renal-proxy vs dimension-matched PCA. Historical HLC reinstated, PD separated. Four main figures (1/2 updated uncertainty; 4 direct targeting). Source data and frozen historical reports unchanged. No external validation. Review complete for this bounded cycle; no new tuning. Prior Word export is superseded by this Markdown revision.
