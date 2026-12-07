@@ -28,3 +28,7 @@ Author/coauthor review of scientific scope and numerical evidence; resolve remai
 ## Superseding scientific readiness assessment — 7 December 2026
 
 See [second review](second_external_review_20261207.md) and [major-revision results](revision_results_20261207.md). Historical 6 December metrics and provisional CPT:PSP format above are retained as dated history, not current submission requirements. New EPA/ARIANA/Rotroff source runs succeeded; HLC reinstated. Four figures and three main tables in the Word review copy. CTS or PR&P provisional journal choice only. Not submission-cleared: source preprocessing, CYP2C8 eligibility, source units, private reproduction, rights/ethics and author verification remain unresolved. No new statistical fits in second audit.
+
+## Third-revision assessment — 7 December 2026
+
+[Round 3 results](round3_results.md) and [third review](third_external_review_20261207.md) supersede earlier scientific readiness assessment. Fixed PLS1 comparisons executed successfully on original EPA and Rotroff; target and PCA1 reproduced. CYP2C8 exclusion resolved. Clinical benefit beyond complete conventional covariates and external validation remain unestablished. Complete source preprocessing provenance, private-source verification, data permissions, ethics, declarations and references before submitting. Ready for JBW review, not cleared for submission; no further model optimization.
