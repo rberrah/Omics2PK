@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/validate_publication_major_revision.py'
+      - 'scripts/validate_publication_rotroff_renal_targeting.py'
       - '.github/workflows/publication-major-revision.yml'
   workflow_dispatch:
 permissions:
@@ -30,3 +31,6 @@ jobs:
           python -m pip install numpy==2.2.6 scikit-learn==1.7.2 openpyxl==3.1.5
       - name: Execute source-qualified revision
         run: python -m scripts.validate_publication_major_revision ${{ matrix.dataset }}
+      - name: Same-person renal proxy comparison
+        if: matrix.dataset == 'rotroff'
+        run: python -m scripts.validate_publication_rotroff_renal_targeting
