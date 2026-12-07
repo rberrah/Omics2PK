@@ -71,4 +71,17 @@ See [source report](../CAPS_RACE_PUBLIC_ORIGINAL_PD_BENCHMARK_20261018.md); no c
 [Source-family eligibility and dependency audit](source_selection_audit_20261207.md), [fixed revision protocol](revision_protocol_20261207.md), [clinical reporting audit](tripod_ai_audit.md). Historical study contracts, original source hashes and scripts linked in source reports. Clinical outcomes and assay activity must not be pooled as comparable estimates.
 
 ## Table S7. Clinical same-person renal marker comparison
-Pending executed aggregate output of the fixed R3b protocol. No independent predose clinical kidney-function measure or transporter genotype has been qualified.
+Successful original-source run [47806321552](https://github.com/rberrah/Omics2PK/actions/runs/47806321552), job 146585065989. Both endpoints n32; all arms same complete people; no individual values exported. MAE in original numeric source units.
+
+| Outcome | n | Clinical | + PCA1 | + PCA2 | + PCA3 | + creatinine | + creatinine and urea | markers only |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AUC | 32 | 2826.05 | 2911.47 | 2990.19 | 2821.30 | 2401.36 | 2419.10 | 2136.32 |
+| Renal CL | 32 | 115.11 | 118.60 | 122.19 | 118.09 | 104.99 | 111.10 | 113.78 |
+
+| Endpoint | Creatinine vs PCA1 relative delta | Two markers vs PCA2 relative delta | 199-refit quantiles target − PCA1 (2.5 / 50 / 97.5%) | Target − clinical |
+|---|---:|---:|---|---|
+| AUC | -17.52% | -19.10% | -1274.86 / -342.57 / 212.49 | -1013.73 / -282.43 / 285.54 |
+| Renal CL | -11.48% | -9.08% | -39.26 / -7.79 / 12.44 | -32.32 / -2.92 / 11.72 |
+
+All refits completed. No superiority established, no transporter-specific activity inferred. Full MAE/RMSE/P20/MALE/bias and provenance in [JSON](revision_rotroff_targeting.json); [source schema](revision_rotroff_schema.json). Creatinine and urea are named GC-TOF predose intensity features, not the unqualified serum creatinine field. No independent predose clinical kidney-function measure or transporter genotype was qualified. The historical global-PCA result is unchanged; follow-up uses full SVD and final design scaling.
+
