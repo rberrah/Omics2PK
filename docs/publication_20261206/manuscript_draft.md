@@ -51,7 +51,7 @@ In the EPA panel (Figure 1A), corresponding RNA improved point-estimate activity
 
 ### Direct targeting comparisons in the same tissue donors
 
-In the 92 complete EPA donors, the matched transcript outperformed dimension-matched PCA1 in five of eight assays (median relative difference −4.60%) and the median of seven alternative single-transcript models in six of eight. Matching RNA ranked first among the eight individual transcripts for five activities. CYP1A2 and CYP2D6 had favorable 99.375% descriptive paired-loss intervals for targeted minus PCA1 MAE (−3.97 [−7.26, −0.92] and −20.29 [−36.60, −4.59] source activity units). Targeted RNA did not outperform PCA1 for CYP2C9, CYP2E1 or CYP4A11; the eight-transcript panel outperformed the targeted RNA for CYP1A2 and CYP4A11. Figure 4 and Table S3 retain all assays and comparisons. This is evidence for context-dependent specificity, not universal advantage.
+In the 92 complete EPA donors, the matched transcript outperformed dimension-matched PCA1 in five of eight assays (median relative difference −4.60%) and the median of seven alternative single-transcript models in six of eight. Matching RNA ranked first among the eight individual transcripts for five activities. CYP1A2 and CYP2D6 had favorable 99.375% descriptive paired-loss intervals for targeted minus PCA1 MAE (−3.97 [−7.26, −0.92] and −20.29 [−36.60, −4.59] source activity units). Targeted RNA did not outperform PCA1 for CYP2C9, CYP2E1 or CYP4A11; the eight-transcript panel outperformed the targeted RNA for CYP1A2 and CYP4A11. Figure 2 and Table S3 retain all assays and comparisons. This is evidence for context-dependent specificity, not universal advantage.
 
 The historical HLC analysis found lower held-donor MAE with target RNA versus age/sex for 10/10 assays (3.73–16.29% reductions), with 9/10 favorable descriptive 99.5% paired-loss intervals. Targeted probes outperformed the broader CYP/POR/transporter panel in 9/10 assays with Ridge and 7/10 with fixed XGBoost. For five prespecified assays, target RNA outperformed eight whole-transcriptome PCs in 5/5, while adding global PCs to targeted RNA improved four by point estimate. In the 171–172 same-donor SNP subsets, adding RNA to clinical+SNP lowered MAE for all three assessed activities, whereas adding the limited SNP to RNA gave small/inconsistent gains. See Table S4 for exact values, scope and private-source reproducibility. The HLC comparison is not dimension matched and is not a clinical validation. No superiority of comprehensive molecular layers can be concluded.
 
@@ -62,7 +62,7 @@ For tucatinib and imatinib, targeted CYP protein predictors reduced source-scale
 
 ### Clinical pharmacokinetics
 
-Figure 2 summarizes clinical incremental comparisons without pooling the studies.
+Figure 3 summarizes historical clinical incremental comparisons and the dimension-matched metformin follow-up without pooling studies.
 
 | Endpoint | Biological n | Reference MAE | Added-omics MAE | Relative delta (%) | Historical paired loss delta 95% interval (source units) |
 |---|---:|---:|---:|---:|---|
@@ -85,7 +85,7 @@ All 32 subjects per endpoint had both predose marker measurements. The targeted 
 
 ### Targeted clinical molecular phenotype: metoprolol (ARIANA)
 
-All 47 original patients contributed to every arm (Figure 3). The published correlations of both solanidine-derived ratios with the drug-derived ratio were reproduced (0.9071 and 0.9464); correlations with raw trough were −0.5131 and −0.5332, and that of the CYP2D6 activity score was −0.2877. An independent numerical implementation reproduced the eight primary MAEs within 10⁻⁸ ng/mL.
+All 47 original patients contributed to every arm (Figure 4). The published correlations of both solanidine-derived ratios with the drug-derived ratio were reproduced (0.9071 and 0.9464); correlations with raw trough were −0.5131 and −0.5332, and that of the CYP2D6 activity score was −0.2877. An independent numerical implementation reproduced the eight primary MAEs within 10⁻⁸ ng/mL.
 
 | Fixed log-response Ridge model | MAE (ng/mL) | RMSE (ng/mL) | P20 (%) |
 |---|---:|---:|---:|
@@ -155,11 +155,12 @@ Original sources and analysis provenance are linked by the [aggregate table](agg
 
 **Figure 1. Targeted in-vitro molecular predictors.** Relative MAE change after adding the measured corresponding CYP transcript to age and sex (A) or using a measured corresponding CYP protein versus a training mean for log intrinsic clearance (B). HH, human hepatocytes; HLM, human liver microsomes. Negative values denote lower errors. Whiskers display historical paired-loss delta intervals divided by fixed observed reference MAE (EPA 99.375%, Wegler unadjusted 95%); they are not exact confidence intervals of MAE ratios. Shared-donor structure and original units are reported in the aggregate table. No comparison across different outcome scales is inferred. [Vector figure](figures/figure1_in_vitro.svg).
 
-**Figure 2. Incremental clinical molecular information.** Untargeted predose metabolomic PCs (A) and targeted contemporaneous CYP2D6 phenotypes (B) compared with each study's available clinical or clinical-plus-PGx reference. Estimates are internal held-person predictions. Differences between panels do not isolate the effect of mechanistic targeting; populations, assays, endpoints and timing differ. Panel A whiskers are historical descriptive paired-loss intervals scaled by fixed observed reference MAE; panel B contains point estimates with group-refit raw-scale uncertainty reported in Table S5. Secondary ARIANA markers are labeled as such. [Vector figure](figures/figure2_clinical.svg).
+**Figure 2. Direct functional targeting comparisons.** Relative MAE contrasts on the same EPA donors (targeted vs PCA1, scaled by the observed PCA1 MAE; descriptive paired-loss intervals) and historical HLC targeted vs whole-transcriptome PCA8 point estimates. Intervals are not calibrated external prediction-risk intervals; HLC is not dimension matched. [Vector figure](figures/figure4_targeting.svg).
 
-**Figure 3. Fixed ARIANA regression models.** Mean absolute error (A) and percentage of predictions within 20% of the observed concentration (B) for raw metoprolol trough in 47 complete cases. Gray denotes the clinical-plus-PGx reference, dark teal the primary augmented model. Other arms are alternative or secondary comparisons; their numerical rankings do not constitute confirmed superiority. [Vector figure](figures/figure3_ariana.svg).
+**Figure 3. Clinical molecular information.** Panel A: historical global predose PCs added to each available clinical or clinical-plus-PGx reference; historical 95% paired-loss delta ranges. Panel B: metformin same-person creatinine vs PCA1 with 199 grouped-refit descriptive delta quantiles, plus secondary two-marker vs PCA2 point estimates. Whiskers divide raw delta ranges by the fixed observed reference MAE; not exact confidence intervals of MAE ratios. Renal proxies do not establish transporter activity or value beyond a verified clinical kidney-function reference. [Vector figure](figures/figure2_clinical.svg).
 
-**Figure 4. Direct functional targeting comparisons.** Relative MAE contrasts on the same EPA donors (targeted vs PCA1, scaled by the observed PCA1 MAE; descriptive paired-loss intervals) and historical HLC targeted vs whole-transcriptome PCA8 point estimates. Intervals are not calibrated external prediction-risk intervals; HLC is not dimension matched. [Vector figure](figures/figure4_targeting.svg).
+**Figure 4. ARIANA strengthened clinical reference.** MAE (A) and percentage within 20% of measured trough (B) for the clinical-plus-PGx reference, plus OH and plus SSDA, with no body-size term, weight or BMI separately. Same 47 people in all arms. Raw-scale refit quantiles are reported in Table S5; the secondary SSDA contrast is not confirmed superiority. [Vector figure](figures/figure3_ariana.svg).
+
 
 ## Supporting information
 
