@@ -40,3 +40,6 @@ Three new original-source analyses: EPA targeted vs dimension-matched PCA/altern
 ## Third revision — 7 December 2026
 
 [Fixed protocol](round3_protocol.md) • [executed PLS1 results and source audit](round3_results.md) • [third simulated review](third_external_review_20261207.md). Both original-source comparisons succeeded, previous scores reproduced. CYP2C8 omission resolved, Rotroff upstream imputation remains unverified. Updated manuscript, Table S8 and supplementary Figures S1–S2. Experimental cycle closed under the exploratory scope; no new model search requested. Word author-review copy delivered separately. No external validation, no merge/submission.
+## Final CTS author-review edition — 8 December 2026
+
+[Manuscript](manuscript_draft.md) • [22-reference bibliography](references_20261208.md) • [Final provenance and editorial audit](final_source_and_editorial_audit_20261208.md) • [Executed dimensional/processing audit](final_source_units_audit.json). Scientific text finalized for author reading; underlying fits unchanged. Word author-review copy delivered separately. Remaining source limitations are documented, not certified away. Institutional and journal author decisions remain; no further model search, merge or submission.
