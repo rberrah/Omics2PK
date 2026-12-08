@@ -104,3 +104,7 @@ Fixed protocol [round3_protocol.md](round3_protocol.md); [executed results and s
 | Metformin CLr | 32 | 115.11 | 104.99 | 118.60 | 157.69 | -33.42 | -105.44 to 3.21 |
 
 Figures [S1 EPA](figures/figureS1_supervised_EPA.svg) and [S2 metformin](figures/figureS2_supervised_metformin.svg). Full machine-readable [EPA](round3_epa_results.json) and [Rotroff](round3_rotroff_results.json). All 199 refits per clinical endpoint succeeded. The two metformin refit ranges cross zero. The EPA CYP2D6 upper bound is +0.0062, not zero. PLS1 is an endpoint-supervised score fitted on training-only molecular features, followed by the same ridge estimator; not pure PLS regression. Source schema: CYP2C8 activity has 75 numeric values in Figure 2 but no matched transcript header in Table 3. Rotroff A/B/C each have 33 x 384 finite cells; upstream imputation is unverified. Different EPA and HLC procurement pathways do not establish donor independence.
+
+## Table S9. Final source provenance, units and reuse
+
+See [final source and editorial audit](final_source_and_editorial_audit_20261208.md) and [executed aggregate check](final_source_units_audit.json). Metformin AUC ng·h/mL and CLr mL/min confirmed on 32/32 rows. Jarmusch metadata scale remains unverified. Full source bibliography: [22 references](references_20261208.md). No historical result modified.
