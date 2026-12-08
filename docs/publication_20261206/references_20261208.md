@@ -22,7 +22,7 @@
 
 11. Latham BD, et al. Interindividual variability in imatinib metabolism in human liver microsomes and primary human hepatocytes: impact of CYP2C8 and CYP3A phenotypes. Drug Metab Dispos. 2025;53:100196. doi:10.1016/j.dmd.2025.100196.
 
-12. Lanphier RM, et al. N-acetyltransferase (NAT) 1 and NAT2 enzyme activities drive interindividual variability in sulfamethoxazole N-acetylation. Drug Metab Dispos. 2025;53:100195. doi:10.1016/j.dmd.2025.100195.
+12. Lanphier RM, et al. NAT1 and NAT2 enzyme activity drive interindividual variability in sulfamethoxazole N-acetylation. Drug Metab Dispos. 2025;53:100195. doi:10.1016/j.dmd.2025.100195.
 
 13. Stocker SL, et al. The effect of novel promoter variants in MATE1 and MATE2 on the pharmacokinetics and pharmacodynamics of metformin. Clin Pharmacol Ther. 2013;93:186–194. doi:10.1038/clpt.2012.210.
 
