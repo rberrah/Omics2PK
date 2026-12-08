@@ -105,7 +105,7 @@ Adding the primary OH ratio reduced MAE by 4.56 ng/mL (9.62%). The directional g
 
 ## Discussion
 
-The principal finding was that biological feature restriction improved prediction of selected drug-metabolizing functions, including against a supervised molecular representation. Matching CYP transcripts performed better than PCA1 and PLS1 in five of eight assays on identical donors. The result is consistent with the rationale for mechanism-informed biomarkers proposed in translational pharmacology. [1] The larger historical HLC analyses provided complementary evidence with whole-transcriptome summaries and limited pharmacogenetic adjustment. [5,6] Neither the assays nor their overlapping donor sets constitute independent replications of a trained model. The observed exceptions also matter: broader molecular information may capture shared regulation, tissue composition or additional pathways, and targeted selection was not universally preferable.
+The principal finding was that biological feature restriction improved prediction of selected drug-metabolizing functions, including against a supervised molecular representation. Matching CYP transcripts performed better than PCA1 and PLS1 in five of eight assays on identical donors. The result is consistent with the rationale for mechanism-informed biomarkers proposed in translational pharmacology. [1] The larger historical HLC analyses provided complementary evidence with whole-transcriptome summaries and limited pharmacogenetic adjustment. [5,6] Multiple assays on the same donors do not constitute independent replications, and overlap between the two liver cohorts is unverified. Neither cohort externally validates a trained model. The observed exceptions also matter: broader molecular information may capture shared regulation, tissue composition or additional pathways, and targeted selection was not universally preferable.
 
 A molecular measurement is useful clinically only to the extent that it improves predictions relative to credible conventional information. The metformin findings illustrate this distinction. Creatinine and urea were selected features of a global GC-TOF assay, not quantitative routine renal laboratory results or specific transporter phenotypes. Their predictive signal may primarily reflect kidney function, a known determinant of metformin disposition. [13,15] Although the creatinine feature reduced MAE relative to PCA1 and PLS1 on the same subjects, the refitted ranges included zero, and incremental value beyond a verified predose renal-function measurement was not established. The comparison also highlights a statistical distinction: a single supervised score can depend on hundreds of estimated molecular weights, whereas a preselected feature requires no such outcome-guided weighting. Equal score dimension does not imply equal estimation complexity. The data support the potential value of prior biological information under limited sample sizes, not the general superiority of targeting over supervised learning.
 
@@ -131,7 +131,7 @@ The incremental predictive value of molecular measurements is context-dependent.
 
 ## Acknowledgements and declarations — author review required
 
-AI assistance was used in drafting, figure preparation, coding and checking analyses; authors must independently verify all scientific decisions and outputs and confirm compliance with the chosen journal’s AI policy before submission. Authorship, affiliations, corresponding author, funding, conflicts, original-study approvals and institutional requirements for secondary analyses are to be verified and completed by the authors. No new enrollment or intervention is reported. No new IRB exemption or approval is asserted.
+AI assistance was used for manuscript drafting, figure preparation, code generation, analysis planning and checking. Authors must independently verify the scientific decisions, executable code and outputs and confirm compliance with journal policy before submission. Authorship, affiliations, corresponding author, funding, conflicts, original-study approvals and institutional requirements for secondary analyses are to be verified and completed by the authors. No new enrollment or intervention is reported. No new IRB exemption or approval is asserted.
 
 ## References
 
@@ -157,7 +157,7 @@ AI assistance was used in drafting, figure preparation, coding and checking anal
 
 11. Latham BD, et al. Interindividual variability in imatinib metabolism in human liver microsomes and primary human hepatocytes: impact of CYP2C8 and CYP3A phenotypes. Drug Metab Dispos. 2025;53:100196. doi:10.1016/j.dmd.2025.100196.
 
-12. Lanphier RM, et al. N-acetyltransferase (NAT) 1 and NAT2 enzyme activities drive interindividual variability in sulfamethoxazole N-acetylation. Drug Metab Dispos. 2025;53:100195. doi:10.1016/j.dmd.2025.100195.
+12. Lanphier RM, et al. NAT1 and NAT2 enzyme activity drive interindividual variability in sulfamethoxazole N-acetylation. Drug Metab Dispos. 2025;53:100195. doi:10.1016/j.dmd.2025.100195.
 
 13. Stocker SL, et al. The effect of novel promoter variants in MATE1 and MATE2 on the pharmacokinetics and pharmacodynamics of metformin. Clin Pharmacol Ther. 2013;93:186–194. doi:10.1038/clpt.2012.210.
 
