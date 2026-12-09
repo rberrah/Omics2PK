@@ -213,3 +213,13 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
  .case-workspace .case-disclosure [data-case-history-rows] td:first-child{font-size:.75rem}
  .case-workspace .case-disclosure [data-case-history-rows] td:not(:first-child){font-size:.72rem}
 }
+
+/* Study-design triage: direct controls, no wizard or data entry. */
+.study-design{scroll-margin-top:calc(var(--header-h) + 1rem)}
+.study-design .design-controls{display:grid;gap:.8rem;margin:1rem 0}
+.study-design .design-check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13rem);align-items:center;gap:.5rem 1rem;border-bottom:1px solid var(--border-subtle);padding:.5rem 0}
+.study-design select{font:inherit;width:100%;min-height:44px;color:var(--text-primary);background:var(--bg-tertiary);border:1px solid var(--border-strong);border-radius:var(--radius);padding:.4rem}
+.study-design select:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.study-design [data-design-status]{font-weight:600}
+.study-design [data-design-reset]{min-height:44px}
+@media(max-width:600px){.study-design .design-check{grid-template-columns:minmax(0,1fr)}}
