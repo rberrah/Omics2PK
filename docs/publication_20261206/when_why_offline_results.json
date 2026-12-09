@@ -1,0 +1,846 @@
+{
+  "status": "OFFLINE_PRETEST",
+  "specificity_archived_aggregate": {
+    "genes": [
+      "CYP1A2",
+      "CYP2B6",
+      "CYP2C9",
+      "CYP2C19",
+      "CYP2D6",
+      "CYP2E1",
+      "CYP3A4",
+      "CYP4A11"
+    ],
+    "relative_MAE_matrix_pct": [
+      [
+        -15.450879532778783,
+        -2.661723030355967,
+        -1.4706250235067109,
+        -3.148946388495766,
+        1.6739335815509904,
+        1.6586443160836906,
+        -1.2328528454519039,
+        0.8897928949299194
+      ],
+      [
+        -4.768343744623483,
+        -21.92731548240403,
+        -12.005243886126715,
+        -15.376824472402406,
+        0.07042536408270461,
+        -0.8668801342045729,
+        -12.565618111616716,
+        -3.144053813673131
+      ],
+      [
+        -7.050279712112761,
+        -2.0805113865055236,
+        -3.7019044714065807,
+        -6.998287603034392,
+        0.7409702142871177,
+        0.7824207998685662,
+        -4.333554495927771,
+        -0.3766878243845806
+      ],
+      [
+        -0.8703674816519347,
+        0.4597421849222183,
+        0.9596542786318496,
+        -1.1895714556499515,
+        1.4821826628980794,
+        1.878567922824903,
+        0.6743030988644705,
+        1.1337642244905188
+      ],
+      [
+        1.2671513162545889,
+        -0.06643627160093368,
+        -1.3270556856646354,
+        -0.0038318515129143194,
+        -16.32357595395798,
+        0.3943827318755533,
+        2.2760742176915816,
+        1.9395842530865792
+      ],
+      [
+        -1.0519755054496538,
+        -3.551426045921968,
+        -4.350537239998786,
+        -3.7490682587406177,
+        0.8292955317289685,
+        -0.8643881361891315,
+        -0.13169297670424518,
+        0.25366329621496764
+      ],
+      [
+        -6.054981083441591,
+        -11.017484310680603,
+        -4.181928420754555,
+        -8.738067635368175,
+        0.608555137731881,
+        0.609390647378194,
+        -15.319434045457637,
+        -1.4919933719775291
+      ],
+      [
+        -9.371741554405233,
+        -5.112316401037475,
+        -3.2258507559397187,
+        -5.619470973005091,
+        -0.39050143587178177,
+        0.7285413871908508,
+        -1.242716285462342,
+        -1.8771410189914794
+      ]
+    ],
+    "n_diagonal_best": 5,
+    "n_diagonal_beats_other_median": 6,
+    "median_diagonal_minus_other_median_pp": -6.643365679492441,
+    "mean_diagonal_pct": -9.581776262104446,
+    "mean_off_diagonal_pct": -2.2914077849111427,
+    "per_endpoint_ranks": [
+      1,
+      1,
+      4,
+      1,
+      1,
+      5,
+      1,
+      5
+    ],
+    "no_independent_gene_p_value": true
+  },
+  "synthetic": {
+    "status": "SYNTHETIC_ILLUSTRATION_ONLY",
+    "seed": 20261209,
+    "reps": 200,
+    "test_n": 2000,
+    "scenarios": [
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0006505763823372347,
+        "fraction_training_replicates_gain": 0.125
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00004505403265027061,
+        "fraction_training_replicates_gain": 0.09
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0006131552462345924,
+        "fraction_training_replicates_gain": 0.11
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00003604732630968152,
+        "fraction_training_replicates_gain": 0.205
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0006286803166788424,
+        "fraction_training_replicates_gain": 0.12
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00004211632758189393,
+        "fraction_training_replicates_gain": 0.235
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00045214399573611716,
+        "fraction_training_replicates_gain": 0.15
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000036250779882503886,
+        "fraction_training_replicates_gain": 0.14
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0005474453674624985,
+        "fraction_training_replicates_gain": 0.13
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000041666622560422584,
+        "fraction_training_replicates_gain": 0.23
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0005335106541521084,
+        "fraction_training_replicates_gain": 0.185
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00003795580827356537,
+        "fraction_training_replicates_gain": 0.265
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00005825668771297643,
+        "fraction_training_replicates_gain": 0.265
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000028244791727142365,
+        "fraction_training_replicates_gain": 0.34
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0004931973326601467,
+        "fraction_training_replicates_gain": 0.18
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000040069140725296215,
+        "fraction_training_replicates_gain": 0.315
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000544299144284166,
+        "fraction_training_replicates_gain": 0.175
+      },
+      {
+        "f_reference": 0,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00004053956645444848,
+        "fraction_training_replicates_gain": 0.315
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.011864863534526534,
+        "local_linear_gain": 0.009615384615384618,
+        "median_estimated_MSE_gain": 0.01032493303867095,
+        "fraction_training_replicates_gain": 0.995
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.011864863534526534,
+        "local_linear_gain": 0.009615384615384618,
+        "median_estimated_MSE_gain": 0.01117485375559588,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.006156509411486555,
+        "local_linear_gain": 0.005000000000000001,
+        "median_estimated_MSE_gain": 0.005243235583001979,
+        "fraction_training_replicates_gain": 0.95
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.006156509411486555,
+        "local_linear_gain": 0.005000000000000001,
+        "median_estimated_MSE_gain": 0.006207524121474194,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.002412799648010633,
+        "local_linear_gain": 0.0020000000000000005,
+        "median_estimated_MSE_gain": 0.0018351584259749462,
+        "fraction_training_replicates_gain": 0.78
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.002412799648010633,
+        "local_linear_gain": 0.0020000000000000005,
+        "median_estimated_MSE_gain": 0.002753283645038289,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.0028239516937879038,
+        "local_linear_gain": 0.0021551724137931034,
+        "median_estimated_MSE_gain": 0.0018286631731627527,
+        "fraction_training_replicates_gain": 0.885
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.0028239516937879038,
+        "local_linear_gain": 0.0021551724137931034,
+        "median_estimated_MSE_gain": 0.002549283078690824,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.0006763012690251904,
+        "local_linear_gain": 0.0005000000000000001,
+        "median_estimated_MSE_gain": 0.00016629032699282467,
+        "fraction_training_replicates_gain": 0.525
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.0006763012690251904,
+        "local_linear_gain": 0.0005000000000000001,
+        "median_estimated_MSE_gain": 0.0007232713080461001,
+        "fraction_training_replicates_gain": 0.995
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.00019917432166008565,
+        "local_linear_gain": 0.0001470588235294118,
+        "median_estimated_MSE_gain": -0.0003986790005405527,
+        "fraction_training_replicates_gain": 0.375
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.00019917432166008565,
+        "local_linear_gain": 0.0001470588235294118,
+        "median_estimated_MSE_gain": 0.00026320123876533846,
+        "fraction_training_replicates_gain": 0.91
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00006210680137679059,
+        "fraction_training_replicates_gain": 0.32
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000028266371414099878,
+        "fraction_training_replicates_gain": 0.35
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00044926989397395256,
+        "fraction_training_replicates_gain": 0.11
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000039696182063713586,
+        "fraction_training_replicates_gain": 0.33
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0005098436177045883,
+        "fraction_training_replicates_gain": 0.135
+      },
+      {
+        "f_reference": 0.2,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0000413828655447708,
+        "fraction_training_replicates_gain": 0.31
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.15418101030205275,
+        "local_linear_gain": 0.15384615384615388,
+        "median_estimated_MSE_gain": 0.156802824214199,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.15418101030205275,
+        "local_linear_gain": 0.15384615384615388,
+        "median_estimated_MSE_gain": 0.15282001587465327,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.08224798513455425,
+        "local_linear_gain": 0.08000000000000002,
+        "median_estimated_MSE_gain": 0.08170813040841245,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.08224798513455425,
+        "local_linear_gain": 0.08000000000000002,
+        "median_estimated_MSE_gain": 0.08156260767390927,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.03301768482106392,
+        "local_linear_gain": 0.03200000000000001,
+        "median_estimated_MSE_gain": 0.03269816054478203,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.03301768482106392,
+        "local_linear_gain": 0.03200000000000001,
+        "median_estimated_MSE_gain": 0.03473989096561565,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.0352617567479894,
+        "local_linear_gain": 0.034482758620689655,
+        "median_estimated_MSE_gain": 0.034322609679665876,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.0352617567479894,
+        "local_linear_gain": 0.034482758620689655,
+        "median_estimated_MSE_gain": 0.034535089789989565,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.008404119523748204,
+        "local_linear_gain": 0.008000000000000002,
+        "median_estimated_MSE_gain": 0.007856824483613654,
+        "fraction_training_replicates_gain": 0.945
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.008404119523748204,
+        "local_linear_gain": 0.008000000000000002,
+        "median_estimated_MSE_gain": 0.008965464650636336,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.002463492693463086,
+        "local_linear_gain": 0.002352941176470589,
+        "median_estimated_MSE_gain": 0.0018292167420555644,
+        "fraction_training_replicates_gain": 0.71
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.002463492693463086,
+        "local_linear_gain": 0.002352941176470589,
+        "median_estimated_MSE_gain": 0.0030460929425830466,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000314395084042636,
+        "fraction_training_replicates_gain": 0.21
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00002454527544737059,
+        "fraction_training_replicates_gain": 0.33
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00042477165667482997,
+        "fraction_training_replicates_gain": 0.185
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00004283356570738625,
+        "fraction_training_replicates_gain": 0.325
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0004839247849467085,
+        "fraction_training_replicates_gain": 0.155
+      },
+      {
+        "f_reference": 0.8,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00004278630903481809,
+        "fraction_training_replicates_gain": 0.315
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.24570922398322956,
+        "local_linear_gain": 0.24038461538461536,
+        "median_estimated_MSE_gain": 0.2519430269271946,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.24570922398322956,
+        "local_linear_gain": 0.24038461538461536,
+        "median_estimated_MSE_gain": 0.24418618239956133,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.13202002207111302,
+        "local_linear_gain": 0.125,
+        "median_estimated_MSE_gain": 0.13090559619642514,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.13202002207111302,
+        "local_linear_gain": 0.125,
+        "median_estimated_MSE_gain": 0.1299005692032954,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.05305398707376683,
+        "local_linear_gain": 0.05,
+        "median_estimated_MSE_gain": 0.052952245330755474,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.05305398707376683,
+        "local_linear_gain": 0.05,
+        "median_estimated_MSE_gain": 0.05510273757955962,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.055733772040541425,
+        "local_linear_gain": 0.05387931034482758,
+        "median_estimated_MSE_gain": 0.05561054798147708,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.055733772040541425,
+        "local_linear_gain": 0.05387931034482758,
+        "median_estimated_MSE_gain": 0.05522386168825735,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.013263496768441707,
+        "local_linear_gain": 0.0125,
+        "median_estimated_MSE_gain": 0.012926778695143692,
+        "fraction_training_replicates_gain": 0.975
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.013263496768441707,
+        "local_linear_gain": 0.0125,
+        "median_estimated_MSE_gain": 0.01418522309137317,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0.0038847606840212282,
+        "local_linear_gain": 0.003676470588235294,
+        "median_estimated_MSE_gain": 0.0030896636923016946,
+        "fraction_training_replicates_gain": 0.75
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 0.75,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0.0038847606840212282,
+        "local_linear_gain": 0.003676470588235294,
+        "median_estimated_MSE_gain": 0.004820942468502835,
+        "fraction_training_replicates_gain": 1
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0005476615485257158,
+        "fraction_training_replicates_gain": 0.16
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000027043623660547716,
+        "fraction_training_replicates_gain": 0.34
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0005114278722397718,
+        "fraction_training_replicates_gain": 0.15
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 0.5,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.00003120100773772172,
+        "fraction_training_replicates_gain": 0.315
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 32,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.0004159434223606068,
+        "fraction_training_replicates_gain": 0.13
+      },
+      {
+        "f_reference": 1,
+        "baseline_R2_for_log_activity": 1,
+        "marker_noise_sd": 1,
+        "n_train": 400,
+        "oracle_gain_logAUC_MSE": 0,
+        "local_linear_gain": 0,
+        "median_estimated_MSE_gain": -0.000036422357758535834,
+        "fraction_training_replicates_gain": 0.325
+      }
+    ]
+  },
+  "execution": {
+    "run_id": 48250025278,
+    "job_id": 148117836219,
+    "head_sha": "4fd8ccbfe33523adeccc0dafd47d4aea7e610f86"
+  }
+}
