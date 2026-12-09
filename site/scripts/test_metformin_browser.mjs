@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './test_study_design.mjs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -140,6 +141,50 @@ try{
   await page.locator('[data-case-reset]').click();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});assert.ok(await go.isDisabled());
   await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isEnabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
   await page.locator('label[for=game-metformin-clr]').click();await go.click();await choice('conclusion','uncertain').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());
+
+  // Independent Tools entry, no Game progression or sensitive data entry.
+  await page.goto(origin+'/analyze/?lang='+lang+'#study-design');
+  const tool=page.getByTestId('study-design-tool'),designStatus=tool.locator('[data-design-status]'),designActions=tool.locator('[data-design-actions]'),answers=tool.locator('[data-design-answer]');
+  await designStatus.waitFor({state:'visible'});
+  assert.equal(await answers.count(),6);
+  assert.equal(await designActions.locator('li').count(),6);
+  assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
+  assert.equal(await page.locator('input[type=file],form').count(),0);
+  const timing=tool.locator('[data-design-answer=timing]');
+  await timing.focus();assert.ok(await timing.evaluate(el=>document.activeElement===el));
+  await timing.selectOption('no');
+  assert.match(await designStatus.innerText(),/corrigé|Revise/);
+  assert.match(await designActions.innerText(),/post-dose/);
+  if(await menu.isVisible())await menu.click();
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
+  assert.equal(await timing.inputValue(),'no');
+  assert.match(await designActions.innerText(),other==='en'?/To revise:/:/À corriger :/);
+  await language(lang).click();
+  if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
+  async function toolEvidence(name){
+   const audit=await new AxeBuilder({page}).include('[data-testid=study-design-tool]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
+   assert.deepEqual(violations,[]);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tools outer overflow');
+   const geometry=await answers.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
+   assert.ok(geometry.every(g=>g.height>=43&&g.left>=-1&&g.right<=width+1),'Tools control geometry');
+   evidence.push({width,lang,theme,step:'design-'+name,violations,geometry});
+   await designStatus.scrollIntoViewIfNeeded();
+   await page.screenshot({path:resolve(output,[width,lang,theme,'design-'+name].join('-')+'.png'),animations:'disabled'});
+  }
+  await toolEvidence('revise');
+  for(const answer of await answers.all())await answer.selectOption('yes');
+  assert.ok(await designActions.isHidden());
+  assert.match(await designStatus.innerText(),/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
+  await toolEvidence('documented');
+  await tool.locator('[data-design-reset]').click();
+  assert.equal(await designActions.locator('li').count(),6);
+  assert.ok(await answers.first().evaluate(el=>document.activeElement===el));
+  await timing.selectOption('no');
+  await page.reload();await designStatus.waitFor({state:'visible'});
+  assert.equal(await timing.inputValue(),'unknown');
+  assert.equal(await designActions.locator('li').count(),6);
+  await toolEvidence('reset');
   assert.deepEqual(errors,[]);await context.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));await (await import('node:fs/promises')).writeFile(resolve(output,'results.json'),JSON.stringify(evidence,null,2));}
