@@ -396,7 +396,7 @@ def learn(base):
     # Legacy route kept for old links; the navigation now points to /guide/.
     return guide(base)
 
-def study_design_tool():
+def study_design_tool(base):
     rows = [
       [
         "target",
@@ -443,6 +443,7 @@ def study_design_tool():
         +'<div class="design-controls">'+''.join(controls)+'</div>'
         +'<p role="status" aria-live="polite" data-design-status></p><ul data-design-actions></ul>'
         +'<button type="button" class="btn btn-outline" data-design-reset>'+t('Réinitialiser','Reset')+'</button>'
+        +'<p>'+a('guide/#checklist','Consulter le protocole méthodologique','Review the methodological protocol',base=base)+' · '+a('demo/#metformin','Comparer les erreurs PK dans l’exemple metformine','Compare PK errors in the metformin example',base=base)+'</p>'
         +'<noscript>'+t('JavaScript est nécessaire pour afficher les points à vérifier.','JavaScript is required to display the items needing review.','p')+'</noscript>'
         +'</section>')
 
@@ -452,7 +453,7 @@ def analyze(base):
         +t('L’outil d’analyse Omics2PK n’est pas encore publié','The Omics2PK analysis tool is not published yet','h1')
         +t('Le dépôt contient déjà des moteurs, contrats, tests et benchmarks de recherche. Mais les exposer comme un outil web prêt à analyser des données réelles serait prématuré : le workflow public ne doit ni accepter des données patients, ni donner l’impression qu’une validation Omics→PK générale est acquise.',
            'The repository already contains research engines, contracts, tests and benchmarks. But exposing them as a web tool ready for real data would be premature: the public workflow must neither accept patient data nor imply that general Omics→PK validation has been achieved.','p','lede')+'</section>'
-        +study_design_tool()
+        +study_design_tool(base)
         +'<section class="construction" data-testid="analyze-in-progress">'
         '<div class="status-pill">'+t('En cours de développement','In development')+'</div>'
         +t('Ce que devra faire Analyze','What Analyze will eventually do','h2')
