@@ -65,7 +65,7 @@ export function mount(root,doc=document){
   }
   actions.hidden=!result.failed.length&&!result.unknown.length;
  }
- controls.forEach(el=>el.addEventListener('change',render));
+ controls.forEach(el=>{el.value='unknown';el.addEventListener('change',render)});
  reset.addEventListener('click',()=>{controls.forEach(el=>{el.value='unknown'});render();controls[0]?.focus()});
  render();
  const observer=new MutationObserver(render);
