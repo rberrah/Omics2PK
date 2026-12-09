@@ -396,12 +396,64 @@ def learn(base):
     # Legacy route kept for old links; the navigation now points to /guide/.
     return guide(base)
 
+def study_design_tool():
+    rows = [
+      [
+        "target",
+        "La cible PK et l’usage prévu sont-ils fixés avant l’analyse ?",
+        "Are the PK target and intended use fixed before analysis?"
+      ],
+      [
+        "timing",
+        "Les prédicteurs seront-ils disponibles au moment de la prédiction ?",
+        "Will predictors be available at prediction time?"
+      ],
+      [
+        "alignment",
+        "Les données PK et omiques correspondent-elles aux mêmes personnes et visites pertinentes ?",
+        "Do PK and omics data match the same people and relevant visits?"
+      ],
+      [
+        "baseline",
+        "Le comparateur clinique/PGx et le modèle enrichi utilisent-ils les mêmes personnes et partitions ?",
+        "Do the clinical/PGx baseline and augmented model use the same people and splits?"
+      ],
+      [
+        "leakage",
+        "Prétraitement, sélection et réglage sont-ils appris uniquement dans les données d’entraînement ?",
+        "Are preprocessing, feature selection and tuning learned only from training data?"
+      ],
+      [
+        "evaluation",
+        "L’évaluation est-elle séparée au niveau patient, avec comparaison appariée et incertitude ?",
+        "Is evaluation separated at patient level, with paired comparison and uncertainty?"
+      ]
+    ]
+    controls = []
+    for key, fr, en in rows:
+        controls.append('<div class="design-check"><label for="design-'+key+'">'+t(fr,en)+'</label>'
+            '<select id="design-'+key+'" data-design-answer="'+key+'">'
+            +t('Non renseigné','Not documented','option').replace('<option ','<option value="unknown" ',1)
+            +t('Non','No','option').replace('<option ','<option value="no" ',1)
+            +t('Oui, documenté','Yes, documented','option').replace('<option ','<option value="yes" ',1)
+            +'</select></div>')
+    return ('<section id="study-design" class="construction study-design" data-testid="study-design-tool">'
+        +t('Vérifier un plan d’étude Omics→PK','Check an Omics→PK study design','h2')
+        +t('Outil pédagogique de préparation : répondez selon votre protocole, sans saisir de données patients. Les réponses ne sont ni enregistrées ni envoyées. Aucun score de validation n’est calculé.','Educational planning tool: answer from your protocol without entering patient data. Answers are neither stored nor sent. No validation score is calculated.','p')
+        +'<div class="design-controls">'+''.join(controls)+'</div>'
+        +'<p role="status" aria-live="polite" data-design-status></p><ul data-design-actions></ul>'
+        +'<button type="button" class="btn btn-outline" data-design-reset>'+t('Réinitialiser','Reset')+'</button>'
+        +'<noscript>'+t('JavaScript est nécessaire pour afficher les points à vérifier.','JavaScript is required to display the items needing review.','p')+'</noscript>'
+        +'</section>')
+
+
 def analyze(base):
     return ('<section class="small-hero"><p class="eyebrow">Analyze · en cours / in development</p>'
         +t('L’outil d’analyse Omics2PK n’est pas encore publié','The Omics2PK analysis tool is not published yet','h1')
         +t('Le dépôt contient déjà des moteurs, contrats, tests et benchmarks de recherche. Mais les exposer comme un outil web prêt à analyser des données réelles serait prématuré : le workflow public ne doit ni accepter des données patients, ni donner l’impression qu’une validation Omics→PK générale est acquise.',
            'The repository already contains research engines, contracts, tests and benchmarks. But exposing them as a web tool ready for real data would be premature: the public workflow must neither accept patient data nor imply that general Omics→PK validation has been achieved.','p','lede')+'</section>'
-        '<section class="construction" data-testid="analyze-in-progress">'
+        +study_design_tool()
+        +'<section class="construction" data-testid="analyze-in-progress">'
         '<div class="status-pill">'+t('En cours de développement','In development')+'</div>'
         +t('Ce que devra faire Analyze','What Analyze will eventually do','h2')
         +'<div class="cards">'
@@ -461,7 +513,7 @@ def document(page,body,base):
        '<meta name="theme-color" content="#fbfaf8"><meta name="referrer" content="strict-origin-when-cross-origin">'
        '<meta name="description" content="Omics2PK : démonstration scientifique et méthodologie guidée pour tester rigoureusement les liens entre omiques et pharmacocinétique.">'
        '<title>'+titles[page]+'</title><link rel="canonical" href="'+canonical_url+'"><link rel="stylesheet" href="'+base+'assets/styles.css">'
-       '<script defer src="'+base+'assets/app.js"></script>' + ('<script type="module" src="'+base+'assets/metformin-game.mjs"></script>' if page=='game' else '') + '</head><body>'
+       '<script defer src="'+base+'assets/app.js"></script>' + ('<script type="module" src="'+base+'assets/metformin-game.mjs"></script>' if page=='game' else '') + ('<script type="module" src="'+base+'assets/study-design.mjs"></script>' if page=='analyze' else '') + '</head><body>'
        '<a href="#content" class="skip-link" data-fr="Aller au contenu" data-en="Skip to content">Aller au contenu</a>'
        '<div class="app">'+nav(base,page)+'<main id="content" class="page-shell">'+body+'</main>'
        '<footer class="site-footer"><div class="footer-shell"><div><strong>Omics2PK</strong>'
