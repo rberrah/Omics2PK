@@ -128,6 +128,24 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertNotIn('type="file"',analyze.lower())
         self.assertNotIn('type="submit"',analyze.lower())
 
+    def test_study_design_tool_is_separate_from_unpublished_analyzer(self):
+        html=(self.root/"analyze/index.html").read_text(encoding="utf-8")
+        self.assertIn('data-testid="analyze-in-progress"',html)
+        self.assertEqual(html.count('data-testid="study-design-tool"'),1)
+        self.assertEqual(html.count('data-design-answer="'),6)
+        for key in ("target","timing","alignment","baseline","leakage","evaluation"):
+            self.assertIn('for="design-'+key+'"',html)
+            self.assertIn('id="design-'+key+'" data-design-answer="'+key+'"',html)
+        for value in ("unknown","no","yes"):
+            self.assertEqual(html.count('<option value="'+value+'"'),6)
+        self.assertIn('role="status" aria-live="polite" data-design-status',html)
+        self.assertIn('assets/study-design.mjs',html)
+        self.assertNotIn('type="file"',html)
+        self.assertNotIn('<form',html)
+        self.assertTrue((self.root/"assets/study-design.mjs").is_file())
+        for route in ("game","demo","guide","practice"):
+            self.assertNotIn('assets/study-design.mjs',(self.root/route/"index.html").read_text(encoding="utf-8"))
+
     def test_ecosystem_destinations_and_common_registry(self):
         import json
         from html.parser import HTMLParser
