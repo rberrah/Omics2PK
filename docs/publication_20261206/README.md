@@ -43,3 +43,7 @@ Three new original-source analyses: EPA targeted vs dimension-matched PCA/altern
 ## Final CTS author-review edition — 8 December 2026
 
 [Manuscript](manuscript_draft.md) • [22-reference bibliography](references_20261208.md) • [Final provenance and editorial audit](final_source_and_editorial_audit_20261208.md) • [Executed dimensional/processing audit](final_source_units_audit.json). Scientific text finalized for author reading; underlying fits unchanged. Word author-review copy delivered separately. Remaining source limitations are documented, not certified away. Institutional and journal author decisions remain; no further model search, merge or submission.
+
+## New scientific axis — when and why omics improves PK (9 December 2026)
+
+[Protocol](when_why_pretest_protocol_20261209.md) • [Executed preliminary results](when_why_pretest_results_20261209.md) • [Original and synthetic outputs](when_why_offline_results.json). Local VM aggregate/synthetic experiment and all four CI jobs succeeded. Original EPA/ARIANA residual diagnostics and tucatinib mechanistic weight transfer pilot archived; limits clearly distinguished. Prior CTS manuscript unchanged pending owner decision on reframing. No external validation or new model tuning.
