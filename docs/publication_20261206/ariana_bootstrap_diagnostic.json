@@ -1,0 +1,41 @@
+{
+  "status": "POSTHOC_DIAGNOSTIC_ONLY",
+  "n": 47,
+  "n_refits": 199,
+  "reproduces_frozen_MAE_bootstrap": true,
+  "delta_MAE_quantiles": [
+    -16.156747712164655,
+    3.797886518227969,
+    601.5213660779232
+  ],
+  "delta_MALE_quantiles": [
+    -0.22080535239307053,
+    -0.07405441567414806,
+    0.09663396595834278
+  ],
+  "proportion_bootstrap_delta_MAE_below_zero": 0.3869346733668342,
+  "proportion_bootstrap_delta_MALE_below_zero": 0.8241206030150754,
+  "max_test_standardized_distance_median_upper_decile": 8.547889723891245,
+  "max_test_standardized_distance_median_other": 5.009599566598409,
+  "proportion_any_outside_training_range": 1,
+  "pearson_log1p_positive_delta_vs_max_z": 0.7354544122172234,
+  "deletion_n": 47,
+  "deletion_relative_delta_MAE_quantiles": [
+    -15.05911068260651,
+    -10.059914261081937,
+    4.904297143484303
+  ],
+  "deletion_fraction_favorable_MAE": 0.9361702127659575,
+  "deletion_delta_MALE_quantiles": [
+    -0.1119918767767571,
+    -0.09613888403582527,
+    -0.0706359752704006
+  ],
+  "individual_rows_exported": false,
+  "no_new_model_selection": true,
+  "execution": {
+    "run_id": 47678945053,
+    "job_id": 146175210856,
+    "head_sha": "06f5e79753c29b0478f8fcdbcd24c448a05f9516"
+  }
+}

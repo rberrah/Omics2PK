@@ -1,0 +1,33 @@
+name: Research publication - ARIANA clinical phenotype
+on:
+  pull_request:
+    paths:
+      - 'scripts/validate_publication_ariana.py'
+      - 'scripts/diagnose_publication_ariana_bootstrap.py'
+      - '.github/workflows/publication-ariana.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ariana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: python -m pip install numpy==2.2.6 scikit-learn==1.7.2 openpyxl==3.1.5
+      - name: Source identity and exploratory targeted CYP2D6 benchmark
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m scripts.validate_publication_ariana
+      - name: Post hoc aggregate diagnosis of frozen bootstrap
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m scripts.diagnose_publication_ariana_bootstrap

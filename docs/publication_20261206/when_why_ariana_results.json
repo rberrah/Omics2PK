@@ -1,0 +1,34 @@
+{
+  "status": "ARIANA_H2_EXPLORATORY_ORIGINAL_SOURCE",
+  "endpoints": {
+    "OH": {
+      "n": 47,
+      "marker_OOF_R2_vs_training_mean": 0.04078167025378099,
+      "OOF_residual_pearson_descriptive": -0.5285552204261003,
+      "OOF_residual_spearman_descriptive": -0.547872340425532,
+      "baseline_log_MSE": 0.7278964494461064,
+      "augmented_log_MSE": 0.5596514847280082,
+      "relative_log_MSE_gain_pct": 23.11385978680407,
+      "baseline_raw_MAE": 47.45275159254258,
+      "augmented_raw_MAE": 42.88905969908461
+    },
+    "SSDA": {
+      "n": 47,
+      "marker_OOF_R2_vs_training_mean": 0.07954741483580896,
+      "OOF_residual_pearson_descriptive": -0.746080755716578,
+      "OOF_residual_spearman_descriptive": -0.7384366327474562,
+      "baseline_log_MSE": 0.7278964494461064,
+      "augmented_log_MSE": 0.34588232735846536,
+      "relative_log_MSE_gain_pct": 52.48193233781194,
+      "baseline_raw_MAE": 47.45275159254258,
+      "augmented_raw_MAE": 36.72045260456113
+    }
+  },
+  "historical_parity": true,
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 48250025278,
+    "job_id": 148117836569,
+    "head_sha": "4fd8ccbfe33523adeccc0dafd47d4aea7e610f86"
+  }
+}
