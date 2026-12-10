@@ -47,3 +47,10 @@ Three new original-source analyses: EPA targeted vs dimension-matched PCA/altern
 ## New scientific axis — when and why omics improves PK (9 December 2026)
 
 [Protocol](when_why_pretest_protocol_20261209.md) • [Executed preliminary results](when_why_pretest_results_20261209.md) • [Original and synthetic outputs](when_why_offline_results.json). Local VM aggregate/synthetic experiment and all four CI jobs succeeded. Original EPA/ARIANA residual diagnostics and tucatinib mechanistic weight transfer pilot archived; limits clearly distinguished. Prior CTS manuscript unchanged pending owner decision on reframing. No external validation or new model tuning.
+
+
+## Current author-review manuscript — 10 December 2026 (supersedes 8 December draft)
+
+[When and why can molecular phenotypes improve pharmacokinetic prediction?](manuscript_when_why_20261210.md) • [Supplement S10–S12 and Methods S2](supplement_when_why_20261210.md) • [Author-review audit](when_why_author_review_audit_20261210.md).
+
+The new manuscript reframes the existing original-source experiments around biological relevance, information beyond the reference, and PK sensitivity, with analytical/synthetic illustration. Four new figures, two main tables. Historical S1–S9 and old draft retained. New Word manuscript and separate Supporting Information delivered in the conversation. No new source fits in this writing pass; previous when/why workflow passed all four jobs. Experimental cycle closed for this scoped exploratory article; do not claim independent clinical validation or a calibrated universal utility rule. No merge or submission.
