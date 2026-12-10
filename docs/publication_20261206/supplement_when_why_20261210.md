@@ -1,0 +1,164 @@
+# Supporting Information addendum — when and why, 10 December 2026
+
+The original Tables S1–S9 and Methods S1 remain in [supplement_revision_20261207.md](supplement_revision_20261207.md) and its linked original-source reports. This addendum supplies new manuscript Table 2 and S10–S12, with exact aggregate provenance. No prior result is replaced. The author-review Word uses the same values rounded for display.
+
+## Main Table 1: study populations
+
+| Study | Molecular information | Endpoint and biological n | Reference |
+|---|---|---|---|
+| EPA (Liu) | Targeted CYP qPCR | 8 microsomal activities, 94–100 per assay; 92 common | Age, sex |
+| HLC (Schadt/Yang) | Transcriptome; selected SNP | 10 activities, 387–397 per assay; SNP n171–172 | Age, sex; limited SNP |
+| Wegler | CYP proteins | 5 drug CLint in HH/HLM, 13–15 per assay | Training mean (log scale) |
+| Latham | CYP proteins, probe activity | Tucatinib CL n21; imatinib CL n17; formation n21; same donors | Training mean / protein / activity |
+| Lanphier | NAT proteins, probe activity, PGx | SMX formation; 15 common-case donors | Training mean |
+| Rotroff | 384 predose GC-TOF features | Metformin AUC, renal CL; n32 each | Age, sex, weight |
+| Jarmusch | Baseline plasma MS1; limited CYP3A genotype | Midazolam oral CL/F day 1 n13; day 9 n12 (same cohort) | Sex, weight, limited PGx |
+| ARIANA | Targeted solanidine-derived ratios; AS | Metoprolol trough; n47 | Age, sex, dose, inhibitor intake, AS; weight/BMI follow-up |
+
+## Main Table 2. Selected clinical incremental contrasts
+
+| Outcome | Reference | Molecular model change | Reference MAE | Model MAE | Relative Δ (%) | 2.5–97.5% grouped-refit ΔMAE |
+|---|---|---|---:|---:|---:|---|
+| Metformin AUC | Demographics + PLS1 | Demographics + creatinine | 2712.29 | 2401.36 | -11.46 | -1083.09 to 550.06 |
+| Metformin CLr | Demographics + PLS1 | Demographics + creatinine | 157.69 | 104.99 | -33.42 | -105.44 to 3.21 |
+| Metformin AUC | Demographics + PCA1 | Demographics + creatinine | 2911.47 | 2401.36 | -17.52 | -1274.86 to 212.49 |
+| Metformin CLr | Demographics + PCA1 | Demographics + creatinine | 118.60 | 104.99 | -11.48 | -39.26 to 12.44 |
+| Metoprolol C0 | Clinical + AS + weight | + OH | 47.92 | 43.13 | -10.00 | -16.32 to 628.64 |
+| Metoprolol C0 | Clinical + AS + weight | + SSDA | 47.92 | 36.89 | -23.02 | -25.68 to 12.86 |
+
+All 199 group-refits succeeded per contrast. Raw metformin AUC ng·h/mL, CLr mL/min; metoprolol trough ng/mL. Negative = lower error. For metformin the marker replaces the global score, with demographics retained; SSDA is secondary. These ranges are descriptive, not calibrated external-risk intervals.
+
+## Table S10A. EPA: matrix of specificity comparisons
+
+Relative MAE change (%) vs age/sex, same 92 donors. Rows: measured enzyme activity; columns: candidate transcript. Negative values denote better predictions. Shared donors and genes; no significance test treating 64 comparisons as independent.
+
+| Activity | CYP1A2 | CYP2B6 | CYP2C9 | CYP2C19 | CYP2D6 | CYP2E1 | CYP3A4 | CYP4A11 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CYP1A2 | -15.45 | -2.66 | -1.47 | -3.15 | 1.67 | 1.66 | -1.23 | 0.89 |
+| CYP2B6 | -4.77 | -21.93 | -12.01 | -15.38 | 0.07 | -0.87 | -12.57 | -3.14 |
+| CYP2C9 | -7.05 | -2.08 | -3.70 | -7.00 | 0.74 | 0.78 | -4.33 | -0.38 |
+| CYP2C19 | -0.87 | 0.46 | 0.96 | -1.19 | 1.48 | 1.88 | 0.67 | 1.13 |
+| CYP2D6 | 1.27 | -0.07 | -1.33 | -0.00 | -16.32 | 0.39 | 2.28 | 1.94 |
+| CYP2E1 | -1.05 | -3.55 | -4.35 | -3.75 | 0.83 | -0.86 | -0.13 | 0.25 |
+| CYP3A4 | -6.05 | -11.02 | -4.18 | -8.74 | 0.61 | 0.61 | -15.32 | -1.49 |
+| CYP4A11 | -9.37 | -5.11 | -3.23 | -5.62 | -0.39 | 0.73 | -1.24 | -1.88 |
+
+Diagonal mean -9.582%, off-diagonal mean -2.291%; within-assay median contrast versus other-transcript median -6.643 pp. Matching best 5/8, better than alternative median 6/8.
+
+## Table S10B. Conditional-information diagnostics
+
+| Marker | n | OOF marker R² | Residual Pearson r | Log-response MSE reduction (%) |
+|---|---:|---:|---:|---:|
+| CYP1A2 | 92 | -0.041 | 0.531 | 26.03 |
+| CYP2B6 | 92 | 0.001 | 0.577 | 31.84 |
+| CYP2C9 | 92 | -0.018 | 0.252 | 4.56 |
+| CYP2C19 | 92 | -0.050 | 0.134 | 0.15 |
+| CYP2D6 | 92 | -0.019 | 0.539 | 27.70 |
+| CYP2E1 | 92 | 0.016 | 0.207 | -0.31 |
+| CYP3A4 | 92 | 0.043 | 0.482 | 21.77 |
+| CYP4A11 | 92 | -0.030 | 0.164 | 1.18 |
+| OH | 47 | 0.041 | -0.529 | 23.11 |
+| SSDA | 47 | 0.080 | -0.746 | 52.48 |
+
+EPA log1p; ARIANA log trough, historical reference without body-size term. Correlations of residuals and gains are mathematically related, not independent evidence. Source [EPA](when_why_epa_results.json) and [ARIANA](when_why_ariana_results.json).
+
+## Table S10C/D. Historical clinical model arms
+
+See [original ARIANA](ariana_results.json) and [historical contrasts](aggregate_contrasts.csv). Original reference and all fixed arms remain unchanged. The Word supplement retains prior Table 2 and 3 as S10C/D.
+
+## Table S11. All 72 synthetic settings
+
+| f | Reference activity R² | Marker SD | n train | Oracle MSE gain | Linear approximation | Median fitted gain | Improved replicates (%) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0006506 | 12.5 |
+| 0 | 0 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000451 | 9.0 |
+| 0 | 0 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0006132 | 11.0 |
+| 0 | 0 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000360 | 20.5 |
+| 0 | 0 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0006287 | 12.0 |
+| 0 | 0 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000421 | 23.5 |
+| 0 | 0.75 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0004521 | 15.0 |
+| 0 | 0.75 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000363 | 14.0 |
+| 0 | 0.75 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0005474 | 13.0 |
+| 0 | 0.75 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000417 | 23.0 |
+| 0 | 0.75 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0005335 | 18.5 |
+| 0 | 0.75 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000380 | 26.5 |
+| 0 | 1 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0000583 | 26.5 |
+| 0 | 1 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000282 | 34.0 |
+| 0 | 1 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0004932 | 18.0 |
+| 0 | 1 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000401 | 31.5 |
+| 0 | 1 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0005443 | 17.5 |
+| 0 | 1 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000405 | 31.5 |
+| 0.2 | 0 | 0.1 | 32 | 0.0118649 | 0.0096154 | 0.0103249 | 99.5 |
+| 0.2 | 0 | 0.1 | 400 | 0.0118649 | 0.0096154 | 0.0111749 | 100.0 |
+| 0.2 | 0 | 0.5 | 32 | 0.0061565 | 0.0050000 | 0.0052432 | 95.0 |
+| 0.2 | 0 | 0.5 | 400 | 0.0061565 | 0.0050000 | 0.0062075 | 100.0 |
+| 0.2 | 0 | 1 | 32 | 0.0024128 | 0.0020000 | 0.0018352 | 78.0 |
+| 0.2 | 0 | 1 | 400 | 0.0024128 | 0.0020000 | 0.0027533 | 100.0 |
+| 0.2 | 0.75 | 0.1 | 32 | 0.0028240 | 0.0021552 | 0.0018287 | 88.5 |
+| 0.2 | 0.75 | 0.1 | 400 | 0.0028240 | 0.0021552 | 0.0025493 | 100.0 |
+| 0.2 | 0.75 | 0.5 | 32 | 0.0006763 | 0.0005000 | 0.0001663 | 52.5 |
+| 0.2 | 0.75 | 0.5 | 400 | 0.0006763 | 0.0005000 | 0.0007233 | 99.5 |
+| 0.2 | 0.75 | 1 | 32 | 0.0001992 | 0.0001471 | -0.0003987 | 37.5 |
+| 0.2 | 0.75 | 1 | 400 | 0.0001992 | 0.0001471 | 0.0002632 | 91.0 |
+| 0.2 | 1 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0000621 | 32.0 |
+| 0.2 | 1 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000283 | 35.0 |
+| 0.2 | 1 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0004493 | 11.0 |
+| 0.2 | 1 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000397 | 33.0 |
+| 0.2 | 1 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0005098 | 13.5 |
+| 0.2 | 1 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000414 | 31.0 |
+| 0.8 | 0 | 0.1 | 32 | 0.1541810 | 0.1538462 | 0.1568028 | 100.0 |
+| 0.8 | 0 | 0.1 | 400 | 0.1541810 | 0.1538462 | 0.1528200 | 100.0 |
+| 0.8 | 0 | 0.5 | 32 | 0.0822480 | 0.0800000 | 0.0817081 | 100.0 |
+| 0.8 | 0 | 0.5 | 400 | 0.0822480 | 0.0800000 | 0.0815626 | 100.0 |
+| 0.8 | 0 | 1 | 32 | 0.0330177 | 0.0320000 | 0.0326982 | 100.0 |
+| 0.8 | 0 | 1 | 400 | 0.0330177 | 0.0320000 | 0.0347399 | 100.0 |
+| 0.8 | 0.75 | 0.1 | 32 | 0.0352618 | 0.0344828 | 0.0343226 | 100.0 |
+| 0.8 | 0.75 | 0.1 | 400 | 0.0352618 | 0.0344828 | 0.0345351 | 100.0 |
+| 0.8 | 0.75 | 0.5 | 32 | 0.0084041 | 0.0080000 | 0.0078568 | 94.5 |
+| 0.8 | 0.75 | 0.5 | 400 | 0.0084041 | 0.0080000 | 0.0089655 | 100.0 |
+| 0.8 | 0.75 | 1 | 32 | 0.0024635 | 0.0023529 | 0.0018292 | 71.0 |
+| 0.8 | 0.75 | 1 | 400 | 0.0024635 | 0.0023529 | 0.0030461 | 100.0 |
+| 0.8 | 1 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0003144 | 21.0 |
+| 0.8 | 1 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000245 | 33.0 |
+| 0.8 | 1 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0004248 | 18.5 |
+| 0.8 | 1 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000428 | 32.5 |
+| 0.8 | 1 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0004839 | 15.5 |
+| 0.8 | 1 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000428 | 31.5 |
+| 1 | 0 | 0.1 | 32 | 0.2457092 | 0.2403846 | 0.2519430 | 100.0 |
+| 1 | 0 | 0.1 | 400 | 0.2457092 | 0.2403846 | 0.2441862 | 100.0 |
+| 1 | 0 | 0.5 | 32 | 0.1320200 | 0.1250000 | 0.1309056 | 100.0 |
+| 1 | 0 | 0.5 | 400 | 0.1320200 | 0.1250000 | 0.1299006 | 100.0 |
+| 1 | 0 | 1 | 32 | 0.0530540 | 0.0500000 | 0.0529522 | 100.0 |
+| 1 | 0 | 1 | 400 | 0.0530540 | 0.0500000 | 0.0551027 | 100.0 |
+| 1 | 0.75 | 0.1 | 32 | 0.0557338 | 0.0538793 | 0.0556105 | 100.0 |
+| 1 | 0.75 | 0.1 | 400 | 0.0557338 | 0.0538793 | 0.0552239 | 100.0 |
+| 1 | 0.75 | 0.5 | 32 | 0.0132635 | 0.0125000 | 0.0129268 | 97.5 |
+| 1 | 0.75 | 0.5 | 400 | 0.0132635 | 0.0125000 | 0.0141852 | 100.0 |
+| 1 | 0.75 | 1 | 32 | 0.0038848 | 0.0036765 | 0.0030897 | 75.0 |
+| 1 | 0.75 | 1 | 400 | 0.0038848 | 0.0036765 | 0.0048209 | 100.0 |
+| 1 | 1 | 0.1 | 32 | 0.0000000 | 0.0000000 | -0.0005477 | 16.0 |
+| 1 | 1 | 0.1 | 400 | 0.0000000 | 0.0000000 | -0.0000270 | 34.0 |
+| 1 | 1 | 0.5 | 32 | 0.0000000 | 0.0000000 | -0.0005114 | 15.0 |
+| 1 | 1 | 0.5 | 400 | 0.0000000 | 0.0000000 | -0.0000312 | 31.5 |
+| 1 | 1 | 1 | 32 | 0.0000000 | 0.0000000 | -0.0004159 | 13.0 |
+| 1 | 1 | 1 | 400 | 0.0000000 | 0.0000000 | -0.0000364 | 32.5 |
+
+200 training replicates per scenario; common random numbers; one shared independent 2000-person synthetic test set. Not patient frequencies. [Full machine-readable output](when_why_offline_results.json).
+
+## Table S12. Tucatinib HLM prior-transfer pilot
+
+| Fixed activity model | MAE | Δ vs equal | 95% descriptive paired-loss range |
+|---|---:|---:|---|
+| recombinant_prior_27_73 | 1.7353 | -0.3557 | -1.0496 to 0.2397 |
+| equal_50_50 | 2.0910 | 0.0000 | 0.0000 to 0.0000 |
+| reverse_73_27 | 2.8153 | 0.7244 | 0.0308 to 1.5495 |
+| CYP2C8_only | 3.9624 | 1.8715 | 0.4949 to 3.6908 |
+| CYP3A_only | 2.3350 | 0.2441 | -0.5320 to 0.9908 |
+
+Historical training mean 6.245714, two-protein ridge 2.041447, two-activity ridge 1.940258 (no interval vs ridge). Units µL/min/mg; n=21 same original donors. Fixed weights are recombinant-enzyme candidate prior, not measured donor HLM fractions. [Exact aggregate output](when_why_tucatinib_results.json).
+
+## Methods S2. Derivation and reproduction
+
+For square-integrable Y, conditional expectations are orthogonal projections. Write μ0=E[Y|B] and μ1=E[Y|B,M]. Expanding E[(Y−μ0)²]−E[(Y−μ1)²] gives E[(μ1−μ0)²] because the cross-term vanishes conditional on B,M. Under the scalar Gaussian model, Var(Z|B,M)=vτ²/(v+τ²). The conditional risk reduction is s²[v−vτ²/(v+τ²)]=s²v²/(v+τ²). Independent Gaussian measurement error, mean-independent outcome noise and constant sensitivity/conditional variance are assumed. For correlated Gaussian activities with measurement operator H and independent noise covariance R, Σpost=Σ−ΣHᵀ(HΣHᵀ+R)⁻¹HΣ, so conditional gain is sᵀ(Σ−Σpost)s. These are standard variance-decomposition/Gaussian-updating identities, not new mathematical laws.
+
+The simulation uses Z=0.5√R² B + √(0.25(1−R²)) U, independent standard normal B,U, M=Z+τV and Y=−log(1−f+f exp Z)+0.2W with independent standard normal V,W. Oracle conditional means use 24-node Gauss–Hermite quadrature. Estimated regressions are ridge alpha=1 with training-only centering/scaling. Seed 20261209. Reproduction: python scripts/pretest_publication_when_why.py --epa docs/publication_20261206/revision_epa_results.json --output /tmp/when_why.json; python -m scripts.pretest_publication_when_why_original epa (or ariana, tucatinib). [Run 48250025278](https://github.com/rberrah/Omics2PK/actions/runs/48250025278), all four jobs passed at SHA 4fd8ccbfe33523adeccc0dafd47d4aea7e610f86. No individual data exported and no new fitting for the 10 December manuscript rewrite.
