@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './test_study_design.mjs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -30,34 +31,176 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const go=page.locator('[data-case-next]'),prev=page.locator('[data-case-back]');
   const choice=(k,v)=>page.locator('[data-case-choice="'+k+'"][data-value="'+v+'"]');
+  const feedbackPhrases={"target":{"auc":["cible PK adaptée","appropriate PK endpoint"],"clr":["autre cible PK valide","another valid PK endpoint"],"glucose":["pharmacodynamique","pharmacodynamic"]},"timing":{"predose":["respecte la temporalité","respects a priori prediction timing"],"postdose":["mesures futures","future measurements"]},"baseline":{"mean":["ignore les informations cliniques","ignores available clinical information"],"clinical":["gain incrémental","incremental molecular value"]},"preprocess":{"scaled":["sans consulter les sujets tests","without consulting test subjects"],"raw":["échelles très différentes","very different scales"]},"fold":{"local":["évite cette fuite","avoids that outcome leakage"],"all":["score LOPO peut devenir optimiste","LOPO score can be optimistic"]},"signal":{"null":["contrôle négatif fictif","fictional null scenario"],"present":["impose un signal","introduces a signal"]},"conclusion":{"gain":["CLr se dégrade","CLr worsens"],"equivalent":["ne prouve pas l’équivalence","is not equivalence"],"uncertain":["compatible avec les deux critères","consistent with both endpoints"]}};
+  async function checkChoices(key,finalValue){
+   const choices=feedbackPhrases[key];
+   const group=page.locator('[data-case-feedback^="'+key+':"]');
+   assert.equal(await group.count(),Object.keys(choices).length);
+   for(const [value,phrases] of Object.entries(choices)){
+    const selected=choice(key,value);await selected.click();
+    assert.equal(await selected.getAttribute('aria-pressed'),'true');
+    const feedback=page.locator('[data-case-feedback="'+key+':'+value+'"]');
+    assert.ok(await feedback.isVisible(),key+':'+value);
+    assert.ok((await feedback.innerText()).includes(phrases[lang==='fr'?0:1]),key+':'+value+' explanation');
+    for(const other of Object.keys(choices).filter(v=>v!==value))assert.ok(await page.locator('[data-case-feedback="'+key+':'+other+'"]').isHidden());
+   }
+   await choice(key,finalValue).click();
+  }
+
+  async function viewport(name,selector){
+   const el=page.locator(selector);await el.waitFor({state:'visible'});
+   await page.waitForFunction(selector=>{
+    const el=document.querySelector(selector),header=document.querySelector('.site-header');
+    if(!el||!header)return false;
+    const r=el.getBoundingClientRect(),h=header.getBoundingClientRect();
+    return r.top>=h.bottom-1&&r.top<innerHeight-24&&r.left>=-1&&r.right<=innerWidth+1;
+   },selector,{timeout:5000});
+   // A visible target during smooth scrolling is insufficient: require the actual
+   // settled readout position near the sticky header, and the graph in view.
+   if(['first-result','first-validation','real-results'].includes(name)){
+    await page.waitForFunction(selector=>{
+     const r=document.querySelector(selector).getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();
+     const limit=Math.min(innerHeight-100,h.bottom+190);
+     return r.top>=h.bottom-1&&r.top<=limit;
+    },selector,{timeout:5000});
+    if(name!=='real-results')await page.waitForFunction(()=>{
+     const r=document.querySelector('.case-delta-plot').getBoundingClientRect();
+     return r.top>=document.querySelector('.site-header').getBoundingClientRect().bottom-1&&r.top<innerHeight-100;
+    },null,{timeout:5000});
+   }
+   const geometry=await el.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('.site-header').getBoundingClientRect();return {top:r.top,headerBottom:h.bottom,left:r.left,right:r.right,viewport:innerHeight}});
+   evidence.push({width,lang,theme,step:'viewport-'+name,geometry});
+   await page.screenshot({path:resolve(output,[width,lang,theme,'viewport-'+name].join('-')+'.png'),animations:'disabled'});
+  }
   async function stage(i){
    const el=page.locator('[data-case-stage="'+i+'"]');await el.waitFor({state:'visible'});
    assert.equal(await page.locator('[data-case-stage]:visible').count(),1);
    assert.equal(await page.locator('[data-case-map][aria-current=step]').getAttribute('data-case-map'),String(i));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   if(width<=600)assert.equal(await page.locator('[data-case-map]:visible').count(),1);
+   if(i>0)await viewport('stage-'+i,'[data-case-stage="'+i+'"] h2');
    const audit=await new AxeBuilder({page}).include('[data-testid=metformin-case]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
    const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
    evidence.push({width,lang,theme,step:i,violations});
    await page.screenshot({path:resolve(output,[width,lang,theme,i].join('-')+'.png'),animations:'disabled'});
    assert.deepEqual(violations,[]);
   }
+  const run=page.locator('[data-case-run]'),freeze=page.locator('[data-case-validate]'),reveal=page.locator('[data-case-reveal]');
+  const sim=page.locator('[data-case-sim-output]'),real=page.locator('[data-case-real]');
+  const cell=k=>page.locator('[data-sim="'+k+'"]');
+  async function evidenceAt(name){
+   const audit=await new AxeBuilder({page}).include('[data-testid=metformin-case]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
+   evidence.push({width,lang,theme,step:name,violations});
+   await page.screenshot({path:resolve(output,[width,lang,theme,name].join('-')+'.png'),animations:'disabled'});
+   assert.deepEqual(violations,[]);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
+   const tables=await page.locator('.case-workspace .case-metrics table:visible, .case-workspace .metformin-explore table:visible').evaluateAll(tables=>tables.map(t=>({width:t.clientWidth,scroll:t.scrollWidth})));
+   assert.ok(tables.every(t=>t.scroll<=t.width+2),'Game tables must fit without horizontal scrolling: '+JSON.stringify(tables));
+  }
+  async function plotCapture(name){
+   const plot=page.locator('.case-delta-plot');
+   await plot.scrollIntoViewIfNeeded();
+   await plot.screenshot({path:resolve(output,[width,lang,theme,name+'-plot'].join('-')+'.png'),animations:'disabled'});
+   const table=sim.locator('.case-metrics table').first();
+   await table.screenshot({path:resolve(output,[width,lang,theme,name+'-table'].join('-')+'.png'),animations:'disabled'});
+  }
   await page.goto(origin+'/game/?lang='+lang);await page.locator('[data-case-map][aria-current=step]').waitFor();
-  await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isDisabled());
-  await choice('target','pk').click();await go.click();await stage(1);
-  await choice('timing','postdose').click();assert.ok(await go.isDisabled());await choice('timing','predose').click();await go.click();await stage(2);
-  await choice('fold','all').click();assert.ok(await go.isDisabled());await choice('fold','local').click();await go.click();await stage(3);
-  const metrics=page.locator('.case-metrics > table');
-  assert.equal(await metrics.getAttribute('tabindex'),'0');
-  assert.ok(await metrics.locator('caption').isVisible());
+  await stage(0);assert.ok(await go.isDisabled());await checkChoices('target','glucose');assert.ok(await go.isEnabled());await go.click();
+  await stage(1);await checkChoices('timing','postdose');assert.ok(await go.isEnabled());await go.click();
+  await stage(2);await checkChoices('baseline','mean');await checkChoices('preprocess','scaled');await checkChoices('fold','all');await checkChoices('signal','null');await go.click();
+  await stage(3);assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
+  assert.ok(await sim.isVisible());await viewport('first-result','[data-case-sim-status]');assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
+  assert.match(await cell('external-delta').innerText(),/Non ouverte|Not opened/);assert.ok(await page.locator('[data-case-plot-row="external"]').isHidden());
+  await freeze.click();await viewport('first-validation','[data-case-validation-note]');assert.match(await cell('external-delta').innerText(),/Indisponible|Unavailable/);
+  assert.match(await page.locator('[data-case-sim-feedback]').innerText(),/PD|post-dose|postdose/);
+  await evidenceAt('postdose-invalid');await reveal.click();assert.ok(await real.isVisible());assert.ok(await go.isEnabled());
+  // Recovery: change upstream decisions and compare the preserved strategy history.
+  await prev.click();await prev.click();await prev.click();await choice('target','auc').click();await go.click();
+  await choice('timing','predose').click();await go.click();await choice('baseline','clinical').click();await choice('fold','all').click();await go.click();
+  assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
+  const cv=await cell('cv-delta').innerText();assert.ok(parseFloat(cv)<0);
+  await freeze.click();const ext=await cell('external-delta').innerText();assert.ok(parseFloat(ext)>0);assert.ok(await page.locator('[data-case-plot-row="external"]').isVisible());
+  assert.equal(await page.locator('[data-case-history-rows] tr').count(),2);
+  await evidenceAt('global-selection');await plotCapture('global-selection');
+  // Locale/theme and reload must preserve data and frozen validation.
+  const language=code=>page.locator('[data-set-lang="'+code+'"]');
+  const menu=page.getByTestId('nav-toggle');
+  const mobile=await menu.isVisible();
+  if(mobile){await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');}
+  const other=lang==='fr'?'en':'fr';
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);assert.equal(await cell('cv-delta').innerText(),cv);
+  const themeToggle=page.getByTestId('theme-toggle');
+  await themeToggle.click();assert.equal(await cell('external-delta').innerText(),ext);
+  await themeToggle.click();await themeToggle.click();
+  await language(lang).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  if(mobile){await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'false');}
+  await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();
+  assert.equal(await cell('external-delta').innerText(),ext);assert.ok(await freeze.isDisabled());
+  await prev.click();await choice('fold','local').click();await go.click();await run.click();assert.ok(parseFloat(await cell('cv-delta').innerText())>0);await freeze.click();
+  assert.equal(await page.locator('[data-case-history-rows] tr').count(),3);
+  await evidenceAt('local-selection');
+  await prev.click();await choice('signal','present').click();await choice('preprocess','raw').click();await go.click();await run.click();await freeze.click();
+  const rawDelta=parseFloat(await cell('external-delta').innerText());const rawMarker=await page.locator('[data-case-signature]').innerText();await evidenceAt('raw-scale');
+  await prev.click();await choice('preprocess','scaled').click();await go.click();await run.click();await freeze.click();
+  assert.ok(parseFloat(await cell('external-delta').innerText())<rawDelta);assert.notEqual(await page.locator('[data-case-signature]').innerText(),rawMarker);assert.equal(await page.locator('[data-case-history-rows] tr').count(),5);await evidenceAt('scaled-signal');await plotCapture('scaled-signal');
+  const history=page.locator('details[data-case-history]');assert.equal(await history.getAttribute('open'),null);await history.locator('summary').click();assert.ok(await history.locator('table').isVisible());await evidenceAt('history-expanded');await history.locator('summary').click();assert.ok(await history.locator('table').isHidden());
+  const method=page.locator('details.case-disclosure').filter({has:page.locator('[data-case-sim-plan]')});assert.equal(await method.getAttribute('open'),null);await method.locator('summary').click();assert.ok(await method.locator('[data-case-sim-plan]').isVisible());await method.locator('summary').click();
+  await reveal.click();await viewport('real-results','[data-case-real]');const metrics=real.locator('.case-metrics > table');
+  assert.equal(await metrics.getAttribute('tabindex'),'0');assert.ok(await metrics.locator('caption').isVisible());
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
-  assert.ok(await go.isDisabled());await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
+  await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
   await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();assert.ok(await page.locator('#game-metformin-clr').isChecked());assert.ok(await go.isEnabled());
-  await go.click();await stage(4);await choice('conclusion','equivalent').click();assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);
+  await evidenceAt('real-evidence');await go.click();await stage(4);const note='ΔMAE / interval / validation';await page.locator('[data-case-justification]').fill(note);await page.reload();await page.locator('[data-case-justification]').waitFor({state:'visible'});assert.equal(await page.locator('[data-case-justification]').inputValue(),note);await checkChoices('conclusion','equivalent');assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);assert.equal(await page.locator('[data-case-justification-text]').innerText(),note);
   assert.ok(await page.getByTestId('metformin-report').isVisible());assert.ok(await go.isDisabled());
-  await prev.click();await prev.click();await prev.click();await choice('fold','all').click();assert.ok(await go.isDisabled());
-  await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isDisabled());
+  await page.locator('[data-case-reset]').click();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});assert.ok(await go.isDisabled());
+  await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isEnabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
   await page.locator('label[for=game-metformin-clr]').click();await go.click();await choice('conclusion','uncertain').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());
+
+  // Independent Tools entry, no Game progression or sensitive data entry.
+  await page.goto(origin+'/analyze/?lang='+lang+'#study-design');
+  const tool=page.getByTestId('study-design-tool'),designStatus=tool.locator('[data-design-status]'),designActions=tool.locator('[data-design-actions]'),answers=tool.locator('[data-design-answer]');
+  await designStatus.waitFor({state:'visible'});
+  assert.equal(await answers.count(),6);
+  assert.equal(await designActions.locator('li').count(),6);
+  assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
+  assert.equal(await page.locator('input[type=file],form').count(),0);
+  const timing=tool.locator('[data-design-answer=timing]');
+  await timing.focus();assert.ok(await timing.evaluate(el=>document.activeElement===el));
+  await timing.selectOption('no');
+  assert.match(await designStatus.innerText(),/corrigé|Revise/);
+  assert.match(await designActions.innerText(),/post-dose/);
+  if(await menu.isVisible())await menu.click();
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
+  assert.equal(await timing.inputValue(),'no');
+  assert.match(await designActions.innerText(),other==='en'?/To revise:/:/À corriger :/);
+  await language(lang).click();
+  if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
+  async function toolEvidence(name){
+   const audit=await new AxeBuilder({page}).include('[data-testid=study-design-tool]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
+   assert.deepEqual(violations,[]);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tools outer overflow');
+   const geometry=await answers.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
+   assert.ok(geometry.every(g=>g.height>=43&&g.left>=-1&&g.right<=width+1),'Tools control geometry');
+   evidence.push({width,lang,theme,step:'design-'+name,violations,geometry});
+   await designStatus.scrollIntoViewIfNeeded();
+   await page.screenshot({path:resolve(output,[width,lang,theme,'design-'+name].join('-')+'.png'),animations:'disabled'});
+  }
+  await toolEvidence('revise');
+  for(const answer of await answers.all())await answer.selectOption('yes');
+  assert.ok(await designActions.isHidden());
+  assert.match(await designStatus.innerText(),/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
+  await toolEvidence('documented');
+  await tool.locator('[data-design-reset]').click();
+  assert.equal(await designActions.locator('li').count(),6);
+  assert.ok(await answers.first().evaluate(el=>document.activeElement===el));
+  await timing.selectOption('no');
+  await page.reload();await designStatus.waitFor({state:'visible'});
+  assert.equal(await timing.inputValue(),'unknown');
+  assert.equal(await designActions.locator('li').count(),6);
+  await toolEvidence('reset');
   assert.deepEqual(errors,[]);await context.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));await (await import('node:fs/promises')).writeFile(resolve(output,'results.json'),JSON.stringify(evidence,null,2));}
