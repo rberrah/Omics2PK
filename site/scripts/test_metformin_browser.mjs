@@ -31,6 +31,22 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const go=page.locator('[data-case-next]'),prev=page.locator('[data-case-back]');
   const choice=(k,v)=>page.locator('[data-case-choice="'+k+'"][data-value="'+v+'"]');
+  const feedbackPhrases={"target":{"auc":["cible PK adaptée","appropriate PK endpoint"],"clr":["autre cible PK valide","another valid PK endpoint"],"glucose":["pharmacodynamique","pharmacodynamic"]},"timing":{"predose":["respecte la temporalité","respects a priori prediction timing"],"postdose":["mesures futures","future measurements"]},"baseline":{"mean":["ignore les informations cliniques","ignores available clinical information"],"clinical":["gain incrémental","incremental molecular value"]},"preprocess":{"scaled":["sans consulter les sujets tests","without consulting test subjects"],"raw":["échelles très différentes","very different scales"]},"fold":{"local":["évite cette fuite","avoids that outcome leakage"],"all":["score LOPO peut devenir optimiste","LOPO score can be optimistic"]},"signal":{"null":["contrôle négatif fictif","fictional null scenario"],"present":["impose un signal","introduces a signal"]},"conclusion":{"gain":["CLr se dégrade","CLr worsens"],"equivalent":["ne prouve pas l’équivalence","is not equivalence"],"uncertain":["compatible avec les deux critères","consistent with both endpoints"]}};
+  async function checkChoices(key,finalValue){
+   const choices=feedbackPhrases[key];
+   const group=page.locator('[data-case-feedback^="'+key+':"]');
+   assert.equal(await group.count(),Object.keys(choices).length);
+   for(const [value,phrases] of Object.entries(choices)){
+    const selected=choice(key,value);await selected.click();
+    assert.equal(await selected.getAttribute('aria-pressed'),'true');
+    const feedback=page.locator('[data-case-feedback="'+key+':'+value+'"]');
+    assert.ok(await feedback.isVisible(),key+':'+value);
+    assert.ok((await feedback.innerText()).includes(phrases[lang==='fr'?0:1]),key+':'+value+' explanation');
+    for(const other of Object.keys(choices).filter(v=>v!==value))assert.ok(await page.locator('[data-case-feedback="'+key+':'+other+'"]').isHidden());
+   }
+   await choice(key,finalValue).click();
+  }
+
   async function viewport(name,selector){
    const el=page.locator(selector);await el.waitFor({state:'visible'});
    await page.waitForFunction(selector=>{
@@ -91,9 +107,9 @@ try{
    await table.screenshot({path:resolve(output,[width,lang,theme,name+'-table'].join('-')+'.png'),animations:'disabled'});
   }
   await page.goto(origin+'/game/?lang='+lang);await page.locator('[data-case-map][aria-current=step]').waitFor();
-  await stage(0);assert.ok(await go.isDisabled());await choice('target','glucose').click();assert.ok(await go.isEnabled());await go.click();
-  await stage(1);await choice('timing','postdose').click();assert.ok(await go.isEnabled());await go.click();
-  await stage(2);await choice('baseline','mean').click();await choice('preprocess','scaled').click();await choice('fold','all').click();await choice('signal','null').click();await go.click();
+  await stage(0);assert.ok(await go.isDisabled());await checkChoices('target','glucose');assert.ok(await go.isEnabled());await go.click();
+  await stage(1);await checkChoices('timing','postdose');assert.ok(await go.isEnabled());await go.click();
+  await stage(2);await checkChoices('baseline','mean');await checkChoices('preprocess','scaled');await checkChoices('fold','all');await checkChoices('signal','null');await go.click();
   await stage(3);assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
   assert.ok(await sim.isVisible());await viewport('first-result','[data-case-sim-status]');assert.ok(await reveal.isHidden());assert.ok(await go.isDisabled());
   assert.match(await cell('external-delta').innerText(),/Non ouverte|Not opened/);assert.ok(await page.locator('[data-case-plot-row="external"]').isHidden());
@@ -136,7 +152,7 @@ try{
   await metrics.focus();assert.ok(await metrics.evaluate(el=>document.activeElement===el),'PK metrics table must accept keyboard focus');
   await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());
   await page.reload();await page.locator('[data-case-map][aria-current=step]').waitFor();assert.ok(await page.locator('#game-metformin-clr').isChecked());assert.ok(await go.isEnabled());
-  await evidenceAt('real-evidence');await go.click();await stage(4);const note='ΔMAE / interval / validation';await page.locator('[data-case-justification]').fill(note);await page.reload();await page.locator('[data-case-justification]').waitFor({state:'visible'});assert.equal(await page.locator('[data-case-justification]').inputValue(),note);await choice('conclusion','equivalent').click();assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);assert.equal(await page.locator('[data-case-justification-text]').innerText(),note);
+  await evidenceAt('real-evidence');await go.click();await stage(4);const note='ΔMAE / interval / validation';await page.locator('[data-case-justification]').fill(note);await page.reload();await page.locator('[data-case-justification]').waitFor({state:'visible'});assert.equal(await page.locator('[data-case-justification]').inputValue(),note);await checkChoices('conclusion','equivalent');assert.ok(await go.isDisabled());await choice('conclusion','uncertain').click();await go.click();await stage(5);assert.equal(await page.locator('[data-case-justification-text]').innerText(),note);
   assert.ok(await page.getByTestId('metformin-report').isVisible());assert.ok(await go.isDisabled());
   await page.locator('[data-case-reset]').click();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});assert.ok(await go.isDisabled());
   await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isEnabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
