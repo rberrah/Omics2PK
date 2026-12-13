@@ -388,8 +388,51 @@ def practice(base):
        'Use only predose samples from the 31 training people. Fit imputation, scaling and PCA within this fold; project the held-out person without refitting.')
     ]
     out = '<section class="small-hero">'+a('','Retour à Omics2PK','Back to Omics2PK',base=base)+t('Exercices','Practice','h1')+t('Résolvez chaque problème indépendamment avant de consulter sa correction.','Solve each problem independently before revealing its worked answer.','p','lede')+'</section>'
-    for lfr,len_,hfr,hen,qfr,qen,afr,aen in exercises:
-        out += '<section class="course-step"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')+'<details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details></div></section>'
+    choices = [
+      ('endpoint', [
+        ('activity', 'Activité CYP sur hépatocytes', 'CYP activity in hepatocytes',
+         'Incorrect : cette mesure in vitro peut éclairer un mécanisme de clairance, mais ce n’est pas une exposition ou une clairance clinique mesurée chez le volontaire.',
+         'Incorrect: this in vitro measurement can inform a clearance mechanism, but is not clinical exposure or clearance measured in the volunteer.'),
+        ('auc', 'AUC du médicament chez les volontaires', 'Drug AUC in volunteers',
+         'Exact : l’AUC observée décrit l’exposition systémique du médicament. Le score ARN peut être testé comme prédicteur de cette cible.',
+         'Correct: observed AUC describes systemic drug exposure. The RNA score can be tested as a predictor of this endpoint.'),
+        ('rna', 'Score ARN', 'RNA score',
+         'Incorrect : le score ARN est une variable moléculaire candidate. Une association avec l’AUC ne transforme pas le score en mesure PK clinique.',
+         'Incorrect: the RNA score is a candidate molecular predictor. Association with AUC does not turn the score into a clinical PK measurement.')
+      ]),
+      ('gain', [
+        ('negative', '−3,0336 : amélioration', '−3.0336: improvement',
+         'Incorrect : vous avez inversé la soustraction. Pour ΔMAE = MAE enrichi − MAE clinique, 118,1449 − 115,1113 est positif.',
+         'Incorrect: the subtraction is reversed. For delta MAE = enriched minus clinical MAE, 118.1449 − 115.1113 is positive.'),
+        ('positive', '+3,0336 : erreur plus grande', '+3.0336: higher error',
+         'Exact : l’erreur absolue moyenne augmente d’environ 2,64 %. Le signe ne démontre ni une dégradation généralisable ni une équivalence ; il faut aussi considérer l’incertitude.',
+         'Correct: mean absolute error increases by about 2.64%. The sign establishes neither generalizable deterioration nor equivalence; uncertainty must also be considered.'),
+        ('relative', '+3,0336 % : gain', '+3.0336%: gain',
+         'Incorrect : 3,0336 est une différence dans les unités numériques source, pas un pourcentage. Le changement relatif est 3,0336 / 115,1113 × 100, soit environ +2,64 % d’erreur.',
+         'Incorrect: 3.0336 is a difference in numeric source units, not a percentage. Relative change is 3.0336 / 115.1113 × 100, about +2.64% error.')
+      ]),
+      ('leakage', [
+        ('all', 'Pré-dose des 32 personnes', 'Predose samples from all 32 people',
+         'Incorrect : la PCA est non supervisée, mais son centrage et ses axes seraient informés par le sujet test. Apprenez-les seulement sur les 31 personnes d’entraînement.',
+         'Incorrect: PCA is unsupervised, but its centering and axes would use the test person. Fit them using only the 31 training people.'),
+        ('train', 'Pré-dose des 31 personnes d’entraînement', 'Predose samples from the 31 training people',
+         'Exact : apprenez imputation, normalisation et axes dans le pli d’entraînement, puis appliquez-les sans réestimation à la personne test.',
+         'Correct: fit imputation, scaling and axes within the training fold, then apply them to the test person without refitting.'),
+        ('post', 'Tous les temps des 31 personnes', 'All time points from the 31 people',
+         'Incorrect : même si les personnes sont séparées, une PCA apprise sur des prélèvements post-dose peut incorporer un état moléculaire induit par le traitement. Pour cette PCA pré-dose, excluez ces mesures.',
+         'Incorrect: even with person-level separation, PCA fitted on postdose samples can incorporate a treatment-induced molecular state. Exclude these measurements for this predose PCA.')
+      ])
+    ]
+    for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options) in zip(exercises,choices,strict=True):
+        out += '<section class="course-step" data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
+        out += '<div class="practice-choices" role="group" aria-labelledby="practice-'+key+'-prompt">'+t('Choisissez une réponse','Choose an answer','p').replace('<p ', '<p id="practice-'+key+'-prompt" ',1)
+        for value,ofr,oen,ffr,fen in options:
+            out += '<button type="button" disabled aria-pressed="false" data-practice-choice="'+value+'">'+t(ofr,oen)+'</button>'
+        out += '</div><div class="practice-feedback" role="status" aria-live="polite">'
+        for value,ofr,oen,ffr,fen in options:
+            out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
+        out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details></div></section>'
+    out += '<noscript>'+t('Activez JavaScript pour répondre aux choix ; les corrections détaillées restent disponibles.','Enable JavaScript to select answers; worked answers remain available.')+'</noscript>'
     return out+'<section class="section">'+a('guide/','Revoir le cours','Review the course',base=base)+' · '+a('demo/#metformin','Consulter le benchmark public','Review the public benchmark',base=base)+'</section>'
 
 def learn(base):
@@ -514,7 +557,7 @@ def document(page,body,base):
        '<meta name="theme-color" content="#fbfaf8"><meta name="referrer" content="strict-origin-when-cross-origin">'
        '<meta name="description" content="Omics2PK : démonstration scientifique et méthodologie guidée pour tester rigoureusement les liens entre omiques et pharmacocinétique.">'
        '<title>'+titles[page]+'</title><link rel="canonical" href="'+canonical_url+'"><link rel="stylesheet" href="'+base+'assets/styles.css">'
-       '<script defer src="'+base+'assets/app.js"></script>' + ('<script type="module" src="'+base+'assets/metformin-game.mjs"></script>' if page=='game' else '') + ('<script type="module" src="'+base+'assets/study-design.mjs"></script>' if page=='analyze' else '') + '</head><body>'
+       '<script defer src="'+base+'assets/app.js"></script>' + ('<script type="module" src="'+base+'assets/metformin-game.mjs"></script>' if page=='game' else '') + ('<script type="module" src="'+base+'assets/study-design.mjs"></script>' if page=='analyze' else '') + ('<script type="module" src="'+base+'assets/practice.mjs"></script>' if page=='practice' else '') + '</head><body>'
        '<a href="#content" class="skip-link" data-fr="Aller au contenu" data-en="Skip to content">Aller au contenu</a>'
        '<div class="app">'+nav(base,page)+'<main id="content" class="page-shell">'+body+'</main>'
        '<footer class="site-footer"><div class="footer-shell"><div><strong>Omics2PK</strong>'
