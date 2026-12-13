@@ -423,7 +423,9 @@ def practice(base):
          'Incorrect: even with person-level separation, PCA fitted on postdose samples can incorporate a treatment-induced molecular state. Exclude these measurements for this predose PCA.')
       ])
     ]
-    for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options) in zip(exercises,choices,strict=True):
+    orders = ((0,1,2),(1,2,0),(2,0,1))
+    for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
+        options = [options[i] for i in order]
         out += '<section class="course-step" data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         out += '<div class="practice-choices" role="group" aria-labelledby="practice-'+key+'-prompt">'+t('Choisissez une réponse','Choose an answer','p').replace('<p ', '<p id="practice-'+key+'-prompt" ',1)
         for value,ofr,oen,ffr,fen in options:
