@@ -201,6 +201,51 @@ try{
   assert.equal(await timing.inputValue(),'unknown');
   assert.equal(await designActions.locator('li').count(),6);
   await toolEvidence('reset');
+
+  // Independent practice exercises: every choice explains its specific misconception.
+  await page.goto(origin+'/practice/?lang='+lang);
+  const practiceCases={
+   endpoint:{activity:['Incorrect : cette mesure in vitro','Incorrect: this in vitro measurement'],auc:['Exact : l’AUC observée','Correct: observed AUC'],rna:['Incorrect : le score ARN','Incorrect: the RNA score']},
+   gain:{negative:['inversé la soustraction','subtraction is reversed'],positive:['augmente d’environ 2,64 %','increases by about 2.64%'],relative:['pas un pourcentage','not a percentage']},
+   leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']}
+  };
+  for(const [key,expected] of Object.entries(practiceCases)){
+   const section=page.locator('[data-practice-case="'+key+'"]'),buttons=section.locator('[data-practice-choice]'),feedback=section.locator('[data-practice-feedback]');
+   assert.equal(await buttons.count(),3);
+   await buttons.first().waitFor({state:'visible'});
+   await page.waitForFunction(k=>!document.querySelector('[data-practice-case="'+k+'"] [data-practice-choice]').disabled,key);
+   assert.equal(await section.locator('[data-practice-feedback]:visible').count(),0);
+   for(const [value,phrases] of Object.entries(expected)){
+    const button=section.locator('[data-practice-choice="'+value+'"]');
+    await button.focus();await page.keyboard.press('Enter');
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await section.locator('[data-practice-choice][aria-pressed=true]').count(),1);
+    const selected=section.locator('[data-practice-feedback="'+value+'"]');
+    assert.ok(await selected.isVisible());
+    assert.ok((await selected.innerText()).includes(phrases[lang==='fr'?0:1]));
+    assert.equal(await section.locator('[data-practice-feedback]:visible').count(),1);
+   }
+   const audit=await new AxeBuilder({page}).include('[data-practice-case="'+key+'"]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+   const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));assert.deepEqual(violations,[]);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'practice overflow');
+   const geometry=await buttons.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right}}));
+   assert.ok(geometry.every(g=>g.height>=43&&g.left>=-1&&g.right<=width+1),'practice choice geometry');
+   await section.locator('[data-practice-feedback]:visible').scrollIntoViewIfNeeded();
+   await page.screenshot({path:resolve(output,[width,lang,theme,'practice-'+key].join('-')+'.png'),animations:'disabled'});
+   evidence.push({width,lang,theme,step:'practice-'+key,violations,geometry});
+   await section.locator('[data-practice-reset]').click();
+   assert.equal(await section.locator('[data-practice-feedback]:visible').count(),0);
+   assert.equal(await section.locator('[aria-pressed=true]').count(),0);
+   assert.ok(await buttons.first().evaluate(el=>document.activeElement===el));
+   await section.locator('details summary').click();assert.ok(await section.locator('details').evaluate(el=>el.open));
+  }
+  const endpoint=page.locator('[data-practice-case=endpoint]');
+  await endpoint.locator('[data-practice-choice=auc]').click();
+  if(await menu.isVisible())await menu.click();
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
+  assert.equal(await endpoint.locator('[data-practice-choice=auc]').getAttribute('aria-pressed'),'true');
+  assert.ok((await endpoint.locator('[data-practice-feedback=auc]').innerText()).includes(practiceCases.endpoint.auc[other==='fr'?0:1]));
+  await page.reload();assert.equal(await page.locator('[data-practice-feedback]:visible').count(),0);
   assert.deepEqual(errors,[]);await context.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));await (await import('node:fs/promises')).writeFile(resolve(output,'results.json'),JSON.stringify(evidence,null,2));}
