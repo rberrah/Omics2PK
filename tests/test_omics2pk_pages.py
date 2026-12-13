@@ -197,6 +197,22 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertNotIn("fetch(",js)
         self.assertNotIn("google-analytics",css+js)
 
+    def test_practice_feedback_is_bilingual_scoped_and_preserves_worked_answers(self):
+        html=(self.root/"practice/index.html").read_text(encoding="utf-8")
+        self.assertIn('assets/practice.mjs',html)
+        self.assertEqual(html.count('data-practice-case="'),3)
+        self.assertEqual(html.count('data-practice-choice="'),9)
+        self.assertEqual(html.count('hidden data-practice-feedback="'),9)
+        self.assertEqual(html.count('class="practice-reset"'),3)
+        self.assertEqual(html.count('data-fr="Voir la correction"'),3)
+        self.assertEqual(html.count('class="practice-feedback" role="status"'),3)
+        for key in ("endpoint","gain","leakage"):
+            self.assertIn('data-practice-case="'+key+'"',html)
+            self.assertIn('id="practice-'+key+'-prompt"',html)
+        self.assertTrue((self.root/"assets/practice.mjs").is_file())
+        for route in ("game","demo","guide","analyze"):
+            self.assertNotIn('assets/practice.mjs',(self.root/route/"index.html").read_text(encoding="utf-8"))
+
     def test_game_and_practice_use_real_aggregate_evidence_and_distinct_formats(self):
         game=(self.root/"game/index.html").read_text(encoding="utf-8")
         practice=(self.root/"practice/index.html").read_text(encoding="utf-8")
