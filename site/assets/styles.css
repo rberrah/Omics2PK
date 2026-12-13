@@ -223,3 +223,12 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .study-design [data-design-status]{font-weight:600}
 .study-design [data-design-reset]{min-height:44px}
 @media(max-width:600px){.study-design .design-check{grid-template-columns:minmax(0,1fr)}}
+
+/* Practice only: choices remain readable and keyboard-operable in both themes. */
+[data-practice-case] [hidden]{display:none!important}
+.practice-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;max-width:70ch;margin:1rem 0}
+.practice-choices p{margin:0;font-weight:600}
+.practice-choices button,.practice-reset{min-height:44px;min-width:0;border:1px solid var(--border-strong);border-radius:5px;padding:.65rem .8rem;background:var(--bg-secondary);color:var(--text-primary);font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.practice-choices button[aria-pressed=true]{border:2px solid var(--accent-pk);font-weight:650}
+.practice-choices button:disabled,.practice-reset:disabled{opacity:.55;cursor:not-allowed}
+.practice-feedback p{border-left:3px solid var(--accent-pk);background:var(--bg-secondary);padding:.75rem;overflow-wrap:anywhere}
