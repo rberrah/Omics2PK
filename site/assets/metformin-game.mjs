@@ -16,10 +16,14 @@ export function restore(raw,mode='study'){
  const validated=ran&&x.validated===true;
  const revealed=review||(validated&&x.revealed===true);
  const history=review?[]:(Array.isArray(x.history)?x.history.filter(validPlan).map(planOf).slice(-8):[]);
+ // The simulator regenerates the same seeded test subjects. Even a failed validation
+ // attempt is conservatively remembered; older saves cannot establish first exposure.
+ const testAttempted=!review&&(x.testAttempted===true||validated||history.length>0);
+ const replay=validated&&(typeof x.replay==='boolean'?x.replay:true);
  const seen=revealed?endpoints.filter(e=>Array.isArray(x.seen)&&x.seen.includes(e)):[];
  if(limit===3&&revealed&&seen.length===endpoints.length)limit=completeEvidence(answers)?5:4;
  const min=review?3:0,step=Number.isInteger(x.step)?Math.max(min,Math.min(limit,x.step)):min;
- return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
+ return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,testAttempted,replay,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
 }
 export function canAdvance(s){
  if(s.step===5)return false;
@@ -31,16 +35,17 @@ export function choose(s,key,value){
  if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value)return s;
  const answers={...s.answers,[key]:value};
  if(s.step<4)for(const k of groups[4])delete answers[k];
- return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
+ return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,replay:s.step<3?false:s.replay,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
 }
 export function justify(s,text){return s.step===4&&typeof text==='string'?restore({...s,justification:text.slice(0,1200)},s.mode):s;}
 export function run(s){return s.step===3&&s.mode==='study'?restore({...s,ran:true},s.mode):s;}
-export function validate(s){if(s.step!==3||!s.ran||s.validated)return s;const plan=planOf(s.answers);return restore({...s,validated:true,history:[...s.history.filter(a=>planId(a)!==planId(plan)),plan]},s.mode);}
+export function validate(s){if(s.step!==3||!s.ran||s.validated)return s;const plan=planOf(s.answers);return restore({...s,validated:true,testAttempted:true,replay:s.testAttempted,history:[...s.history.filter(a=>planId(a)!==planId(plan)),plan]},s.mode);}
 export function reveal(s){return s.step===3&&s.validated?restore({...s,revealed:true},s.mode):s;}
 export function view(s,endpoint){return s.step===3&&s.revealed&&endpoints.includes(endpoint)?restore({...s,seen:[...s.seen,endpoint],endpoint},s.mode):s;}
 export function advance(s){return canAdvance(s)?restore({...s,step:s.step+1},s.mode):s;}
 export function back(s){return restore({...s,step:s.step-1},s.mode);}
 export function results(s){return simulate({...s.answers,independent:s.validated});}
+export function resetProgress(s){return restore({testAttempted:s.testAttempted},s.mode);}
 export function mount(root,win=window){
  const panels=[...root.querySelectorAll('[data-case-stage]')],map=[...root.querySelectorAll('[data-case-map]')];
  const buttons=[...root.querySelectorAll('[data-case-choice]')],feedback=[...root.querySelectorAll('[data-case-feedback]')];
@@ -50,7 +55,8 @@ export function mount(root,win=window){
  const radios=[...root.querySelectorAll('.metformin-choice')],remaining=get('[data-case-remaining]'),review=get('[data-case-review]');
  const storageKey=mode=>'o2pk-metformin-v4-'+mode;
  const modeFromHash=()=>win.location.hash==='#interpret-results'?'review':'study';
- const read=mode=>{try{return restore(JSON.parse(win.localStorage.getItem(storageKey(mode))||'null'),mode)}catch{return restore(null,mode)}};
+ const attemptKey='o2pk-metformin-test-attempted-v1';
+ const read=mode=>{try{const saved=restore(JSON.parse(win.localStorage.getItem(storageKey(mode))||'null'),mode);return mode==='study'&&win.localStorage.getItem(attemptKey)==='1'?restore({...saved,testAttempted:true},mode):saved}catch{return restore(null,mode)}};
  let state=read(modeFromHash()),cacheKey='',cached=null;
  const bilingual=(el,fr,en)=>{el.setAttribute('data-fr',fr);el.setAttribute('data-en',en);el.textContent=root.ownerDocument.documentElement.lang==='en'?en:fr;};
  const fmt=x=>x.toFixed(3);
@@ -115,7 +121,10 @@ export function mount(root,win=window){
    const marker=r.selected===96?'B/C':'M'+String(r.selected+1).padStart(2,'0');
    const stability=r.selectionStability+'/32';
    bilingual(get('[data-case-signature]'),'Signature fictive sur le développement complet : '+marker+'. Retrouvée dans '+stability+' plis'+(a.fold==='all'?' (imposée globalement, ce n’est pas une preuve de stabilité).':'.'),'Fictional signature on full development data: '+marker+'. Recovered in '+stability+' folds'+(a.fold==='all'?' (globally imposed, not evidence of stability).':'.'));
-   bilingual(get('[data-case-validation-note]'),state.validated?'Stratégie gelée pour cette expérience. Toute révision après ouverture est une analyse de sensibilité.':'Évaluez le développement, puis gelez votre stratégie avant de consulter la validation indépendante.',state.validated?'Strategy frozen for this experiment. Any revision after opening is a sensitivity analysis.':'Evaluate development, then freeze your strategy before opening independent validation.');
+   const validationNote=get('[data-case-validation-note]');
+   if(state.replay||(!state.validated&&state.testAttempted))bilingual(validationNote,'Analyse de sensibilité : le test fixe de 96 sujets a déjà été sollicité (ou une ancienne session indique une tentative). Une nouvelle ouverture ne constitue pas une validation indépendante supplémentaire.','Sensitivity analysis: the fixed 96-person test has already been requested (or a legacy session records an attempt). Opening it again does not constitute additional independent validation.');
+   else if(state.validated)bilingual(validationNote,'Stratégie gelée pour cette expérience. Toute révision après ouverture est une analyse de sensibilité.','Strategy frozen for this experiment. Any revision after opening is a sensitivity analysis.');
+   else bilingual(validationNote,'Évaluez le développement, puis gelez votre stratégie avant de consulter la validation indépendante.','Evaluate development, then freeze your strategy before opening independent validation.');
   }
   const history=get('[data-case-history]'),body=get('[data-case-history-rows]');
   history.hidden=!state.history.length;body.replaceChildren();
@@ -131,7 +140,7 @@ export function mount(root,win=window){
   else {
    const labels=planLabel(state.answers);
    let fr='Votre stratégie simulée : '+labels[0]+'. Le benchmark réel est distinct.',en='Your simulated strategy: '+labels[1]+'. The real benchmark is separate.';
-   if(state.validated&&cached){const r=cached;fr+=' ΔMAE simulé LOPO : '+fmt(r.cv.delta)+' ; indépendant : '+(r.external?fmt(r.external.delta):'indisponible')+'.';en+=' Simulated LOPO ΔMAE: '+fmt(r.cv.delta)+'; independent: '+(r.external?fmt(r.external.delta):'unavailable')+'.';}
+   if(state.validated&&cached){const r=cached;fr+=' ΔMAE simulé LOPO : '+fmt(r.cv.delta)+(state.replay?' ; test fixe (sensibilité) : ':' ; indépendant : ')+(r.external?fmt(r.external.delta):'indisponible')+'.';en+=' Simulated LOPO ΔMAE: '+fmt(r.cv.delta)+(state.replay?'; fixed test (sensitivity): ':'; independent: ')+(r.external?fmt(r.external.delta):'unavailable')+'.';}
    if(state.answers.target==='glucose'){fr+=' Votre cible initiale ne répond pas à la question PK.';en+=' Your initial endpoint does not answer the PK question.';}
    bilingual(get('[data-case-summary]'),fr,en);
   }
@@ -139,7 +148,7 @@ export function mount(root,win=window){
   get('[data-case-justification-report]').hidden=!state.justification.trim();
   get('[data-case-justification-text]').textContent=state.justification;
   next.disabled=!canAdvance(state);prev.disabled=state.step===(state.mode==='review'?3:0);
-  try{win.localStorage.setItem(storageKey(state.mode),JSON.stringify(state))}catch{}
+  try{if(state.mode==='study'&&state.testAttempted)win.localStorage.setItem(attemptKey,'1');win.localStorage.setItem(storageKey(state.mode),JSON.stringify(state))}catch{}
   if(focus){const h=panels[state.step].querySelector('h2');h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:'instant'});}
  };
  justification.addEventListener('input',()=>{state=justify(state,justification.value);render()});
@@ -150,7 +159,7 @@ export function mount(root,win=window){
  get('[data-case-reveal]').addEventListener('click',()=>{state=reveal(state);render();focusReadout(get('[data-case-real]'))});
  next.addEventListener('click',()=>{state=advance(state);render(true)});
  prev.addEventListener('click',()=>{state=back(state);render(true)});
- reset.addEventListener('click',()=>{state=restore(null,state.mode);render(true)});
+ reset.addEventListener('click',()=>{state=resetProgress(state);render(true)});
  win.addEventListener('hashchange',()=>{state=read(modeFromHash());render(true)});
  render();
 }
