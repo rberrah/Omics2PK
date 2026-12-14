@@ -122,6 +122,8 @@ try{
   assert.ok(await sim.isHidden());assert.ok(await real.isHidden());await run.click();
   const cv=await cell('cv-delta').innerText();assert.ok(parseFloat(cv)<0);assert.match(await page.locator('[data-case-validation-note]').innerText(),/^(Analyse de sensibilité|Sensitivity analysis)/);
   await freeze.click();assert.match(await page.locator('[data-case-validation-note]').innerText(),/^(Analyse de sensibilité|Sensitivity analysis)/);const ext=await cell('external-delta').innerText();assert.ok(parseFloat(ext)>0);assert.ok(await page.locator('[data-case-plot-row="external"]').isVisible());
+  assert.equal(await page.locator('[data-case-plot-row="external"] strong').innerText(),lang==='fr'?'Test fixe':'Fixed test');
+  assert.equal(await freeze.innerText(),lang==='fr'?'Geler la stratégie et ouvrir le test fixe':'Freeze strategy and open fixed test');
   assert.equal(await page.locator('[data-case-history-rows] tr').count(),2);
   await evidenceAt('global-selection');await plotCapture('global-selection');
   // Locale/theme and reload must preserve data and frozen validation.
