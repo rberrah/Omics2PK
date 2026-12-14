@@ -1,7 +1,8 @@
 import {simulate} from './metformin-simulation.mjs';
-const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['conclusion'],[]];
-const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],conclusion:['gain','equivalent','uncertain']};
+const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['aucEvidence','clrEvidence','conclusion'],[]];
+const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],aucEvidence:['gain','uncertain','harm'],clrEvidence:['gain','uncertain','harm'],conclusion:['gain','equivalent','uncertain']};
 const endpoints=['auc','clr'];
+const completeEvidence=a=>a.aucEvidence==='uncertain'&&a.clrEvidence==='uncertain'&&a.conclusion==='uncertain';
 const planKeys=['target','timing','baseline','preprocess','fold','signal'];
 const planOf=a=>Object.fromEntries(planKeys.map(k=>[k,a[k]]));
 const planId=a=>JSON.stringify(planOf(a));
@@ -16,20 +17,20 @@ export function restore(raw,mode='study'){
  const revealed=review||(validated&&x.revealed===true);
  const history=review?[]:(Array.isArray(x.history)?x.history.filter(validPlan).map(planOf).slice(-8):[]);
  const seen=revealed?endpoints.filter(e=>Array.isArray(x.seen)&&x.seen.includes(e)):[];
- if(limit===3&&revealed&&seen.length)limit=answers.conclusion==='uncertain'?5:4;
+ if(limit===3&&revealed&&seen.length===endpoints.length)limit=completeEvidence(answers)?5:4;
  const min=review?3:0,step=Number.isInteger(x.step)?Math.max(min,Math.min(limit,x.step)):min;
  return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
 }
 export function canAdvance(s){
  if(s.step===5)return false;
- if(s.step===3)return s.revealed&&s.seen.length>0;
- if(s.step===4)return s.answers.conclusion==='uncertain';
+ if(s.step===3)return s.revealed&&s.seen.length===endpoints.length;
+ if(s.step===4)return completeEvidence(s.answers);
  return groups[s.step].every(k=>s.answers[k]);
 }
 export function choose(s,key,value){
  if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value)return s;
  const answers={...s.answers,[key]:value};
- if(s.step<4)delete answers.conclusion;
+ if(s.step<4)for(const k of groups[4])delete answers[k];
  return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
 }
 export function justify(s,text){return s.step===4&&typeof text==='string'?restore({...s,justification:text.slice(0,1200)},s.mode):s;}
@@ -64,7 +65,10 @@ export function mount(root,win=window){
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(state.answers[b.dataset.caseChoice]===b.dataset.value)));
   feedback.forEach(p=>{const [key,value]=p.dataset.caseFeedback.split(':');p.hidden=state.answers[key]!==value});
   radios.forEach(r=>{r.checked=r.classList.contains(state.endpoint)});
-  remaining.hidden=true;review.hidden=state.mode!=='review';
+  remaining.hidden=!state.revealed;review.hidden=state.mode!=='review';
+  const missing=endpoints.filter(e=>!state.seen.includes(e));
+  const names=missing.map(e=>e==='auc'?'AUC':'CLr').join(' / ');
+  bilingual(remaining,missing.length?'Résultat à consulter avant la conclusion : '+names+'.':'Deux critères consultés : comparez maintenant leur différence de MAE et leur incertitude.',missing.length?'Result to inspect before concluding: '+names+'.':'Both endpoints inspected: now compare their MAE differences and uncertainty.');
   get('[data-case-simulation]').hidden=state.mode==='review';
   get('[data-case-sim-output]').hidden=!state.ran;
   get('[data-case-real]').hidden=!state.revealed;
