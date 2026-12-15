@@ -56,7 +56,7 @@ export function mount(root,win=window){
  const storageKey=mode=>'o2pk-metformin-v4-'+mode;
  const modeFromHash=()=>win.location.hash==='#interpret-results'?'review':'study';
  const attemptKey='o2pk-metformin-test-attempted-v1';
- const read=mode=>{try{const saved=restore(JSON.parse(win.localStorage.getItem(storageKey(mode))||'null'),mode);return mode==='study'&&win.localStorage.getItem(attemptKey)==='1'?restore({...saved,testAttempted:true},mode):saved}catch{return restore(null,mode)}};
+ const read=mode=>{let raw=null,attempted=false;try{attempted=mode==='study'&&win.localStorage.getItem(attemptKey)==='1'}catch{}try{raw=JSON.parse(win.localStorage.getItem(storageKey(mode))||'null')}catch{}const saved=restore(raw,mode);return attempted?restore({...saved,testAttempted:true},mode):saved};
  let state=read(modeFromHash()),cacheKey='',cached=null;
  const bilingual=(el,fr,en)=>{el.setAttribute('data-fr',fr);el.setAttribute('data-en',en);el.textContent=root.ownerDocument.documentElement.lang==='en'?en:fr;};
  const fmt=x=>x.toFixed(3);
