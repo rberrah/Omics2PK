@@ -60,3 +60,7 @@ Final author-review Word export: `Omics2PK_When_and_Why_Manuscript.docx` (13 pag
 ## Current revision — 15 December 2026
 
 [Revised manuscript](manuscript_when_why_20261210.md) and [Supplement S13](supplement_when_why_20261210.md) now incorporate cross-layer, tissue and temporal biomarker evidence, 32 references, and a conditional-Gaussian extension for imperfect markers. [Literature revision and data decision](literature_revision_data_decision_20261215.md) documents what is possible now, the data-acquisition boundary and optional deferred PhenoPass molecular concept. No new fits or numerical changes. Earlier author-review Word versions are historical.
+
+## Reviewer-response revision — 15 December 2026
+
+[Response and audit](reviewer_response_20261215.md) • [Training-only protocol](review4_training_only_protocol_20261215.md) • [EPA](review4_training_proxy_epa.json) • [ARIANA](review4_training_proxy_ariana.json). Both original-source jobs passed. Updated manuscript, Figures 2–4, Table S14 and Methods S3; 34 references. Word manuscript and separate Supporting Information delivered in chat. Full joint prospective validation and same-donor layer comparisons remain data-blocked. No merge or submission.
