@@ -19,10 +19,10 @@ The original Tables S1–S9 and Methods S1 remain in [supplement_revision_202612
 
 | Outcome | Reference | Molecular model change | Reference MAE | Model MAE | Relative Δ (%) | 2.5–97.5% grouped-refit ΔMAE |
 |---|---|---|---:|---:|---:|---|
-| Metformin AUC | Demographics + PLS1 | Demographics + creatinine | 2712.29 | 2401.36 | -11.46 | -1083.09 to 550.06 |
-| Metformin CLr | Demographics + PLS1 | Demographics + creatinine | 157.69 | 104.99 | -33.42 | -105.44 to 3.21 |
-| Metformin AUC | Demographics + PCA1 | Demographics + creatinine | 2911.47 | 2401.36 | -17.52 | -1274.86 to 212.49 |
-| Metformin CLr | Demographics + PCA1 | Demographics + creatinine | 118.60 | 104.99 | -11.48 | -39.26 to 12.44 |
+| Metformin AUC | Demographics + PLS1 | Demographics + creatinine (replaces score) | 2712.29 | 2401.36 | -11.46 | -1083.09 to 550.06 |
+| Metformin CLr | Demographics + PLS1 | Demographics + creatinine (replaces score) | 157.69 | 104.99 | -33.42 | -105.44 to 3.21 |
+| Metformin AUC | Demographics + PCA1 | Demographics + creatinine (replaces score) | 2911.47 | 2401.36 | -17.52 | -1274.86 to 212.49 |
+| Metformin CLr | Demographics + PCA1 | Demographics + creatinine (replaces score) | 118.60 | 104.99 | -11.48 | -39.26 to 12.44 |
 | Metoprolol C0 | Clinical + AS + weight | + OH | 47.92 | 43.13 | -10.00 | -16.32 to 628.64 |
 | Metoprolol C0 | Clinical + AS + weight | + SSDA | 47.92 | 36.89 | -23.02 | -25.68 to 12.86 |
 
@@ -174,8 +174,89 @@ The simulation uses Z=0.5√R² B + √(0.25(1−R²)) U, independent standard n
 | PK sensitivity | Analytical additive-clearance model; nonlinear simulations; one tucatinib recombinant-prior transfer pilot. | Exact risk identities under assumptions; simulated consequences and exploratory in-vitro transfer only. | Independently estimated context-specific sensitivities across drugs, pathways and endpoints, evaluated against external incremental prediction. |
 | Tissue and measurement fidelity | Wegler matched microsome/hepatocyte protein and CLint; general conditional-Gaussian marker extension. | System-dependent results do not directly identify tissue-to-blood mapping or marker measurement variance. Wenzel/Achour are contextual publications, not new model fits. | Paired accessible fluid and relevant tissue/functional assay; technical replicates, QC, stability, independent evaluation. |
 | Time and intended use | Predose metformin/midazolam vs contemporaneous ARIANA; no longitudinal molecular state model fitted. | Størset, Phapale and Zhu provide external context, not reanalyzed cohorts. Cannot establish an optimal marker time window or dynamic-state gain from these heterogeneous studies. | Repeated timed molecular measurements before prediction, actual dose and concentration history, phenotype perturbations and independent future PK endpoints. |
-| Joint criterion | None; framework, simulations and component tests. | No validated biomarker utility score, layer ranking, clinical prediction threshold or external clinical utility. | Prospective study estimating sensitivity, conditional variation and measurement fidelity independently of final test outcomes. |
+| Joint criterion | Training-only conditional-information proxy (Table S14); full criterion not jointly measured. | No validated biomarker utility score, layer ranking, clinical prediction threshold or external clinical utility. | Prospective study estimating sensitivity, conditional variation and measurement fidelity independently of final test outcomes. |
 
 **Literature context only (not additional fitted cohorts):** Ohtsuki 2012 (10.1124/dmd.111.042259), Zhang 2016 (10.1124/jpet.116.233635), Hakkola 2020 (10.1007/s00204-020-02936-7), Hartauer 2026 (10.1002/cpt.70418), Wenzel 2024 (10.1002/cpt.3055), Achour 2021 (10.1002/cpt.2102), Parab 2026 (10.1016/j.dmd.2026.100374), Størset 2017 (10.1111/bcp.13248), Phapale 2010 (10.1038/clpt.2009.296), Zhu 2022 (10.3389/fphar.2022.1045843).
 
 The extended scalar conditional-Gaussian result follows because E[Z|B,M]−E[Z|B] = Cov(Z,M|B)/Var(M|B) × (M−E[M|B]); substituting in Eq. 1 gives the expectation of the squared covariance divided by conditional marker variance, multiplied by s². The same derivation can use the activity relevant to a future outcome as Z. It is not a fitted lag model. A low covariance may reflect tissue mismatch, marker turnover or biological/analytical variation. No quantitative separation of these causes was performed here.
+
+## Table S14. Training-only anticipation of incremental conditional information
+
+Exploratory protocol fixed before the new fits ([protocol](review4_training_only_protocol_20261215.md)); previous cohort findings known. Source SHA and common donor gates preserved. [Run 49558308905](https://github.com/rberrah/Omics2PK/actions/runs/49558308905), both original-source jobs succeeded at head e690f65bb16fa536a668001d9cef53937492cb44. Exact JSON: [EPA](review4_training_proxy_epa.json), [ARIANA](review4_training_proxy_ariana.json).
+
+| Activity / outcome | Marker | Anticipated relative log-MSE gain (%) | Realized relative log-MSE gain (%) |
+|---|---|---:|---:|
+| CYP1A2 | CYP1A2 (matched) | 28.32 | 22.48 |
+| CYP1A2 | CYP2B6 | 5.61 | 3.61 |
+| CYP1A2 | CYP2C9 | 5.23 | 2.49 |
+| CYP1A2 | CYP2C19 | 10.09 | 6.86 |
+| CYP1A2 | CYP2D6 | 0.56 | -1.93 |
+| CYP1A2 | CYP2E1 | 2.22 | -1.84 |
+| CYP1A2 | CYP3A4 | 4.58 | 2.58 |
+| CYP1A2 | CYP4A11 | 0.57 | -2.53 |
+| CYP2B6 | CYP1A2 | 18.17 | 14.28 |
+| CYP2B6 | CYP2B6 (matched) | 33.38 | 32.50 |
+| CYP2B6 | CYP2C9 | 22.90 | 20.54 |
+| CYP2B6 | CYP2C19 | 26.81 | 25.96 |
+| CYP2B6 | CYP2D6 | 2.39 | 0.24 |
+| CYP2B6 | CYP2E1 | 1.95 | -1.74 |
+| CYP2B6 | CYP3A4 | 21.78 | 19.64 |
+| CYP2B6 | CYP4A11 | 7.40 | 5.01 |
+| CYP2C9 | CYP1A2 | 11.34 | 8.30 |
+| CYP2C9 | CYP2B6 | 3.87 | 1.88 |
+| CYP2C9 | CYP2C9 (matched) | 7.04 | 2.39 |
+| CYP2C9 | CYP2C19 | 11.70 | 8.88 |
+| CYP2C9 | CYP2D6 | 1.10 | -3.82 |
+| CYP2C9 | CYP2E1 | 2.97 | -3.22 |
+| CYP2C9 | CYP3A4 | 8.06 | 4.13 |
+| CYP2C9 | CYP4A11 | 2.16 | 0.41 |
+| CYP2C19 | CYP1A2 | 2.39 | 0.83 |
+| CYP2C19 | CYP2B6 | 0.70 | -2.25 |
+| CYP2C19 | CYP2C9 | 0.39 | -1.77 |
+| CYP2C19 | CYP2C19 (matched) | 1.96 | 0.28 |
+| CYP2C19 | CYP2D6 | 0.73 | -3.81 |
+| CYP2C19 | CYP2E1 | 0.33 | -2.04 |
+| CYP2C19 | CYP3A4 | 0.28 | -2.10 |
+| CYP2C19 | CYP4A11 | 0.51 | 0.03 |
+| CYP2D6 | CYP1A2 | 2.71 | -2.59 |
+| CYP2D6 | CYP2B6 | 6.45 | 2.84 |
+| CYP2D6 | CYP2C9 | 7.74 | 0.94 |
+| CYP2D6 | CYP2C19 | 7.08 | 1.68 |
+| CYP2D6 | CYP2D6 (matched) | 28.78 | 28.90 |
+| CYP2D6 | CYP2E1 | 1.82 | 1.05 |
+| CYP2D6 | CYP3A4 | 9.30 | 1.78 |
+| CYP2D6 | CYP4A11 | 1.30 | -1.31 |
+| CYP2E1 | CYP1A2 | 7.85 | 4.04 |
+| CYP2E1 | CYP2B6 | 9.96 | 6.59 |
+| CYP2E1 | CYP2C9 | 10.04 | 8.18 |
+| CYP2E1 | CYP2C19 | 9.46 | 5.81 |
+| CYP2E1 | CYP2D6 | 3.41 | -3.68 |
+| CYP2E1 | CYP2E1 (matched) | 5.03 | -2.72 |
+| CYP2E1 | CYP3A4 | 1.70 | -3.01 |
+| CYP2E1 | CYP4A11 | 1.78 | 0.39 |
+| CYP3A4 | CYP1A2 | 12.11 | 8.26 |
+| CYP3A4 | CYP2B6 | 15.14 | 14.11 |
+| CYP3A4 | CYP2C9 | 6.75 | 4.93 |
+| CYP3A4 | CYP2C19 | 13.25 | 11.93 |
+| CYP3A4 | CYP2D6 | 0.39 | -2.07 |
+| CYP3A4 | CYP2E1 | 0.40 | 0.05 |
+| CYP3A4 | CYP3A4 (matched) | 23.75 | 23.09 |
+| CYP3A4 | CYP4A11 | 1.81 | -2.55 |
+| CYP4A11 | CYP1A2 | 10.94 | 8.89 |
+| CYP4A11 | CYP2B6 | 9.96 | 10.12 |
+| CYP4A11 | CYP2C9 | 6.92 | 6.52 |
+| CYP4A11 | CYP2C19 | 9.11 | 8.74 |
+| CYP4A11 | CYP2D6 | 0.98 | -1.18 |
+| CYP4A11 | CYP2E1 | 0.59 | -1.07 |
+| CYP4A11 | CYP3A4 | 3.24 | 0.32 |
+| CYP4A11 | CYP4A11 (matched) | 2.75 | 1.69 |
+| Metoprolol trough | OH | 28.41 | 21.23 |
+| Metoprolol trough | SSDA | 55.55 | 45.64 |
+
+EPA same 92 donors; ARIANA same 47 people, historical clinical+AS baseline. The 64 dependent comparisons give descriptive Spearman 0.887, mean anticipated-minus-realized gain +2.86 percentage points, 20 negative realized gains. Matched mean 16.38% anticipated and 13.58% realized; alternatives 6.23% and 3.36%. No independent-pair significance test. These are **five-fold log-MSE results**, distinct from historical LOO raw MAE and residual diagnostics. No primary switch, no new marker selection, no new clinical dataset.
+
+## Methods S3. Internal anticipation diagnostic and prospective qualification design
+
+For each outer training set, use ordinary least-squares projections of transformed Y and M on B (intercept included); define eY and eM as training residuals. The plug-in proxy is Q=Cov(eY,eM)^2 / Var(eM) divided by Var(eY), using population moments. This equals squared training partial correlation when both residual variances are positive. Constant conditional covariance and linear conditional expectation are the simplifying assumptions. The proxy is a normalized oracle approximation; it is not a separately estimated PK elasticity or empirical assay reliability. Its test-size-weighted average is compared with pooled held-out log-MSE improvement from the fixed ridge reference versus augmented model. Shared shuffled five-fold splits, seed 20261215; scaling and both outcome fits use training subjects only. No threshold, ranking-based selection, tuning, or test-outcome input into Q. Different test-fold covariate distributions and finite estimation error can affect calibration. The proxy is always nonnegative; negative realized gains are reported. This internal test anticipates gains within known cohorts using their training outcomes, not prediction for unstudied drugs. The code at scripts/validate_publication_training_proxy.py and original-source jobs are pinned to the execution commit above. No individual records exported.
+
+**Confirmatory study (not executed):** define candidate drug–pathway–marker–endpoint combinations, reference covariates, sampling compartment, decision time and horizon independently of final outcomes. Estimate endpoint sensitivity s from an independently qualified mechanistic PK model or perturbation; estimate residual biological variance v and marker covariance/fidelity from paired repeated assays with technical replicates, after conventional covariates. Fix the predicted gain and evaluation model before independent PK outcomes are released. On a held-out cohort/site/drug, estimate realized incremental MSE against the same reference, report calibration (intercept/slope and absolute discrepancy with uncertainty), ranking and false-positive selections under a prespecified clinically meaningful margin. Account for donor and pathway clustering and propagate uncertainty in s, v and fidelity. Do not select or recalibrate on test outcomes. If sensitivity, fidelity or independent matched outcomes cannot be measured, report an incomplete test rather than impute invented fractions or claim validation. A paired inter-layer comparison should use the same donor intersection and conventional reference, RNA alone, protein alone, RNA+protein, with independent catalytic function and replicate measurement QC. A metformin follow-up should use verified predose filtration assessment and targeted tubular markers, without using postdose or outcome-derived covariates. Neither study is possible from the currently qualified matrices alone.
