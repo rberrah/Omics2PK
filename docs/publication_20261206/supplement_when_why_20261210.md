@@ -275,3 +275,50 @@ The unweighted mean of the eight assay-specific correlations is 0.842, compared 
 For each outer training set, use ordinary least-squares projections of transformed Y and M on B (intercept included); define eY and eM as training residuals. The plug-in proxy is Q=Cov(eY,eM)^2 / Var(eM) divided by Var(eY), using population moments. This equals squared training partial correlation when both residual variances are positive. Constant conditional covariance and linear conditional expectation are the simplifying assumptions. The proxy is a normalized oracle approximation; it is not a separately estimated PK elasticity or empirical assay reliability. Its test-size-weighted average is compared with pooled held-out log-MSE improvement from the fixed ridge reference versus augmented model. Shared shuffled five-fold splits, seed 20261215; scaling and both outcome fits use training subjects only. No threshold, ranking-based selection, tuning, or test-outcome input into Q. Different test-fold covariate distributions and finite estimation error can affect calibration. The proxy is always nonnegative; negative realized gains are reported. This internal test anticipates gains within known cohorts using their training outcomes, not prediction for unstudied drugs. The code at scripts/validate_publication_training_proxy.py and original-source jobs are pinned to the execution commit above. No individual records exported.
 
 **Confirmatory study (not executed):** define candidate drug–pathway–marker–endpoint combinations, reference covariates, sampling compartment, decision time and horizon independently of final outcomes. Estimate endpoint sensitivity s from an independently qualified mechanistic PK model or perturbation; estimate residual biological variance v and marker covariance/fidelity from paired repeated assays with technical replicates, after conventional covariates. Fix the predicted gain and evaluation model before independent PK outcomes are released. For a panel, freeze the order or joint selection rule using training information alone; compare each added layer conditional on earlier layers on the same donors. An acquisition policy must also specify a minimum worthwhile improvement and assay burden before validation. On a held-out cohort/site/drug, estimate realized incremental MSE against the same reference, report calibration (intercept/slope and absolute discrepancy with uncertainty), ranking and false-positive selections under a prespecified clinically meaningful margin. Account for donor and pathway clustering and propagate uncertainty in s, v and fidelity. Do not select or recalibrate on test outcomes. If sensitivity, fidelity or independent matched outcomes cannot be measured, report an incomplete test rather than impute invented fractions or claim validation. A paired inter-layer comparison should use the same donor intersection and conventional reference, RNA alone, protein alone, RNA+protein, with independent catalytic function and replicate measurement QC. A metformin follow-up should use verified predose filtration assessment and targeted tubular markers, without using postdose or outcome-derived covariates. Neither study is possible from the currently qualified matrices alone.
+
+
+## Table S15. Exploratory fold-wise marker-selection comparison
+
+Source: [protocol](review5_selection_protocol_20261215.md), [original-source run 49571236098](https://github.com/rberrah/Omics2PK/actions/runs/49571236098), [aggregate output](review5_selection_epa_results.json). All three training-proxy jobs passed at commit `531fca5217f97911073bec834c87c04be7657ae9`. The fixed matching arm and reference reproduce archived five-fold log-MSE at the prespecified numerical tolerance. No donor-level records or predictions exported.
+
+### S15A. Relative log-MSE gain (%) versus age/sex (positive favors the marker policy)
+
+| Activity | Matching transcript | Univariate training correlation | Conditional training correlation | Inner CV including reference |
+|---|---:|---:|---:|---:|
+| CYP1A2 | 22.48 | 22.48 | 22.48 | 22.48 |
+| CYP2B6 | 32.50 | 32.50 | 32.50 | 32.50 |
+| CYP2C9 | 2.39 | 5.56 | 1.33 | 7.12 |
+| CYP2C19 | 0.28 | -5.56 | -4.92 | -4.86 |
+| CYP2D6 | 28.90 | 28.90 | 28.90 | 28.90 |
+| CYP2E1 | -2.72 | 2.42 | 2.42 | 0.53 |
+| CYP3A4 | 23.09 | 23.09 | 23.09 | 23.09 |
+| CYP4A11 | 1.69 | 6.32 | 6.32 | 6.31 |
+
+### S15B. Relative raw MAE change (%) versus age/sex (negative favors the marker policy)
+
+| Activity | Matching transcript | Univariate training correlation | Conditional training correlation | Inner CV including reference |
+|---|---:|---:|---:|---:|
+| CYP1A2 | -13.53 | -13.53 | -13.53 | -13.53 |
+| CYP2B6 | -20.97 | -20.97 | -20.97 | -20.97 |
+| CYP2C9 | -2.74 | -3.78 | -1.17 | -5.82 |
+| CYP2C19 | -0.86 | 2.75 | 2.26 | 2.64 |
+| CYP2D6 | -16.60 | -16.60 | -16.60 | -16.60 |
+| CYP2E1 | -0.16 | -1.49 | -1.49 | -1.16 |
+| CYP3A4 | -15.27 | -15.27 | -15.27 | -15.27 |
+| CYP4A11 | -1.40 | -8.48 | -8.48 | -7.92 |
+
+### S15C. Descriptive summaries
+
+| Strategy | Mean relative log-MSE gain (%) | Mean relative raw MAE change (%) | Improved log-MSE (n/8) | Improved MAE (n/8) | No marker selected (n/40) |
+|---|---:|---:|---:|---:|---:|
+| Reference only | 0.00 | 0.00 | 0 | 0 | 40 |
+| Matching transcript | 13.58 | -8.94 | 7 | 8 | 0 |
+| Univariate training correlation | 14.46 | -9.67 | 7 | 7 | 0 |
+| Conditional training correlation | 14.01 | -9.41 | 7 | 7 | 0 |
+| Inner CV including reference | 14.51 | -9.83 | 7 | 7 | 2 |
+
+All strategies use the same 92 complete donors, eight endpoints and five shared outer folds; the reference has zero relative change by definition. Relative gains are averaged across the eight assays with equal weight; these are not estimates from independent assays. There are 40 selection decisions per policy, not 40 independent replicates. The inner-CV policy selected the reference twice, both for CYP2C19; it still worsened aggregate log-MSE for that endpoint. No tests or margins of superiority/noninferiority were specified. The close point estimates do not establish equivalence. Detailed selected-fold counts and raw error metrics are in the aggregate JSON. All results are on the five-fold partition; do not combine with the historical leave-one-out MAE results.
+
+## Methods S4. Fold-wise selection policies
+
+Use the source-qualified same 92 EPA donors, shared five-fold split (seed 20261215), log1p-transformed RNA/activity, age/sex baseline, ridge alpha=1 and train-only standardization. In each outer training set, choose (1) the same-enzyme transcript based on biological identity, (2) the maximum squared training Pearson correlation with log1p activity, (3) the maximum squared training partial correlation with log1p activity after OLS projections on age/sex and an intercept, or (4) the minimum pooled inner four-fold log-MSE among eight one-transcript models and the baseline. The reference fits no transcript. Inner folds are shuffled with seed 20261215 plus the zero-based outer fold number; ties use fixed candidate order, reference first for the inner-CV policy. Refit the chosen model on the full outer training set. Pool held-out losses per endpoint and report relative log-MSE gain and raw MAE change after back-transformation (expm1, floor at zero, transformed predictions capped at 30 as a numerical guard). No outer test outcome informs a training choice; each donor is predicted once per policy and outcome. Source hash, common-donor/covariate checks, finite data, and archived fixed-arm parity are mandatory gates. This is post-hoc internal evaluation on previously studied endpoints, not independent validation of a method to select assays before acquisition. Code: `python -m scripts.validate_publication_training_proxy selection_epa`.
