@@ -142,21 +142,55 @@ Analysis code, aggregate outputs, source checksums and execution provenance are 
 
 ## Tables and figure legends
 
-Table 1. Study populations, measured outcomes and available reference information. [Table](supplement_when_why_20261210.md#main-table-1-study-populations). Donor numbers are per assay or shared panel, not independent pooled samples.
+### Table 1. Study populations, measured outcomes and available reference information
 
-Table 2. Selected clinical incremental contrasts and 199 grouped-refit descriptive raw-scale delta-MAE ranges. [Table](supplement_when_why_20261210.md#main-table-2-selected-clinical-incremental-contrasts). Negative values favor the molecular predictor. Different outcomes and references must not be pooled.
+| Study | Molecular information | Endpoint and biological n | Reference |
+|---|---|---|---|
+| EPA (Liu) | Targeted CYP qPCR | 8 microsomal activities, 94–100 per assay; 92 common | Age, sex |
+| HLC (Schadt/Yang) | Transcriptome; selected SNP | 10 activities, 387–397 per assay; SNP n171–172 | Age, sex; limited SNP |
+| Wegler | CYP proteins | 5 drug CLint in HH/HLM, 13–15 per assay | Training mean (log scale) |
+| Latham | CYP proteins, probe activity | Tucatinib CL n21; imatinib CL n17; formation n21; same donors | Training mean / protein / activity |
+| Lanphier | NAT proteins, probe activity, PGx | SMX formation; 15 common-case donors | Training mean |
+| Rotroff | 384 predose GC-TOF features | Metformin AUC, renal CL; n32 each | Age, sex, weight |
+| Jarmusch | Baseline plasma MS1; limited CYP3A genotype | Midazolam oral CL/F day 1 n13; day 9 n12 (same cohort) | Sex, weight, limited PGx |
+| ARIANA | Targeted solanidine-derived ratios; AS | Metoprolol trough; n47 | Age, sex, dose, inhibitor intake, AS; weight/BMI follow-up |
+
+Donor numbers are per assay or shared panel, not independent pooled samples.
+
+### Table 2. Selected clinical incremental contrasts and 199 grouped-refit descriptive raw-scale delta-MAE ranges
+
+| Outcome | Reference | Molecular model change | Reference MAE | Model MAE | Relative Δ (%) | 2.5–97.5% grouped-refit ΔMAE |
+|---|---|---|---:|---:|---:|---|
+| Metformin AUC | Demographics + PLS1 | Demographics + creatinine (replaces score) | 2712.29 | 2401.36 | -11.46 | -1083.09 to 550.06 |
+| Metformin CLr | Demographics + PLS1 | Demographics + creatinine (replaces score) | 157.69 | 104.99 | -33.42 | -105.44 to 3.21 |
+| Metformin AUC | Demographics + PCA1 | Demographics + creatinine (replaces score) | 2911.47 | 2401.36 | -17.52 | -1274.86 to 212.49 |
+| Metformin CLr | Demographics + PCA1 | Demographics + creatinine (replaces score) | 118.60 | 104.99 | -11.48 | -39.26 to 12.44 |
+| Metoprolol C0 | Clinical + AS + weight | + OH | 47.92 | 43.13 | -10.00 | -16.32 to 628.64 |
+| Metoprolol C0 | Clinical + AS + weight | + SSDA | 47.92 | 36.89 | -23.02 | -25.68 to 12.86 |
+
+All 199 group-refits succeeded per contrast. Raw metformin AUC ng·h/mL, CLr mL/min; metoprolol trough ng/mL. Negative = lower error. For metformin the marker replaces the global score, with demographics retained; SSDA is secondary. These ranges are descriptive, not calibrated external-risk intervals.
+
+Different outcomes and references must not be pooled.
 
 Figure 1. Simulated information–sensitivity model. A, fraction of estimated models with lower log-AUC MSE at training n=32 and marker noise SD 0.5. B, gain frequency as marker noise and training size vary at f=0.2, reference R²=0.75. These are synthetic replicates, not clinical probabilities. [Vector figure](figures/when_why_figure1_simulation.svg).
 
+![Figure 1](figures/when_why_figure1_simulation.svg)
+
 Figure 2. Biological relevance and conditional information. A, EPA 8 × 8 relative raw MAE change matrix, with matching transcript/activity pairs outlined; n=92 common donors. B, training-only anticipated versus realized five-fold log-response MSE reductions for all 64 transcript–activity pairs; matched pairs highlighted. Dashed line denotes equality; the 64 points share donors and endpoints. Within-assay ranking summaries are reported in Table S14; the prior residual diagnostics are retained in Table S10B. [Vector figure](figures/when_why_figure2_specificity.svg).
+
+![Figure 2](figures/when_why_figure2_specificity.svg)
 
 Figure 3. Clinical reference dependence. A, fixed single-feature/score comparisons for metformin AUC and renal clearance on the same 32 participants per endpoint, relative to demographics. B, metoprolol raw trough MAE with clinical information, AS, OH or both on the same 47 people, without a body-size term. C, creatinine replacing PCA1 or PLS1: raw delta-MAE refit ranges scaled by the fixed observed comparator MAE; not confidence intervals for relative MAE. D, weight-adjusted OH and SSDA raw delta-MAE ranges (symmetric log scale to display the full OH range). All ranges are 2.5th–97.5th percentiles of 199 grouped refits. Table 2 and Table S5 retain raw units. [Vector figure](figures/when_why_figure3_clinical.svg).
 
+![Figure 3](figures/when_why_figure3_clinical.svg)
+
 Figure 4. Tucatinib functional-phenotype mapping in 21 microsome donors. A, raw MAE for fixed candidate activity weights and historical ridge/mean references. B, delta MAE versus equal weighting and 2.5th–97.5th percentiles of 1,999 paired-loss resamples for fixed-weight arms. No paired uncertainty versus historical ridge or mean was calculated. The 27/73 prior derives from recombinant enzymes, not donor-specific fractions. [Vector figure](figures/when_why_figure4_tucatinib.svg).
+
+![Figure 4](figures/when_why_figure4_tucatinib.svg)
 
 ## Supporting information
 
-Tables S1–S9 and Methods S1 preserve prior historical results, sensitivity analyses and source audits. Table S10: complete specificity matrix and conditional-information diagnostics. Table S11: simulation design and aggregate results. Table S12: tucatinib pathway-weighting pilot and paired-loss ranges. Figures S1–S2: historical supervised/unsupervised comparisons. Table S13: evidence-to-claim map and remaining data requirements. Tables S14–S14B and Methods S3: training-only anticipation diagnostic, all comparisons, within-assay ranking and prospective validation design. Table S15 and Methods S4: fold-wise selection comparison. All follow-ups remain exploratory. [Tables S1–S9 and Methods S1](supplement_revision_20261207.md); [Tables S10–S15 and Methods S2–S4](supplement_when_why_20261210.md).
+Tables S1–S9 and Methods S1 preserve prior historical results, sensitivity analyses and source audits. Table S10: complete specificity matrix and conditional-information diagnostics. Table S11: simulation design and aggregate results. Table S12: tucatinib pathway-weighting pilot and paired-loss ranges. Figures S1–S2: historical supervised/unsupervised comparisons. Table S13: evidence-to-claim map and remaining data requirements. Tables S14–S14B and Methods S3: training-only anticipation diagnostic, all comparisons, within-assay ranking and prospective validation design. Table S15 and Methods S4: fold-wise selection comparison. All follow-ups remain exploratory. [Complete supporting information: Tables S1–S15, Methods S1–S4 and Figures S1–S2](supporting_information_complete_20261215.md).
 
 ## References
 
