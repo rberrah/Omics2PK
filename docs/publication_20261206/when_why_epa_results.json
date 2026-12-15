@@ -1,0 +1,100 @@
+{
+  "status": "EPA_H2_EXPLORATORY_ORIGINAL_SOURCE",
+  "endpoints": {
+    "CYP1A2": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": -0.04098282828485367,
+      "OOF_residual_pearson_descriptive": 0.5313593862347784,
+      "OOF_residual_spearman_descriptive": 0.5236656751383258,
+      "baseline_log_MSE": 0.7527510185810198,
+      "augmented_log_MSE": 0.5567945641667119,
+      "relative_log_MSE_gain_pct": 26.032041083610537,
+      "baseline_raw_MAE": 30.644061453746897,
+      "augmented_raw_MAE": 25.909284434577746
+    },
+    "CYP2B6": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": 0.0010251047998222074,
+      "OOF_residual_pearson_descriptive": 0.5772251160223127,
+      "OOF_residual_spearman_descriptive": 0.5778401122019635,
+      "baseline_log_MSE": 0.7139156589206456,
+      "augmented_log_MSE": 0.486610402538872,
+      "relative_log_MSE_gain_pct": 31.839231083043018,
+      "baseline_raw_MAE": 60.172671158111065,
+      "augmented_raw_MAE": 46.978419719082495
+    },
+    "CYP2C9": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": -0.018218819852865886,
+      "OOF_residual_pearson_descriptive": 0.25160182361640265,
+      "OOF_residual_spearman_descriptive": 0.2922645377063329,
+      "baseline_log_MSE": 0.20965291348733603,
+      "augmented_log_MSE": 0.20009066243433776,
+      "relative_log_MSE_gain_pct": 4.560991256425284,
+      "baseline_raw_MAE": 614.1762324030497,
+      "augmented_raw_MAE": 591.4400149934054
+    },
+    "CYP2C19": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": -0.0495346686829965,
+      "OOF_residual_pearson_descriptive": 0.13410527412125134,
+      "OOF_residual_spearman_descriptive": 0.11657907310081221,
+      "baseline_log_MSE": 1.1341822064616276,
+      "augmented_log_MSE": 1.1324821173279418,
+      "relative_log_MSE_gain_pct": 0.14989559208389291,
+      "baseline_raw_MAE": 70.0488585227679,
+      "augmented_raw_MAE": 69.21557729677247
+    },
+    "CYP2D6": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": -0.01902636458567719,
+      "OOF_residual_pearson_descriptive": 0.5386878283921052,
+      "OOF_residual_spearman_descriptive": 0.5596072931276298,
+      "baseline_log_MSE": 0.4129484829483875,
+      "augmented_log_MSE": 0.2985776069697223,
+      "relative_log_MSE_gain_pct": 27.69616082908818,
+      "baseline_raw_MAE": 139.49227139682944,
+      "augmented_raw_MAE": 116.72214452546676
+    },
+    "CYP2E1": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": 0.0163056188576447,
+      "OOF_residual_pearson_descriptive": 0.20699353131891624,
+      "OOF_residual_spearman_descriptive": 0.28360279271920225,
+      "baseline_log_MSE": 0.3740741484435129,
+      "augmented_log_MSE": 0.3752463242781291,
+      "relative_log_MSE_gain_pct": -0.3133538736888264,
+      "baseline_raw_MAE": 987.849743653635,
+      "augmented_raw_MAE": 979.3108876661187
+    },
+    "CYP3A4": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": 0.04259590582692219,
+      "OOF_residual_pearson_descriptive": 0.48201412598832066,
+      "OOF_residual_spearman_descriptive": 0.50890063653037,
+      "baseline_log_MSE": 1.053089818332855,
+      "augmented_log_MSE": 0.8238749447747576,
+      "relative_log_MSE_gain_pct": 21.765937678608182,
+      "baseline_raw_MAE": 2063.0884727744337,
+      "augmented_raw_MAE": 1747.0349948883159
+    },
+    "CYP4A11": {
+      "n": 92,
+      "marker_OOF_R2_vs_training_mean": -0.03021769141050079,
+      "OOF_residual_pearson_descriptive": 0.16373679084065823,
+      "OOF_residual_spearman_descriptive": 0.17440623892236795,
+      "baseline_log_MSE": 0.22620123861719535,
+      "augmented_log_MSE": 0.22353335980799321,
+      "relative_log_MSE_gain_pct": 1.179427144392009,
+      "baseline_raw_MAE": 616.753525696597,
+      "augmented_raw_MAE": 605.1761922796701
+    }
+  },
+  "historical_parity": true,
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 48250025278,
+    "job_id": 148117836659,
+    "head_sha": "4fd8ccbfe33523adeccc0dafd47d4aea7e610f86"
+  }
+}

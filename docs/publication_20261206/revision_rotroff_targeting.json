@@ -1,0 +1,186 @@
+{
+  "status": "METFORMIN_RENAL_PROXY_TARGETING_EXPLORATORY_EXECUTED",
+  "source": {
+    "n_original_unique_source_patients": 33,
+    "n_original_triplet_source_samples": 99,
+    "original_predose_sample_category": "A, collected BEFORE first drug dose",
+    "n_source_predose_molecular_features": 384,
+    "n_subjects_complete_by_original_measured_PK_target": {
+      "metformin_AUClast_0_24_original_units": 32,
+      "metformin_CLr_renal_clearance_original_units": 32
+    },
+    "original_clinical_workbook_SHA256": "76ef6d62e1809f37b7fcf0d9a07e38eb55a67331b23bd058890911547fa9681a",
+    "original_untargeted_metabolomic_workbook_SHA256": "1debb35eac7c22383031d4aaeaa47c0362d57609956f16fa4420626efd4a8fe6",
+    "original_subject_rows_or_numeric_measurements_exported": false
+  },
+  "marker_names": [
+    "creatinine",
+    "urea"
+  ],
+  "independent_predose_clinical_renal_covariate": false,
+  "no_rows_exported": true,
+  "not_transporter_specific": true,
+  "endpoints": {
+    "metformin_AUClast_0_24_original_units": {
+      "n": 32,
+      "metrics": {
+        "clinical": {
+          "MAE": 2826.0472108232457,
+          "RMSE": 3264.227120632348,
+          "P20_pct": 56.25,
+          "MALE": 0.22023857727232057,
+          "bias": -285.74540489713837
+        },
+        "PCA1": {
+          "MAE": 2911.471963021956,
+          "RMSE": 3340.4373786864485,
+          "P20_pct": 46.875,
+          "MALE": 0.2256601597780657,
+          "bias": -141.69152075997
+        },
+        "PCA2": {
+          "MAE": 2990.185660884946,
+          "RMSE": 3369.0711216469062,
+          "P20_pct": 46.875,
+          "MALE": 0.2309657198605382,
+          "bias": -137.09170877514947
+        },
+        "PCA3": {
+          "MAE": 2821.2991530295994,
+          "RMSE": 3400.059924362286,
+          "P20_pct": 50,
+          "MALE": 0.2147908831406264,
+          "bias": -59.22781117057855
+        },
+        "creatinine": {
+          "MAE": 2401.3578867536703,
+          "RMSE": 2989.277005001385,
+          "P20_pct": 59.375,
+          "MALE": 0.18839841646830702,
+          "bias": -213.96737099352083
+        },
+        "creatinine_urea": {
+          "MAE": 2419.1034969713296,
+          "RMSE": 3120.386621103566,
+          "P20_pct": 56.25,
+          "MALE": 0.18998345338435746,
+          "bias": -177.69721368445454
+        },
+        "renal_markers_only": {
+          "MAE": 2136.3240682516935,
+          "RMSE": 2845.1275735668705,
+          "P20_pct": 59.375,
+          "MALE": 0.16865491027147922,
+          "bias": -258.98972975160956
+        }
+      },
+      "relative_pct_vs_clinical": {
+        "clinical": 0,
+        "PCA1": 3.022764512622045,
+        "PCA2": 5.808057608984041,
+        "PCA3": -0.16801056172954798,
+        "creatinine": -15.027679737376387,
+        "creatinine_urea": -14.399749313932041,
+        "renal_markers_only": -24.405931363426568
+      },
+      "creatinine_vs_PCA1_delta_MAE": -510.11407626828577,
+      "creatinine_vs_PCA1_relative_pct": -17.520830794427912,
+      "two_markers_vs_PCA2_relative_pct": -19.098552019161396,
+      "bootstrap_n_success": 199,
+      "bootstrap_n_failed": 0,
+      "descriptive_refit_quantiles_target_minus_PCA1": [
+        -1274.8614934156626,
+        -342.5708911319607,
+        212.48788915690156
+      ],
+      "descriptive_refit_quantiles_target_minus_clinical": [
+        -1013.7300859941795,
+        -282.4269492114754,
+        285.5390369047882
+      ]
+    },
+    "metformin_CLr_renal_clearance_original_units": {
+      "n": 32,
+      "metrics": {
+        "clinical": {
+          "MAE": 115.1113197892286,
+          "RMSE": 131.22516192791392,
+          "P20_pct": 37.5,
+          "MALE": 0.24911150474025612,
+          "bias": -17.720474718833074
+        },
+        "PCA1": {
+          "MAE": 118.60347172586165,
+          "RMSE": 135.8765822739037,
+          "P20_pct": 37.5,
+          "MALE": 0.25713460857718984,
+          "bias": -17.97811704932643
+        },
+        "PCA2": {
+          "MAE": 122.1926650975445,
+          "RMSE": 139.9727323530801,
+          "P20_pct": 34.375,
+          "MALE": 0.2652881046850978,
+          "bias": -18.620859983984225
+        },
+        "PCA3": {
+          "MAE": 118.0920913240376,
+          "RMSE": 137.18585982205997,
+          "P20_pct": 37.5,
+          "MALE": 0.257097535141114,
+          "bias": -15.351927039034635
+        },
+        "creatinine": {
+          "MAE": 104.98770356549053,
+          "RMSE": 129.06837507883844,
+          "P20_pct": 40.625,
+          "MALE": 0.22487009949846876,
+          "bias": -15.145740801327157
+        },
+        "creatinine_urea": {
+          "MAE": 111.09930297927951,
+          "RMSE": 133.40855281080232,
+          "P20_pct": 37.5,
+          "MALE": 0.2394347855831932,
+          "bias": -15.252953936407943
+        },
+        "renal_markers_only": {
+          "MAE": 113.7760930703453,
+          "RMSE": 145.67547265912003,
+          "P20_pct": 50,
+          "MALE": 0.24027167046097644,
+          "bias": -16.551502647096775
+        }
+      },
+      "relative_pct_vs_clinical": {
+        "clinical": 0,
+        "PCA1": 3.0337172252279387,
+        "PCA2": 6.151736702595367,
+        "PCA3": 2.5894686467559103,
+        "creatinine": -8.794631355347704,
+        "creatinine_urea": -3.485336470205691,
+        "renal_markers_only": -1.159943888514292
+      },
+      "creatinine_vs_PCA1_delta_MAE": -13.615768160371118,
+      "creatinine_vs_PCA1_relative_pct": -11.480075551112368,
+      "two_markers_vs_PCA2_relative_pct": -9.07858267057956,
+      "bootstrap_n_success": 199,
+      "bootstrap_n_failed": 0,
+      "descriptive_refit_quantiles_target_minus_PCA1": [
+        -39.25704806390998,
+        -7.7933901192599535,
+        12.440545201165211
+      ],
+      "descriptive_refit_quantiles_target_minus_clinical": [
+        -32.32448037852639,
+        -2.9150674330423385,
+        11.724592011317943
+      ]
+    }
+  },
+  "execution": {
+    "run_id": 47806321552,
+    "job_id": 146585065989,
+    "head_sha": "b6e5cbea2ae70ff561650489fec3fb9d4b494185"
+  }
+}

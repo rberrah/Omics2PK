@@ -1,0 +1,40 @@
+name: Omics2PK - coauthor review package
+on:
+  pull_request:
+    paths:
+      - 'scripts/build_omics2pk_author_review_package.py'
+      - '.github/workflows/omics2pk-author-review-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install document rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc libreoffice-writer libreoffice-impress poppler-utils fonts-liberation libcairo2
+          python -m pip install python-docx python-pptx cairosvg pillow
+      - name: Assemble and verify
+        run: python scripts/build_omics2pk_author_review_package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omics2PK_Dossier_Relecture_20261215
+          path: review_package/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omics2PK_Render_QA
+          path: review_qa/
+          if-no-files-found: error
+          retention-days: 7

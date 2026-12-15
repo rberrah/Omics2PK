@@ -1,0 +1,305 @@
+{
+  "status": "EXPLORATORY_ORIGINAL_SOURCE_REESTIMATION",
+  "historical_reproduced_within_0.1_pct": true,
+  "source_provenance": {
+    "n_original_unique_source_patients": 33,
+    "n_original_triplet_source_samples": 99,
+    "original_predose_sample_category": "A, collected BEFORE first drug dose",
+    "n_source_predose_molecular_features": 384,
+    "n_subjects_complete_by_original_measured_PK_target": {
+      "metformin_AUClast_0_24_original_units": 32,
+      "metformin_CLr_renal_clearance_original_units": 32
+    },
+    "original_clinical_workbook_SHA256": "76ef6d62e1809f37b7fcf0d9a07e38eb55a67331b23bd058890911547fa9681a",
+    "original_untargeted_metabolomic_workbook_SHA256": "1debb35eac7c22383031d4aaeaa47c0362d57609956f16fa4420626efd4a8fe6",
+    "original_subject_rows_or_numeric_measurements_exported": false
+  },
+  "schema": {
+    "renal_candidate_header_count": 1,
+    "PGx_candidate_header_count": 0,
+    "predose_availability_not_established": true
+  },
+  "endpoints": {
+    "metformin_AUClast_0_24_original_units": {
+      "n": 32,
+      "primary_fold_local": {
+        "metrics": {
+          "clinical": {
+            "MAE": 2826.0472108232457,
+            "RMSE": 3264.227120632348,
+            "bias": -285.74540489713837,
+            "P20_pct": 56.25
+          },
+          "omics": {
+            "MAE": 2672.981082785478,
+            "RMSE": 3111.3253152668904,
+            "bias": -162.7102767955007,
+            "P20_pct": 53.125
+          },
+          "clinical_plus_omics": {
+            "MAE": 2824.9351814229294,
+            "RMSE": 3423.886656903552,
+            "bias": -49.01488674896956,
+            "P20_pct": 50
+          }
+        },
+        "delta_MAE": -1.1120294003162599,
+        "relative_delta_pct": -0.039349286029521924,
+        "fold_feature_count_range": [
+          384,
+          384
+        ]
+      },
+      "sensitivity": {
+        "PCA1": {
+          "metrics": {
+            "clinical": {
+              "MAE": 2826.0472108232457,
+              "RMSE": 3264.227120632348,
+              "bias": -285.74540489713837,
+              "P20_pct": 56.25
+            },
+            "omics": {
+              "MAE": 2676.1147823096208,
+              "RMSE": 3079.1518148725895,
+              "bias": -207.98911633033111,
+              "P20_pct": 56.25
+            },
+            "clinical_plus_omics": {
+              "MAE": 2915.0108019011323,
+              "RMSE": 3351.682245675428,
+              "bias": -135.3240735320419,
+              "P20_pct": 46.875
+            }
+          },
+          "delta_MAE": 88.96359107788658,
+          "relative_delta_pct": 3.147986726377816,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        },
+        "PCA5": {
+          "metrics": {
+            "clinical": {
+              "MAE": 2826.0472108232457,
+              "RMSE": 3264.227120632348,
+              "bias": -285.74540489713837,
+              "P20_pct": 56.25
+            },
+            "omics": {
+              "MAE": 2625.0520921817524,
+              "RMSE": 3021.6926638894497,
+              "bias": -249.43219778665656,
+              "P20_pct": 53.125
+            },
+            "clinical_plus_omics": {
+              "MAE": 2730.520774367366,
+              "RMSE": 3233.810797799502,
+              "bias": -190.7806135430501,
+              "P20_pct": 50
+            }
+          },
+          "delta_MAE": -95.52643645587978,
+          "relative_delta_pct": -3.3802137519157838,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        },
+        "log_response": {
+          "metrics": {
+            "clinical": {
+              "MAE": 2826.05077224436,
+              "RMSE": 3264.2302395827237,
+              "bias": -285.77197665617723,
+              "P20_pct": 56.25
+            },
+            "omics": {
+              "MAE": 2672.9825898935665,
+              "RMSE": 3111.3316414263413,
+              "bias": -162.7321402270191,
+              "P20_pct": 53.125
+            },
+            "clinical_plus_omics": {
+              "MAE": 2824.945515927311,
+              "RMSE": 3423.906872126385,
+              "bias": -49.03027084750232,
+              "P20_pct": 50
+            }
+          },
+          "delta_MAE": -1.1052563170487701,
+          "relative_delta_pct": -0.03910957042612129,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        }
+      },
+      "permutation": {
+        "n": 199,
+        "empirical_one_sided_p": 0.295,
+        "null_delta_quantiles": [
+          -328.6762294168002,
+          84.46660084011728,
+          286.1082811324497
+        ]
+      },
+      "refitted_group_bootstrap": {
+        "n_requested": 199,
+        "n_success": 199,
+        "n_failed": 0,
+        "descriptive_delta_quantiles": [
+          -939.7135857104446,
+          113.00377908750124,
+          1270.6474766051256
+        ]
+      }
+    },
+    "metformin_CLr_renal_clearance_original_units": {
+      "n": 32,
+      "primary_fold_local": {
+        "metrics": {
+          "clinical": {
+            "MAE": 115.11131978922862,
+            "RMSE": 131.22516192791392,
+            "bias": -17.72047471883308,
+            "P20_pct": 37.5
+          },
+          "omics": {
+            "MAE": 121.33594304590342,
+            "RMSE": 159.0282963716098,
+            "bias": -23.428533615493397,
+            "P20_pct": 46.875
+          },
+          "clinical_plus_omics": {
+            "MAE": 118.14974987676393,
+            "RMSE": 137.7547471922383,
+            "bias": -15.016391870646435,
+            "P20_pct": 37.5
+          }
+        },
+        "delta_MAE": 3.0384300875353176,
+        "relative_delta_pct": 2.63955803225846,
+        "fold_feature_count_range": [
+          384,
+          384
+        ]
+      },
+      "sensitivity": {
+        "PCA1": {
+          "metrics": {
+            "clinical": {
+              "MAE": 115.11131978922862,
+              "RMSE": 131.22516192791392,
+              "bias": -17.72047471883308,
+              "P20_pct": 37.5
+            },
+            "omics": {
+              "MAE": 117.4946531422449,
+              "RMSE": 153.55673183201222,
+              "bias": -21.123370481340388,
+              "P20_pct": 46.875
+            },
+            "clinical_plus_omics": {
+              "MAE": 118.71878557315041,
+              "RMSE": 136.03102454374485,
+              "bias": -17.98468357802475,
+              "P20_pct": 37.5
+            }
+          },
+          "delta_MAE": 3.6074657839217963,
+          "relative_delta_pct": 3.1338931657869606,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        },
+        "PCA5": {
+          "metrics": {
+            "clinical": {
+              "MAE": 115.11131978922862,
+              "RMSE": 131.22516192791392,
+              "bias": -17.72047471883308,
+              "P20_pct": 37.5
+            },
+            "omics": {
+              "MAE": 128.68349074936174,
+              "RMSE": 164.29833156379044,
+              "bias": -25.230757116417006,
+              "P20_pct": 40.625
+            },
+            "clinical_plus_omics": {
+              "MAE": 120.36305544068347,
+              "RMSE": 142.47486899322243,
+              "bias": -13.970719259799695,
+              "P20_pct": 37.5
+            }
+          },
+          "delta_MAE": 5.251735651454851,
+          "relative_delta_pct": 4.5623103453864555,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        },
+        "log_response": {
+          "metrics": {
+            "clinical": {
+              "MAE": 115.11288897296507,
+              "RMSE": 131.22666976735627,
+              "bias": -17.753559227827864,
+              "P20_pct": 37.5
+            },
+            "omics": {
+              "MAE": 121.32674918982714,
+              "RMSE": 159.0319187507715,
+              "bias": -23.47230079051314,
+              "P20_pct": 46.875
+            },
+            "clinical_plus_omics": {
+              "MAE": 118.14887895758353,
+              "RMSE": 137.76017771919962,
+              "bias": -15.036114569188612,
+              "P20_pct": 37.5
+            }
+          },
+          "delta_MAE": 3.0359899846184675,
+          "relative_delta_pct": 2.637402302822478,
+          "fold_feature_count_range": [
+            384,
+            384
+          ]
+        }
+      },
+      "permutation": {
+        "n": 199,
+        "empirical_one_sided_p": 0.41,
+        "null_delta_quantiles": [
+          -15.843711677394678,
+          4.243625376634881,
+          11.553893393003984
+        ]
+      },
+      "refitted_group_bootstrap": {
+        "n_requested": 199,
+        "n_success": 199,
+        "n_failed": 0,
+        "descriptive_delta_quantiles": [
+          -21.857261473068395,
+          10.551709974713305,
+          37.269849156369986
+        ]
+      }
+    }
+  },
+  "individual_rows_exported": false,
+  "not_external_validation": true,
+  "bootstrap_not_calibrated_CI": true,
+  "execution": {
+    "run_id": 47659012339,
+    "job_id": 146111999913,
+    "head_sha": "b441fba14ab335769b31a305852d24b1f233bd22",
+    "source": "GitHub Actions aggregate output, 2026-12-06"
+  }
+}

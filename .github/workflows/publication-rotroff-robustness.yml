@@ -1,0 +1,29 @@
+name: Research publication robustness - original metformin
+on:
+  pull_request:
+    paths:
+      - 'scripts/validate_publication_rotroff_robustness.py'
+      - 'docs/publication_20261206/**'
+      - '.github/workflows/publication-rotroff-robustness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publication-robustness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check aggregate evidence
+        run: python docs/publication_20261206/check_aggregate.py
+      - name: Install pinned numerical stack
+        run: |
+          python -m pip install -e .
+          python -m pip install 'numpy==2.2.6' 'scikit-learn==1.7.2'
+      - name: Check fold-local and group-exclusion guards
+        run: python -m scripts.validate_publication_rotroff_robustness --self-test
+      - name: Reproduce historical source and execute exploratory robustness
+        run: python -m scripts.validate_publication_rotroff_robustness

@@ -1,0 +1,32 @@
+name: Research publication - final supervised comparison
+on:
+  pull_request:
+    paths:
+      - 'scripts/validate_publication_round3.py'
+      - '.github/workflows/publication-round3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  round3:
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [epa, rotroff]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -e .
+          python -m pip install numpy==2.2.6 scikit-learn==1.7.2 openpyxl==3.1.5
+      - name: Execute source-qualified fixed comparison
+        run: python -m scripts.validate_publication_round3 ${{ matrix.dataset }}

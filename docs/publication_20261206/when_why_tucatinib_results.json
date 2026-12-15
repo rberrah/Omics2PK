@@ -1,0 +1,63 @@
+{
+  "status": "TUCATINIB_H3_EXPLORATORY_PRIOR_TRANSFER",
+  "n": 21,
+  "original_source_hashes": {
+    "tucatinib": "ac3d2dbc29dba01f2bceb47106602a93bd13d05eecdad05133e5becf2166ab56",
+    "imatinib": "b1dbd0387154b55e0eef207078e1889ce586943bec9ae50ddfa928ceaa4b5010"
+  },
+  "historical_raw_MAE": {
+    "baseline": 6.245714,
+    "protein": 2.041447,
+    "activity": 1.940258
+  },
+  "arms": {
+    "recombinant_prior_27_73": {
+      "MAE": 1.7352507784135978,
+      "delta_vs_equal": -0.35572201352931154,
+      "descriptive_paired_loss_quantiles": [
+        -1.0496413465808305,
+        0.23965033965232227
+      ]
+    },
+    "equal_50_50": {
+      "MAE": 2.0909727919429097,
+      "delta_vs_equal": 0,
+      "descriptive_paired_loss_quantiles": [
+        0,
+        0
+      ]
+    },
+    "reverse_73_27": {
+      "MAE": 2.815337550760238,
+      "delta_vs_equal": 0.7243647588173281,
+      "descriptive_paired_loss_quantiles": [
+        0.03081562886655272,
+        1.5494988511874943
+      ]
+    },
+    "CYP2C8_only": {
+      "MAE": 3.9624301906457813,
+      "delta_vs_equal": 1.8714573987028718,
+      "descriptive_paired_loss_quantiles": [
+        0.49493508832345384,
+        3.690818701546986
+      ]
+    },
+    "CYP3A_only": {
+      "MAE": 2.3350373700870932,
+      "delta_vs_equal": 0.24406457814418414,
+      "descriptive_paired_loss_quantiles": [
+        -0.5320198474067346,
+        0.9908471026539183
+      ]
+    }
+  },
+  "prior_not_same_system_fraction": true,
+  "no_clinical_validation": true,
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 48250025278,
+    "job_id": 148117836476,
+    "head_sha": "4fd8ccbfe33523adeccc0dafd47d4aea7e610f86"
+  }
+}

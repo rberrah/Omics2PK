@@ -1,0 +1,68 @@
+{
+  "status": "FINAL_SOURCE_DIMENSIONAL_AUDIT",
+  "source": {
+    "n_original_unique_source_patients": 33,
+    "n_original_triplet_source_samples": 99,
+    "original_predose_sample_category": "A, collected BEFORE first drug dose",
+    "n_source_predose_molecular_features": 384,
+    "n_subjects_complete_by_original_measured_PK_target": {
+      "metformin_AUClast_0_24_original_units": 32,
+      "metformin_CLr_renal_clearance_original_units": 32
+    },
+    "original_clinical_workbook_SHA256": "76ef6d62e1809f37b7fcf0d9a07e38eb55a67331b23bd058890911547fa9681a",
+    "original_untargeted_metabolomic_workbook_SHA256": "1debb35eac7c22383031d4aaeaa47c0362d57609956f16fa4420626efd4a8fe6",
+    "original_subject_rows_or_numeric_measurements_exported": false
+  },
+  "metformin_units_identity": {
+    "n_complete_identity": 32,
+    "median_ratio": 0.9996770702451823,
+    "median_abs_relative_discrepancy": 0.0005325958210838366,
+    "n_within_1pct": 32,
+    "n_within_5pct": 32
+  },
+  "metabolome_numeric_scale_diagnostic": {
+    "A": {
+      "n_samples": 33,
+      "n_features": 384,
+      "n_mean_like_cells_rel1e_8": 1,
+      "n_mean_like_cells_rel1e_4": 4,
+      "n_values_gt_100": 11072,
+      "n_exact_integer_values": 12672,
+      "n_zero": 0
+    },
+    "B": {
+      "n_samples": 33,
+      "n_features": 384,
+      "n_mean_like_cells_rel1e_8": 2,
+      "n_mean_like_cells_rel1e_4": 5,
+      "n_values_gt_100": 11165,
+      "n_exact_integer_values": 12672,
+      "n_zero": 0
+    },
+    "C": {
+      "n_samples": 33,
+      "n_features": 384,
+      "n_mean_like_cells_rel1e_8": 1,
+      "n_mean_like_cells_rel1e_4": 1,
+      "n_values_gt_100": 11162,
+      "n_exact_integer_values": 12672,
+      "n_zero": 2
+    },
+    "ABC": {
+      "n_samples": 99,
+      "n_features": 384,
+      "n_mean_like_cells_rel1e_8": 5,
+      "n_mean_like_cells_rel1e_4": 12,
+      "n_values_gt_100": 33399,
+      "n_exact_integer_values": 38016,
+      "n_zero": 2
+    }
+  },
+  "upstream_preprocessing_not_certified": true,
+  "no_individual_rows_exported": true,
+  "execution": {
+    "run_id": 48158690247,
+    "job_id": 147804991826,
+    "head_sha": "bdc107bd94fa647bf47cfe9ee0b11a8405ba87c6"
+  }
+}

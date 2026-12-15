@@ -1,0 +1,24 @@
+{
+  "status": "TRAINING_PROXY_ARIANA_EXECUTED",
+  "n": 47,
+  "arms": {
+    "OH": {
+      "anticipated_gain_pct": 28.410968215794785,
+      "realized_gain_pct": 21.231953229001366,
+      "baseline_log_MSE": 0.858233917455732,
+      "augmented_log_MSE": 0.6760140935061048
+    },
+    "SSDA": {
+      "anticipated_gain_pct": 55.547188843171334,
+      "realized_gain_pct": 45.64308834489622,
+      "baseline_log_MSE": 0.858233917455732,
+      "augmented_log_MSE": 0.4665094523055485
+    }
+  },
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 49558308905,
+    "job_id": 152590774068,
+    "head_sha": "e690f65bb16fa536a668001d9cef53937492cb44"
+  }
+}
