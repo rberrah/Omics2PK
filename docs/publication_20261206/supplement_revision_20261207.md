@@ -51,6 +51,16 @@ Fixed SNP calls (rs776746 or rs1799853) are limited, not full PGx. RNA alone vs 
 ## Table S5. ARIANA body size and secondary uncertainty
 [Complete revision table](revision_results_20261207.md) and [aggregate JSON](revision_ariana_results.json). Same n47; no independent prospective or clinical utility validation.
 
+**Absolute clinical accuracy (body-weight-adjusted models, historical leave-one-person-out):** P20 is the proportion with absolute prediction error divided by observed trough ≤0.20; the threshold is descriptive, not a therapeutic acceptance criterion. Source: `revision_ariana_results.json`, metrics.weight.metrics; all arms use the same 47 people.
+
+| Model | Raw MAE (ng/mL) | P20 (%) | Within 20% (n/47) |
+|---|---:|---:|---:|
+| Clinical + AS + weight | 47.92 | 12.77 | 6 |
+| + OH (primary marker) | 43.13 | 19.15 | 9 |
+| + SSDA (secondary marker) | 36.89 | 34.04 | 16 |
+
+Source study Sarömba et al. (doi:10.3389/fphar.2026.1812007) reports semi-quantitative SSDA without an analytical standard, no NFIB rs28379954 genotyping and no discernment of CYP2D6/CYP2D7 hybrids. Copy number variation was assessed; do not describe the genotype comparator as entirely uncharacterized. The observed gains do not isolate non-genetic information from incomplete genotype characterization. No primary switch.
+
 ## Table S6. Ancillary pharmacodynamic context (excluded from main PK claims)
 
 NCI60 (47 cross-study matched cell-line identities): tumor-adjusted RNA PCA MAE 0.334666 vs RNA+metabolite PCA 0.351537 (+5.04%); paired-line descriptive delta interval [+0.00611,+0.02858]. Without tumor adjustment RNA 0.308916 vs joint 0.318915 (+3.24%), interval [-0.00190,+0.02220]. Different biological evidence level; not measured PK. [Source report](../RESULTS_NCI60_TWOOMICS_20261016.md).
