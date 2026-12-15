@@ -160,6 +160,18 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('o2pk-metformin-test-attempted-v1')),'1');
   await page.reload();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('o2pk-metformin-v4-study')).testAttempted),true);
+  // Corrupt only the study save; the independent exposure marker must survive.
+  await page.evaluate(()=>localStorage.setItem('o2pk-metformin-v4-study','{broken'));
+  await page.reload();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});
+  await choice('target','auc').click();await go.click();
+  await choice('timing','predose').click();await go.click();
+  await choice('baseline','clinical').click();await choice('preprocess','scaled').click();await choice('fold','local').click();await choice('signal','present').click();await go.click();
+  await run.click();
+  assert.match(await page.locator('[data-case-validation-note]').innerText(),/^(Analyse de sensibilité|Sensitivity analysis)/);
+  await freeze.click();
+  assert.match(await page.locator('[data-case-validation-note]').innerText(),/^(Analyse de sensibilité|Sensitivity analysis)/);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('o2pk-metformin-v4-study')).replay),true);
+  await evidenceAt('corrupt-save-replay');
   await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isDisabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
   await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());await go.click();await choice('conclusion','uncertain').click();assert.ok(await go.isDisabled());await choice('aucEvidence','uncertain').click();await choice('clrEvidence','uncertain').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());
 
