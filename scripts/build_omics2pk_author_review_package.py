@@ -47,7 +47,7 @@ for src,name in FIGS.items():
     cairosvg.svg2png(url=str(p),write_to=str(OUT/"Figures"/(name+".png")),output_width=2400)
     with Image.open(OUT/"Figures"/(name+".png")) as im:
         im.save(OUT/"Figures"/(name+".png"),dpi=(300,300))
-    cairosvg.svg2pdf(url=str(p),write_to=str(OUT/"Figures"/(name+".pdf"))
+    cairosvg.svg2pdf(url=str(p),write_to=str(OUT/"Figures"/(name+".pdf")))
 
 def refdoc(path,landscape=False):
     d=Document()
