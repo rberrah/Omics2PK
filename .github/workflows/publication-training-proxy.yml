@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dataset: [epa, ariana]
+        dataset: [epa, ariana, selection_epa]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
