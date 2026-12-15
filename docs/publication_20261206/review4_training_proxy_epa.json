@@ -1,0 +1,419 @@
+{
+  "status": "TRAINING_PROXY_EPA_EXECUTED",
+  "n": 92,
+  "pairs": {
+    "CYP1A2": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 28.32207114395645,
+        "realized_gain_pct": 22.478428364309977,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.6096432328867692
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 5.614988034605265,
+        "realized_gain_pct": 3.606743123943812,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.7580534748001516
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 5.2283412834625285,
+        "realized_gain_pct": 2.4886354320725945,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.7668464697511739
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 10.092265186841038,
+        "realized_gain_pct": 6.855725255797962,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.732502909600529
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 0.5624246429200696,
+        "realized_gain_pct": -1.932129170897201,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.8016121377777636
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 2.2156800737457716,
+        "realized_gain_pct": -1.8398455292715221,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.8008864030379207
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 4.579934689761154,
+        "realized_gain_pct": 2.579898968858818,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.7661287572946656
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 0.574234470468843,
+        "realized_gain_pct": -2.525922269752323,
+        "baseline_log_MSE": 0.7864175351755854,
+        "augmented_log_MSE": 0.8062818308298229
+      }
+    },
+    "CYP2B6": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 18.17377267968215,
+        "realized_gain_pct": 14.281033697604817,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.5944329742977876
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 33.378949393795985,
+        "realized_gain_pct": 32.50497300204184,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.4680559201701977
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 22.903287156784558,
+        "realized_gain_pct": 20.540417677692645,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.5510261951792722
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 26.809428775613565,
+        "realized_gain_pct": 25.95793131828853,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.5134575113092678
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 2.3930758213295023,
+        "realized_gain_pct": 0.23544380995579317,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.6918345428518037
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 1.9497914207982838,
+        "realized_gain_pct": -1.7430950722727045,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.7055550623967768
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 21.777204243566448,
+        "realized_gain_pct": 19.640622191627887,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.5572659823595599
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 7.397610344863247,
+        "realized_gain_pct": 5.005871449462173,
+        "baseline_log_MSE": 0.693467268609815,
+        "augmented_log_MSE": 0.6587531885991111
+      }
+    },
+    "CYP2C9": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 11.342640930723691,
+        "realized_gain_pct": 8.301459442126202,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.1910044137276634
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 3.872444058572245,
+        "realized_gain_pct": 1.8755616942025655,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.20438930322044038
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 7.040311721368775,
+        "realized_gain_pct": 2.3911244104316776,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.20331540658311023
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 11.697200457763284,
+        "realized_gain_pct": 8.879586420632279,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.18980019821978403
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 1.0983842210004031,
+        "realized_gain_pct": -3.820702477721394,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.2162543949871905
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 2.9656458665436216,
+        "realized_gain_pct": -3.220730821204265,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.2150046778836348
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 8.0638330046231,
+        "realized_gain_pct": 4.1295313392492705,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.19969437407551704
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 2.1585049815327855,
+        "realized_gain_pct": 0.41391667939034704,
+        "baseline_log_MSE": 0.20829602365057773,
+        "augmented_log_MSE": 0.2074338516661811
+      }
+    },
+    "CYP2C19": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 2.3938435896785792,
+        "realized_gain_pct": 0.831602477785276,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.1754285504480133
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 0.6962926768375595,
+        "realized_gain_pct": -2.251218687720802,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.2119687800413121
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 0.3900982796592372,
+        "realized_gain_pct": -1.7719901150424544,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.206288553672923
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 1.9611581297911957,
+        "realized_gain_pct": 0.28092625378978164,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.18195563540562
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 0.729363269976724,
+        "realized_gain_pct": -3.807417278436964,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.2304141749392683
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 0.3347455132459496,
+        "realized_gain_pct": -2.037202241571201,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.209432074323008
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 0.2798666300255853,
+        "realized_gain_pct": -2.104958803393253,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.2102351829668478
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 0.5106674664601496,
+        "realized_gain_pct": 0.034362911677465746,
+        "baseline_log_MSE": 1.1852854133139596,
+        "augmented_log_MSE": 1.1848781147342566
+      }
+    },
+    "CYP2D6": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 2.7099371704925512,
+        "realized_gain_pct": -2.5946222240808003,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.4387810033391081
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 6.4498175047335184,
+        "realized_gain_pct": 2.837944055596875,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.4155467749631136
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 7.737059274021944,
+        "realized_gain_pct": 0.941041255029007,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.42365952879003466
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 7.083961948512865,
+        "realized_gain_pct": 1.680180219555849,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.42049834812158055
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 28.77725143783607,
+        "realized_gain_pct": 28.896357786242866,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.3040990531011904
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 1.8240498559698293,
+        "realized_gain_pct": 1.0470446493370367,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.4232061690066121
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 9.301931905773113,
+        "realized_gain_pct": 1.7825994685228386,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.42006031716197706
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 1.3048668190193204,
+        "realized_gain_pct": -1.314907884980654,
+        "baseline_log_MSE": 0.42768421368202897,
+        "augmented_log_MSE": 0.43330786713055147
+      }
+    },
+    "CYP2E1": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 7.853347618429786,
+        "realized_gain_pct": 4.04002119581417,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.36074987470086245
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 9.958640728745893,
+        "realized_gain_pct": 6.594763391520086,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.3511456319896947
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 10.040009492003962,
+        "realized_gain_pct": 8.179292671640482,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.3451887867883247
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 9.461625660509277,
+        "realized_gain_pct": 5.807264213879259,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.35410613941373936
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 3.4103411816299003,
+        "realized_gain_pct": -3.6823934448285467,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.38978135374781747
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 5.026754939194092,
+        "realized_gain_pct": -2.7205318320619343,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.3861653519457205
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 1.6965363993017728,
+        "realized_gain_pct": -3.0073736995339884,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.38724369907583667
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 1.7841097652254228,
+        "realized_gain_pct": 0.3881786417908373,
+        "baseline_log_MSE": 0.3759378432513017,
+        "augmented_log_MSE": 0.374478532837391
+      }
+    },
+    "CYP3A4": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 12.108141008512218,
+        "realized_gain_pct": 8.257592014596149,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 0.9389291935394393
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 15.138556590393252,
+        "realized_gain_pct": 14.109065487132167,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 0.8790428292153224
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 6.749404892665864,
+        "realized_gain_pct": 4.9266993428138335,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 0.9730189066694955
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 13.248901384444716,
+        "realized_gain_pct": 11.92650856794688,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 0.901380006241574
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 0.38522689122898096,
+        "realized_gain_pct": -2.0673690086713714,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 1.0445990526567746
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 0.3987281088013018,
+        "realized_gain_pct": 0.04815343964648111,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 1.0229479337257161
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 23.74710453185957,
+        "realized_gain_pct": 23.08592707365078,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 0.7871699691603946
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 1.8136249688488673,
+        "realized_gain_pct": -2.5509404508501365,
+        "baseline_log_MSE": 1.0234407556523066,
+        "augmented_log_MSE": 1.0495481198787275
+      }
+    },
+    "CYP4A11": {
+      "CYP1A2": {
+        "anticipated_gain_pct": 10.944802820646913,
+        "realized_gain_pct": 8.8896934842135,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.21155765327421644
+      },
+      "CYP2B6": {
+        "anticipated_gain_pct": 9.961165645557992,
+        "realized_gain_pct": 10.121141644145615,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.2086982371136644
+      },
+      "CYP2C9": {
+        "anticipated_gain_pct": 6.922839585802852,
+        "realized_gain_pct": 6.516799077892843,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.2170675016247072
+      },
+      "CYP2C19": {
+        "anticipated_gain_pct": 9.105220657377286,
+        "realized_gain_pct": 8.739997587863968,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.21190524635942903
+      },
+      "CYP2D6": {
+        "anticipated_gain_pct": 0.9837660971967959,
+        "realized_gain_pct": -1.1836953551036533,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.23494800925985201
+      },
+      "CYP2E1": {
+        "anticipated_gain_pct": 0.5902672906980676,
+        "realized_gain_pct": -1.0654149067337304,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.2346733626798734
+      },
+      "CYP3A4": {
+        "anticipated_gain_pct": 3.2364985121584913,
+        "realized_gain_pct": 0.3216539462359336,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.2314525960873126
+      },
+      "CYP4A11": {
+        "anticipated_gain_pct": 2.7535188561457056,
+        "realized_gain_pct": 1.6917185658384848,
+        "baseline_log_MSE": 0.23219947486134324,
+        "augmented_log_MSE": 0.22827131323533442
+      }
+    }
+  },
+  "descriptive_spearman": 0.8871336996336995,
+  "n_negative_realized": 20,
+  "mean_optimism_pp": 2.8611733949377682,
+  "matched_mean_predicted": 16.37589001924348,
+  "matched_mean_realized": 13.576115453030434,
+  "alternative_mean_predicted": 6.23230267053193,
+  "alternative_mean_realized": 3.362358014347773,
+  "no_rows_exported": true,
+  "execution": {
+    "run_id": 49558308905,
+    "job_id": 152590773541,
+    "head_sha": "e690f65bb16fa536a668001d9cef53937492cb44"
+  }
+}
