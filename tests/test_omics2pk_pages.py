@@ -139,6 +139,10 @@ class Omics2PKPagesTests(unittest.TestCase):
         for value in ("unknown","no","yes"):
             self.assertEqual(html.count('<option value="'+value+'"'),6)
         self.assertIn('role="status" aria-live="polite" data-design-status',html)
+        self.assertIn('data-design-example',html)
+        self.assertIn('data-design-scenario hidden',html)
+        self.assertIn('Fictional example',html)
+        self.assertIn('declared answers do not prove',html)
         self.assertIn('assets/study-design.mjs',html)
         self.assertNotIn('type="file"',html)
         self.assertNotIn('<form',html)

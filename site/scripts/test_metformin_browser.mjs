@@ -206,11 +206,22 @@ try{
    await page.screenshot({path:resolve(output,[width,lang,theme,'design-'+name].join('-')+'.png'),animations:'disabled'});
   }
   await toolEvidence('revise');
+  const scenario=tool.locator('[data-design-scenario]');
+  assert.ok(await scenario.isHidden());
+  await tool.locator('[data-design-example]').click();
+  assert.ok(await scenario.isVisible());
+  assert.match(await scenario.innerText(),/Exemple fictif|Fictional example/);
+  assert.deepEqual(await designActions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction)),['baseline','leakage','evaluation','alignment']);
+  await toolEvidence('fictional-protocol');
+  for(const id of ['baseline','leakage','evaluation'])await tool.locator('[data-design-answer='+id+']').selectOption('yes');
+  assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
+  assert.deepEqual(await designActions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction)),['alignment']);
   for(const answer of await answers.all())await answer.selectOption('yes');
   assert.ok(await designActions.isHidden());
   assert.match(await designStatus.innerText(),/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
   await toolEvidence('documented');
   await tool.locator('[data-design-reset]').click();
+  assert.ok(await scenario.isHidden());
   assert.equal(await designActions.locator('li').count(),6);
   assert.ok(await answers.first().evaluate(el=>document.activeElement===el));
   await timing.selectOption('no');
