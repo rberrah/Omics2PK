@@ -232,3 +232,12 @@ th{text-align:left;background:var(--bg-secondary);color:var(--text-primary)}th,t
 .practice-choices button[aria-pressed=true]{border:2px solid var(--accent-pk);font-weight:650}
 .practice-choices button:disabled,.practice-reset:disabled{opacity:.55;cursor:not-allowed}
 .practice-feedback p{border-left:3px solid var(--accent-pk);background:var(--bg-secondary);padding:.75rem;overflow-wrap:anywhere}
+
+/* Paired-error calculation stays readable without horizontal scrolling. */
+.paired-errors{display:table;table-layout:fixed;width:100%;white-space:normal;overflow-wrap:normal;max-width:38rem;font-size:.95rem;margin:1rem 0}
+.paired-errors caption{white-space:normal;text-align:left;font-weight:600;padding:0 0 .5rem}
+.paired-errors th,.paired-errors td{padding:.5rem .35rem;text-align:center;overflow-wrap:anywhere}
+.paired-calculation{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;max-width:38rem}
+.paired-calculation label{font-weight:600}
+.paired-calculation input,.paired-check{box-sizing:border-box;min-height:44px;min-width:0;width:100%;border:1px solid var(--border-strong);border-radius:5px;padding:.65rem .8rem;background:var(--bg-secondary);color:var(--text-primary);font:inherit}
+.paired-check{cursor:pointer;text-align:left}.paired-check:disabled{opacity:.55;cursor:not-allowed}

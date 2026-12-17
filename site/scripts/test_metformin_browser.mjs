@@ -235,6 +235,7 @@ try{
   const practiceCases={
    endpoint:{activity:['Incorrect : cette mesure in vitro','Incorrect: this in vitro measurement'],auc:['Exact : l’AUC observée','Correct: observed AUC'],rna:['Incorrect : le score ARN','Incorrect: the RNA score']},
    gain:{negative:['inversé la soustraction','subtraction is reversed'],positive:['augmente d’environ 2,64 %','increases by about 2.64%'],relative:['pas un pourcentage','not a percentage']},
+   'paired-gain':{universal:['personnes B et D','participants B and D'],bounded:['−0,5 unité fictive','−0.5 fictional units'],equivalent:['marge définie à l’avance','prespecified margin']},
    leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']}
   };
   for(const [key,expected] of Object.entries(practiceCases)){
@@ -243,6 +244,20 @@ try{
    await buttons.first().waitFor({state:'visible'});
    await page.waitForFunction(k=>!document.querySelector('[data-practice-case="'+k+'"] [data-practice-choice]').disabled,key);
    assert.equal(await section.locator('[data-practice-feedback]:visible').count(),0);
+   if(key==='paired-gain'){
+    const table=section.locator('table.paired-errors'),input=section.locator('[data-paired-answer]'),check=section.locator('[data-paired-check]');
+    assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(r=>[Number(r.dataset.pairClinical),Number(r.dataset.pairAugmented)])),[[8,3],[2,5],[6,4],[4,6]]);
+    assert.ok(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await table.scrollIntoViewIfNeeded();
+    await page.screenshot({path:resolve(output,[width,lang,theme,'practice-paired-data'].join('-')+'.png'),animations:'disabled'});
+    for(const [value,outcome] of [['','invalid'],['0x4','invalid'],['0.5','sign'],['-10','percent'],['4.5','mean'],['2','other'],['−0,5','correct'],['-0.5','correct']]){
+     await input.fill(value);await check.click();
+     assert.equal(await section.locator('[data-paired-result]:visible').count(),1);
+     assert.ok(await section.locator('[data-paired-result="'+outcome+'"]').isVisible());
+    }
+    await input.fill('1');assert.equal(await section.locator('[data-paired-result]:visible').count(),0);
+    await input.fill('-0.5');await input.press('Enter');assert.ok(await section.locator('[data-paired-result=correct]').isVisible());
+   }
    for(const [value,phrases] of Object.entries(expected)){
     const button=section.locator('[data-practice-choice="'+value+'"]');
     await button.focus();await page.keyboard.press('Enter');
@@ -264,7 +279,11 @@ try{
    await section.locator('[data-practice-reset]').click();
    assert.equal(await section.locator('[data-practice-feedback]:visible').count(),0);
    assert.equal(await section.locator('[aria-pressed=true]').count(),0);
-   assert.ok(await buttons.first().evaluate(el=>document.activeElement===el));
+   if(key==='paired-gain'){
+    assert.equal(await section.locator('[data-paired-answer]').inputValue(),'');
+    assert.equal(await section.locator('[data-paired-result]:visible').count(),0);
+    assert.ok(await section.locator('[data-paired-answer]').evaluate(el=>document.activeElement===el));
+   }else assert.ok(await buttons.first().evaluate(el=>document.activeElement===el));
    await section.locator('details summary').click();assert.ok(await section.locator('details').evaluate(el=>el.open));
   }
   const endpoint=page.locator('[data-practice-case=endpoint]');

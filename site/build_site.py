@@ -262,11 +262,12 @@ def guide(base):
            'All measurements from one patient stay in the same fold. With multiple centers, leave-one-site-out better tests transportability than K-fold mixing centers. A genuinely independent external cohort remains the strongest step.','p')
         +'<div class="validation-ladder"><span>'+t('Patient tenu à l’écart','Held-out patient')+'</span><b>→</b><span>'+t('Centre tenu à l’écart','Held-out site')+'</span><b>→</b><span>'+t('Cohorte externe','External cohort')+'</span></div>'
         +'</div></section>'
-        '<section class="course-step"><div class="step-number">8</div><div>'
+        '<section class="course-step" id="interpret-gain"><div class="step-number">8</div><div>'
         +t('Interpréter le gain, y compris quand il n’existe pas','Interpret the gain, including when there is none','h2')
         +t('La sortie principale doit comparer les performances sur exactement les mêmes sujets : ΔMAE, ΔRMSE, biais, P20 et incertitude. Un modèle omique plus complexe qui n’améliore pas la référence est un résultat négatif informatif, pas un échec logiciel.',
            'The main output should compare performance on exactly the same people: ΔMAE, ΔRMSE, bias, P20 and uncertainty. A more complex omics model that does not improve the baseline is an informative negative result, not a software failure.','p')
         +'<div class="takeaway"><strong>'+t('Exemple réel du dépôt','Real repository example')+'</strong>'+t('Dans la cohorte metformine n32, clinique + métabolomique n’améliore pratiquement pas l’AUC et dégrade le MAE de CLr. La conclusion correcte est « valeur ajoutée non confirmée ».','In the n32 metformin cohort, clinical + metabolomics hardly changes AUC performance and worsens CLr MAE. The correct conclusion is “added value not confirmed”.','span')+'</div>'
+        +'<p>'+a('practice/#paired-errors','S’entraîner à calculer et interpréter des erreurs appariées','Practise calculating and interpreting paired errors',base=base)+'</p>'
         +'</div></section>'
         '<section class="course-step"><div class="step-number">9</div><div>'
         +t('Ne passer au PopPK qu’après avoir une question et des données compatibles','Move to PopPK only when the question and data support it','h2')
@@ -384,6 +385,27 @@ def game(base):
     return out+'<section class="section">'+t('Poursuivre','Continue','h2')+a('guide/','Étudier la méthode complète','Study the full method',base=base)+' · '+a('demo/#metformin','Consulter les preuves','Review the evidence',base=base)+' · '+a('practice/','S’exercer','Practice',base=base)+'</section>'
 
 
+def paired_gain_calculation():
+    rows = [('A',8,3),('B',2,5),('C',6,4),('D',4,6)]
+    table = '<table class="paired-errors"><caption>'+t('Erreurs absolues — unités fictives','Absolute errors — fictional units')+'</caption><thead><tr><th scope="col">'+t('Personne','Person')+'</th><th scope="col">'+t('Clinique','Clinical')+'</th><th scope="col">'+t('Enrichi','Augmented')+'</th></tr></thead><tbody>'
+    for person,clinical,augmented in rows:
+        table += f'<tr data-pair-clinical="{clinical}" data-pair-augmented="{augmented}"><th scope="row">{person}</th><td>{clinical}</td><td>{augmented}</td></tr>'
+    table += '</tbody></table>'
+    out = table+'<div class="paired-calculation">'
+    out += '<label for="paired-delta">'+t('ΔMAE = MAE enrichie − MAE clinique (unité fictive, pas un %)','ΔMAE = augmented MAE − clinical MAE (fictional units, not %)')+'</label>'
+    out += '<input type="text" inputmode="decimal" autocomplete="off" id="paired-delta" data-paired-answer disabled><button type="button" class="paired-check" data-paired-check disabled>'+t('Vérifier mon calcul','Check my calculation')+'</button><div class="practice-feedback" role="status" aria-live="polite" data-paired-feedback>'
+    for key,fr,en in [
+      ('invalid','Saisissez un nombre signé avec une virgule ou un point décimal, sans unité ni symbole %.','Enter a signed number with a comma or decimal point, without units or a % sign.'),
+      ('correct','Exact : MAE clinique = 5 ; MAE enrichie = 4,5 ; ΔMAE = −0,5. La différence est négative. Interprétez maintenant ce résultat.','Correct: clinical MAE = 5; augmented MAE = 4.5; ΔMAE = −0.5. The difference is negative. Now interpret this result.'),
+      ('sign','Vous avez inversé la soustraction. Pour mesurer la variation d’erreur, soustrayez la MAE clinique de la MAE enrichie.','The subtraction is reversed. To measure change in error, subtract clinical MAE from augmented MAE.'),
+      ('percent','Vous avez calculé la variation relative. On demande ici la différence absolue des MAE, pas un pourcentage.','You calculated relative change. Here the question asks for the absolute difference in MAE, not a percentage.'),
+      ('mean','Cette valeur correspond à la MAE d’un seul modèle. Calculez les deux moyennes puis soustrayez-les dans le bon ordre.','This is the MAE of one model. Calculate both means, then subtract them in the specified order.'),
+      ('other','Reprenez les quatre erreurs de chaque modèle : additionnez-les, divisez chaque somme par quatre, puis calculez enrichi moins clinique.','Revisit the four errors from each model: sum them, divide each sum by four, then calculate augmented minus clinical.')
+    ]:
+        out += t(fr,en,'p').replace('<p ','<p hidden data-paired-result="'+key+'" ',1)
+    return out+'</div></div>'
+
+
 def practice(base):
     exercises = [
       ('Débutant','Beginner','Identifier la cible PK','Identify the PK endpoint',
@@ -396,6 +418,11 @@ def practice(base):
        'In the public metformin benchmark, CLr MAE is 115.1113 with clinical covariates and 118.1449 with added omics. Calculate the difference and interpret its sign.',
        '118,1449 − 115,1113 = +3,0336 (environ +2,64 %). Le MAE augmente ; la valeur ajoutée n’est pas démontrée. Unités numériques de la source ; unités physiques non confirmées.',
        '118.1449 − 115.1113 = +3.0336 (about +2.64%). MAE increases; added value is not established. Numeric source units; physical units unconfirmed.'),
+      ('Suite : application','Follow-up: application','Comparer des erreurs appariées','Compare paired errors',
+       'Exemple entièrement fictif, distinct du benchmark metformine. Voici les erreurs absolues de deux modèles pour les mêmes quatre personnes du test. Calculez la différence des MAE, puis choisissez la conclusion défendable.',
+       'Entirely fictional example, distinct from the metformin benchmark. These are absolute errors from two models for the same four test participants. Calculate the difference in MAE, then choose the defensible conclusion.',
+       'MAE clinique = (8 + 2 + 6 + 4)/4 = 5 ; MAE enrichie = (3 + 5 + 4 + 6)/4 = 4,5. Les différences appariées sont −5, +3, −2, +2 ; leur moyenne est −0,5 unité fictive (−10 % par rapport à la référence). Deux personnes s’améliorent et deux se dégradent. L’avantage moyen observé ne suffit pas pour conclure à un gain généralisable : évaluez l’incertitude de la différence appariée, par exemple en rééchantillonnant les personnes, et confirmez sur une cohorte indépendante.',
+       'Clinical MAE = (8 + 2 + 6 + 4)/4 = 5; augmented MAE = (3 + 5 + 4 + 6)/4 = 4.5. Paired differences are −5, +3, −2, +2; their mean is −0.5 fictional units (−10% relative to baseline). Two participants improve and two worsen. The observed mean advantage does not establish a generalizable gain: assess uncertainty in the paired difference, e.g. by resampling participants, and confirm in an independent cohort.'),
       ('Avancé','Advanced','Éviter la fuite temporelle et statistique','Avoid temporal and statistical leakage',
        'Dans un plan avec 32 participants, trois prélèvements par personne (avant et après dose) et validation leave-one-person-out, décrivez les données autorisées pour apprendre une PCA pré-dose.',
        'In a 32-person study with three samples per person (pre- and postdose) and leave-one-person-out validation, describe the data allowed for fitting a predose PCA.',
@@ -426,6 +453,17 @@ def practice(base):
          'Incorrect : 3,0336 est une différence dans les unités numériques source, pas un pourcentage. Le changement relatif est 3,0336 / 115,1113 × 100, soit environ +2,64 % d’erreur.',
          'Incorrect: 3.0336 is a difference in numeric source units, not a percentage. Relative change is 3.0336 / 115.1113 × 100, about +2.64% error.')
       ]),
+      ('paired-gain', [
+        ('universal', 'Le modèle enrichi améliore la prédiction de chaque personne et son gain est prouvé.', 'The augmented model improves every person’s prediction and its gain is proven.',
+         'Incorrect : les erreurs augmentent pour les personnes B et D. Une moyenne plus faible sur quatre personnes ne prouve pas un bénéfice individuel ni un gain généralisable.',
+         'Incorrect: errors increase for participants B and D. A lower mean across four people proves neither individual benefit nor generalizable gain.'),
+        ('bounded', 'Avantage moyen observé sur ces quatre personnes ; incertitude et validation indépendante nécessaires.', 'Mean advantage observed among these four people; uncertainty and independent validation are needed.',
+         'Exact : la différence appariée moyenne est −0,5 unité fictive. Les deux modèles ont été comparés sur les mêmes personnes ; il faut encore quantifier l’incertitude et confirmer le gain hors de cet échantillon.',
+         'Correct: the mean paired difference is −0.5 fictional units. Both models were compared on the same people; uncertainty and gain outside this sample still need assessment.'),
+        ('equivalent', 'Deux personnes s’améliorent et deux se dégradent : les modèles sont équivalents.', 'Two people improve and two worsen: the models are equivalent.',
+         'Incorrect : compter les améliorations ne tient pas compte de leur amplitude. Une équivalence nécessiterait une marge définie à l’avance et une analyse adaptée ; elle ne découle pas de ce décompte.',
+         'Incorrect: counting improvements ignores their magnitude. Equivalence would require a prespecified margin and an appropriate analysis; it does not follow from these counts.')
+      ]),
       ('leakage', [
         ('all', 'Pré-dose des 32 personnes', 'Predose samples from all 32 people',
          'Incorrect : la PCA est non supervisée, mais son centrage et ses axes seraient informés par le sujet test. Apprenez-les seulement sur les 31 personnes d’entraînement.',
@@ -438,19 +476,25 @@ def practice(base):
          'Incorrect: even with person-level separation, PCA fitted on postdose samples can incorporate a treatment-induced molecular state. Exclude these measurements for this predose PCA.')
       ])
     ]
-    orders = ((0,1,2),(1,2,0),(2,0,1))
+    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
-        out += '<section class="course-step" data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
+        anchor = ' id="paired-errors"' if key == 'paired-gain' else ''
+        out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
+        if key == 'paired-gain':
+            out += paired_gain_calculation()
         out += '<div class="practice-choices" role="group" aria-labelledby="practice-'+key+'-prompt">'+t('Choisissez une réponse','Choose an answer','p').replace('<p ', '<p id="practice-'+key+'-prompt" ',1)
         for value,ofr,oen,ffr,fen in options:
             out += '<button type="button" disabled aria-pressed="false" data-practice-choice="'+value+'">'+t(ofr,oen)+'</button>'
         out += '</div><div class="practice-feedback" role="status" aria-live="polite">'
         for value,ofr,oen,ffr,fen in options:
             out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
-        out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details></div></section>'
-    out += '<noscript>'+t('Activez JavaScript pour répondre aux choix ; les corrections détaillées restent disponibles.','Enable JavaScript to select answers; worked answers remain available.')+'</noscript>'
-    return out+'<section class="section">'+a('guide/','Revoir le cours','Review the course',base=base)+' · '+a('demo/#metformin','Consulter le benchmark public','Review the public benchmark',base=base)+'</section>'
+        out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details>'
+        if key == 'paired-gain':
+            out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
+        out += '</div></section>'
+    out += '<noscript>'+t('Activez JavaScript pour vérifier les calculs et répondre aux choix ; les corrections détaillées restent disponibles.','Enable JavaScript to check calculations and select answers; worked answers remain available.')+'</noscript>'
+    return out+'<section class="section">'+a('guide/','Revoir le cours','Review the course',base=base)+' · '+a('demo/#metformin','Consulter le benchmark public','Review the public benchmark',base=base)+' · '+a('analyze/#study-design','Vérifier l’appariement dans un protocole','Check pairing in a study design',base=base)+'</section>'
 
 def learn(base):
     # Legacy route kept for old links; the navigation now points to /guide/.
