@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checks,assess,mount} from '../assets/study-design.mjs';
+import {checks,assess,mount,exampleAnswers} from '../assets/study-design.mjs';
 let n=0;
 for(let i=0;i<3**checks.length;i++){
  let x=i;const a={};
@@ -25,23 +25,35 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  };
  const controls=checks.map(c=>({dataset:{designAnswer:c.id},value:'unknown',events:{},addEventListener(k,fn){this.events[k]=fn},focus(){this.focused=true}}));
  const status={textContent:''},actions={children:[],hidden:false,replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
- const reset={addEventListener(k,fn){this.click=fn}};
- const doc={documentElement:{lang:'fr'},createElement(){return {textContent:''}}};
- const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-reset]':reset}[s]}};
+ const reset={addEventListener(k,fn){this.click=fn}},example={addEventListener(k,fn){this.click=fn}},scenario={hidden:true};
+ const doc={documentElement:{lang:'fr'},createElement(){return {textContent:'',dataset:{}}}};
+ const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-reset]':reset,'[data-design-example]':example,'[data-design-scenario]':scenario}[s]}};
  const unmount=mount(root,doc);
  assert.equal(actions.children.length,6);
  assert.ok(status.textContent.includes('Informations manquantes'));
  controls[1].value='no';controls[1].events.change();
  assert.ok(status.textContent.includes('corrigé'));
- assert.ok(actions.children[1].textContent.includes('post-dose'));
+ assert.ok(actions.children[0].textContent.includes('post-dose'));
  doc.documentElement.lang='en';observerCallback();
  assert.ok(status.textContent.includes('Revise'));
- assert.ok(actions.children[1].textContent.startsWith('To revise:'));
+ assert.ok(actions.children[0].textContent.startsWith('To revise:'));
  assert.equal(controls[1].value,'no');
+ example.click();
+ assert.equal(scenario.hidden,false);
+ assert.deepEqual(Object.fromEntries(controls.map(c=>[c.dataset.designAnswer,c.value])),exampleAnswers);
+ assert.deepEqual(actions.children.map(c=>c.dataset.designAction),['baseline','leakage','evaluation','alignment']);
+ assert.match(actions.children[0].textContent,/To revise:/);
+ assert.match(actions.children[3].textContent,/To verify:/);
+ const byId=id=>controls.find(c=>c.dataset.designAnswer===id);
+ for(const id of ['baseline','leakage','evaluation']){byId(id).value='yes';byId(id).events.change()}
+ assert.match(status.textContent,/Information is missing/);
+ assert.deepEqual(actions.children.map(c=>c.dataset.designAction),['alignment']);
+ assert.equal(scenario.hidden,false);
  for(const control of controls){control.value='yes';control.events.change()}
  assert.equal(actions.hidden,true);
  assert.ok(status.textContent.includes('neither model validity nor predictive gain'));
  reset.click();
+ assert.equal(scenario.hidden,true);
  assert.equal(actions.children.length,6);
  assert.equal(controls[0].focused,true);
  assert.ok(controls.every(c=>c.value==='unknown'));

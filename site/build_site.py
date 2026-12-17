@@ -500,6 +500,10 @@ def study_design_tool(base):
     return ('<section id="study-design" class="construction study-design" data-testid="study-design-tool">'
         +t('Vérifier un plan d’étude Omics→PK','Check an Omics→PK study design','h2')
         +t('Outil pédagogique de préparation : répondez selon votre protocole, sans saisir de données patients. Les réponses ne sont ni enregistrées ni envoyées. Aucun score de validation n’est calculé.','Educational planning tool: answer from your protocol without entering patient data. Answers are neither stored nor sent. No validation score is calculated.','p')
+        +'<button type="button" class="btn btn-outline" data-design-example>'+t('Charger un exemple fictif','Load a fictional example')+'</button>'
+        +'<div data-design-scenario hidden>'+t('Exemple fictif — dossier à corriger','Fictional example — protocol to revise','h3')
+        +t('Objectif fixé : prédire l’AUC à partir de données pré-dose. Les prélèvements sont pré-dose, mais leur appariement aux visites PK reste à vérifier. Le modèle clinique et le modèle enrichi utilisent des personnes différentes ; la PCA est apprise avant la séparation et plusieurs visites d’une même personne peuvent se retrouver dans le test. Modifiez le plan ci-dessous à mesure que vous proposez des corrections : les réponses déclarées ne prouvent pas que les corrections ont été réalisées.',
+           'Prespecified objective: predict AUC from predose data. Samples are predose, but matching to PK visits remains undocumented. Clinical and augmented models use different people; PCA is fitted before splitting, and visits from the same person can enter the test set. Revise the plan below as you propose corrections: declared answers do not prove that the corrections were performed.','p')+'</div>'
         +'<div class="design-controls">'+''.join(controls)+'</div>'
         +'<p role="status" aria-live="polite" data-design-status></p><ul data-design-actions></ul>'
         +'<button type="button" class="btn btn-outline" data-design-reset>'+t('Réinitialiser','Reset')+'</button>'

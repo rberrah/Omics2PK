@@ -32,6 +32,10 @@ export const checks=[
     "en": "Keep each person in one partition; define independent evaluation, paired errors and their uncertainty. External validation remains necessary for transportability."
   }
 ];
+// Fictional protocol: no patient data and no claim that a real analysis was run.
+export const exampleAnswers=Object.freeze({
+ target:'yes',timing:'yes',alignment:'unknown',baseline:'no',leakage:'no',evaluation:'no'
+});
 const valid=new Set(['unknown','no','yes']);
 export function assess(answers={}){
  const failed=[],unknown=[];
@@ -50,23 +54,31 @@ export function mount(root,doc=document){
  const controls=Array.from(root.querySelectorAll('[data-design-answer]'));
  const status=root.querySelector('[data-design-status]'),actions=root.querySelector('[data-design-actions]');
  const reset=root.querySelector('[data-design-reset]');
+ const example=root.querySelector('[data-design-example]'),scenario=root.querySelector('[data-design-scenario]');
  function render(){
   const lang=doc.documentElement.lang==='en'?'en':'fr',c=copy[lang];
   const values=Object.fromEntries(controls.map(el=>[el.dataset.designAnswer,valid.has(el.value)?el.value:'unknown']));
   const result=assess(values);
   status.textContent=c[result.status];
   actions.replaceChildren();
-  for(const item of checks){
-   const value=values[item.id];
-   if(value==='yes')continue;
-   const li=doc.createElement('li');
-   li.textContent=(value==='no'?c.no:c.unknown)+item[lang];
-   actions.append(li);
+  // Known failures precede unresolved documentation, retaining the protocol order within each group.
+  for(const [ids,prefix] of [[result.failed,c.no],[result.unknown,c.unknown]]){
+   for(const id of ids){
+    const item=checks.find(check=>check.id===id);
+    const li=doc.createElement('li');
+    li.dataset.designAction=id;
+    li.textContent=prefix+item[lang];
+    actions.append(li);
+   }
   }
   actions.hidden=!result.failed.length&&!result.unknown.length;
  }
  controls.forEach(el=>{el.value='unknown';el.addEventListener('change',render)});
- reset.addEventListener('click',()=>{controls.forEach(el=>{el.value='unknown'});render();controls[0]?.focus()});
+ example.addEventListener('click',()=>{
+  controls.forEach(el=>{el.value=exampleAnswers[el.dataset.designAnswer]});
+  scenario.hidden=false;render();controls[0]?.focus();
+ });
+ reset.addEventListener('click',()=>{controls.forEach(el=>{el.value='unknown'});scenario.hidden=true;render();controls[0]?.focus()});
  render();
  const observer=new MutationObserver(render);
  observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
