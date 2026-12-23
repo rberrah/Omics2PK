@@ -239,12 +239,19 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertEqual(game.count('data-case-stage="'),6)
         self.assertIn('data-testid="metformin-case"',game)
         self.assertIn('assets/metformin-game.mjs',game)
-        self.assertEqual(game.count('data-case-choice="'),22)
-        self.assertEqual(game.count('data-case-feedback="'),22)
+        self.assertEqual(game.count('data-case-choice="'),26)
+        self.assertEqual(game.count('data-case-feedback="'),26)
         for key in ("aucEvidence","clrEvidence"):
             self.assertEqual(game.count('data-case-choice="'+key+'"'),3)
             for value in ("gain","uncertain","harm"):
                 self.assertIn('data-case-feedback="'+key+':'+value+'"',game)
+        for key in ("lossMae","lossRmse"):
+            self.assertEqual(game.count('data-case-choice="'+key+'"'),2)
+            for value in ("clinical","augmented"):
+                self.assertIn('data-case-feedback="'+key+':'+value+'"',game)
+        self.assertIn('data-loss-result hidden',game)
+        self.assertIn('data-loss-report',game)
+        self.assertIn('Fictional transfer case, separate from the Rotroff reanalysis',game)
         self.assertIn('Slightly lower MAE, gain not established',game)
         self.assertIn('Higher MAE, deterioration not established',game)
         for marker in ('data-case-run','data-case-validate','data-case-reveal','data-case-sim-output','data-case-history-rows','data-case-real','data-case-justification'):

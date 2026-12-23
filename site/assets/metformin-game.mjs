@@ -1,8 +1,18 @@
 import {simulate} from './metformin-simulation.mjs';
-const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['aucEvidence','clrEvidence','conclusion'],[]];
-const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],aucEvidence:['gain','uncertain','harm'],clrEvidence:['gain','uncertain','harm'],conclusion:['gain','equivalent','uncertain']};
+const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['aucEvidence','clrEvidence','lossMae','lossRmse','conclusion'],[]];
+const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],aucEvidence:['gain','uncertain','harm'],clrEvidence:['gain','uncertain','harm'],conclusion:['gain','equivalent','uncertain'],lossMae:['clinical','augmented'],lossRmse:['clinical','augmented']};
 const endpoints=['auc','clr'];
-const completeEvidence=a=>a.aucEvidence==='uncertain'&&a.clrEvidence==='uncertain'&&a.conclusion==='uncertain';
+// Separate fictional decision case; never derived from the clinical benchmark.
+export const lossRows=Object.freeze([[6,1],[6,1],[6,1],[6,16]].map(Object.freeze));
+export function lossMetrics(rows=lossRows){
+ return [0,1].map(j=>{
+  const e=rows.map(row=>row[j]);
+  return {mae:e.reduce((a,b)=>a+b,0)/e.length,rmse:Math.sqrt(e.reduce((a,b)=>a+b*b,0)/e.length),max:Math.max(...e)};
+ });
+}
+const bothLoss=a=>Boolean(a.lossMae&&a.lossRmse);
+const correctLoss=a=>a.lossMae==='augmented'&&a.lossRmse==='clinical';
+const completeEvidence=a=>a.aucEvidence==='uncertain'&&a.clrEvidence==='uncertain'&&a.conclusion==='uncertain'&&correctLoss(a);
 const planKeys=['target','timing','baseline','preprocess','fold','signal'];
 const planOf=a=>Object.fromEntries(planKeys.map(k=>[k,a[k]]));
 const planId=a=>JSON.stringify(planOf(a));
@@ -22,8 +32,9 @@ export function restore(raw,mode='study'){
  const replay=validated&&(typeof x.replay==='boolean'?x.replay:true);
  const seen=revealed?endpoints.filter(e=>Array.isArray(x.seen)&&x.seen.includes(e)):[];
  if(limit===3&&revealed&&seen.length===endpoints.length)limit=completeEvidence(answers)?5:4;
+ const lossFirst=revealed&&bothLoss(answers)&&Array.isArray(x.lossFirst)&&x.lossFirst.length===2&&x.lossFirst.every(v=>options.lossMae.includes(v))?x.lossFirst.slice():null;
  const min=review?3:0,step=Number.isInteger(x.step)?Math.max(min,Math.min(limit,x.step)):min;
- return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,testAttempted,replay,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
+ return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,testAttempted,replay,lossFirst,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
 }
 export function canAdvance(s){
  if(s.step===5)return false;
@@ -35,7 +46,8 @@ export function choose(s,key,value){
  if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value)return s;
  const answers={...s.answers,[key]:value};
  if(s.step<4)for(const k of groups[4])delete answers[k];
- return restore({...s,answers,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,replay:s.step<3?false:s.replay,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
+ const lossFirst=s.step<3?null:(s.lossFirst||(bothLoss(answers)?[answers.lossMae,answers.lossRmse]:null));
+ return restore({...s,answers,lossFirst,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,replay:s.step<3?false:s.replay,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
 }
 export function justify(s,text){return s.step===4&&typeof text==='string'?restore({...s,justification:text.slice(0,1200)},s.mode):s;}
 export function run(s){return s.step===3&&s.mode==='study'?restore({...s,ran:true},s.mode):s;}
@@ -63,13 +75,31 @@ export function mount(root,win=window){
  const pair=(a,k)=>{const b=buttons.find(b=>b.dataset.caseChoice===k&&b.dataset.value===a[k]);const el=b?.querySelector('[data-fr][data-en]');return [el?.getAttribute('data-fr')||a[k]||'—',el?.getAttribute('data-en')||a[k]||'—'];};
  const planLabel=a=>[0,1].map(i=>planKeys.map(k=>pair(a,k)[i]).join(' · '));
  const historyCache=new Map();
+ const loss=lossMetrics(),lossBody=get('[data-loss-rows]');
+ lossRows.forEach((row,i)=>{
+  const tr=root.ownerDocument.createElement('tr');
+  const label=root.ownerDocument.createElement('th');label.scope='row';label.textContent=String(i+1);tr.append(label);
+  row.forEach(value=>{const cell=root.ownerDocument.createElement('td');cell.textContent=String(value);tr.append(cell)});lossBody.append(tr);
+ });
+ const metricFR=x=>x.toFixed(2).replace('.',','),metricEN=x=>x.toFixed(2);
+ const displayLoss=(i,k)=>{const x=loss[i][k];bilingual(get('[data-loss-value="'+i+'-'+k+'"]'),metricFR(x),metricEN(x));};
+ for(let i=0;i<2;i++)for(const k of ['mae','rmse','max'])displayLoss(i,k);
  const focusReadout=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});};
  const render=(focus=false)=>{
   if(state.step===3&&state.revealed)state=view(state,state.endpoint);
   panels.forEach((p,i)=>{p.hidden=i!==state.step});
   map.forEach((p,i)=>{if(i===state.step)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current');p.classList.toggle('done',i<state.step&&(state.mode==='study'||i>=3))});
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(state.answers[b.dataset.caseChoice]===b.dataset.value)));
-  feedback.forEach(p=>{const [key,value]=p.dataset.caseFeedback.split(':');p.hidden=state.answers[key]!==value});
+  feedback.forEach(p=>{const [key,value]=p.dataset.caseFeedback.split(':');p.hidden=state.answers[key]!==value||(key.startsWith('loss')&&!bothLoss(state.answers))});
+  const lossReady=bothLoss(state.answers);
+  get('[data-loss-result]').hidden=!lossReady;
+  if(lossReady){
+   const f=state.lossFirst||[state.answers.lossMae,state.answers.lossRmse];
+   const corrected=Number(f[0]!=='augmented')+Number(f[1]!=='clinical');
+   const a=state.answers,mae=loss[a.lossMae==='clinical'?0:1].mae,rmse=loss[a.lossRmse==='clinical'?0:1].rmse;
+   bilingual(get('[data-loss-selected]'),'Votre choix : MAE '+metricFR(mae)+' ; RMSE '+metricFR(rmse)+' (unités fictives).','Your choice: MAE '+metricEN(mae)+'; RMSE '+metricEN(rmse)+' (fictional units).');
+   bilingual(get('[data-loss-report]'),'Arbitrage fictif : modèle enrichi pour minimiser la MAE (4,75 contre 6,00), référence clinique pour minimiser la RMSE (6,00 contre '+metricFR(loss[1].rmse)+'). '+(corrected?'Choix initiaux à corriger : '+corrected+'/2.':'Deux choix initiaux corrects.')+' Ces résultats ne sont pas ceux de Rotroff et ne constituent pas une indication clinique.','Fictional trade-off: augmented model to minimize MAE (4.75 versus 6.00), clinical baseline to minimize RMSE (6.00 versus '+metricEN(loss[1].rmse)+'). '+(corrected?'Initial choices requiring revision: '+corrected+'/2.':'Both initial choices correct.')+' These are not Rotroff results and are not a clinical recommendation.');
+  }
   radios.forEach(r=>{r.checked=r.classList.contains(state.endpoint)});
   remaining.hidden=!state.revealed;review.hidden=state.mode!=='review';
   const missing=endpoints.filter(e=>!state.seen.includes(e));
