@@ -1,6 +1,6 @@
 import {simulate} from './metformin-simulation.mjs';
-const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['aucEvidence','clrEvidence','lossMae','lossRmse','conclusion'],[]];
-const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],aucEvidence:['gain','uncertain','harm'],clrEvidence:['gain','uncertain','harm'],conclusion:['gain','equivalent','uncertain'],lossMae:['clinical','augmented'],lossRmse:['clinical','augmented']};
+const groups=[['target'],['timing'],['baseline','preprocess','fold','signal'],[],['aucEvidence','clrEvidence','lossMae','lossRmse','lossConstraint','conclusion'],[]];
+const options={target:['auc','clr','glucose'],timing:['predose','postdose'],baseline:['mean','clinical'],preprocess:['scaled','raw'],fold:['local','all'],signal:['null','present'],aucEvidence:['gain','uncertain','harm'],clrEvidence:['gain','uncertain','harm'],conclusion:['gain','equivalent','uncertain'],lossMae:['clinical','augmented'],lossRmse:['clinical','augmented'],lossConstraint:['clinical-none','augmented-both','clinical-augmented','none-both']};
 const endpoints=['auc','clr'];
 // Separate fictional decision case; never derived from the clinical benchmark.
 export const lossRows=Object.freeze([[6,1],[6,1],[6,1],[6,16]].map(Object.freeze));
@@ -10,9 +10,19 @@ export function lossMetrics(rows=lossRows){
   return {mae:e.reduce((a,b)=>a+b,0)/e.length,rmse:Math.sqrt(e.reduce((a,b)=>a+b*b,0)/e.length),max:Math.max(...e)};
  });
 }
+// A fictional operational constraint: every observed absolute error must be <= cap.
+// This is an observed test-set rule, not a population guarantee or a clinical margin.
+export function lossCapDecision(cap,rows=lossRows){
+ if(!Number.isFinite(cap)||cap<0)throw new RangeError('Invalid error cap');
+ const metrics=lossMetrics(rows),exceed=[0,1].map(j=>rows.filter(r=>r[j]>cap).length);
+ const eligible=[0,1].filter(j=>exceed[j]===0);
+ const selected=eligible.length===0?'none':eligible.length===2&&metrics[0].mae===metrics[1].mae?'tie':eligible.sort((a,b)=>metrics[a].mae-metrics[b].mae)[0]===0?'clinical':'augmented';
+ return {cap,exceed,selected};
+}
 const bothLoss=a=>Boolean(a.lossMae&&a.lossRmse);
+const correctConstraint=a=>a.lossConstraint==='clinical-none';
 const correctLoss=a=>a.lossMae==='augmented'&&a.lossRmse==='clinical';
-const completeEvidence=a=>a.aucEvidence==='uncertain'&&a.clrEvidence==='uncertain'&&a.conclusion==='uncertain'&&correctLoss(a);
+const completeEvidence=a=>a.aucEvidence==='uncertain'&&a.clrEvidence==='uncertain'&&a.conclusion==='uncertain'&&correctLoss(a)&&correctConstraint(a);
 const planKeys=['target','timing','baseline','preprocess','fold','signal'];
 const planOf=a=>Object.fromEntries(planKeys.map(k=>[k,a[k]]));
 const planId=a=>JSON.stringify(planOf(a));
@@ -33,8 +43,9 @@ export function restore(raw,mode='study'){
  const seen=revealed?endpoints.filter(e=>Array.isArray(x.seen)&&x.seen.includes(e)):[];
  if(limit===3&&revealed&&seen.length===endpoints.length)limit=completeEvidence(answers)?5:4;
  const lossFirst=revealed&&bothLoss(answers)&&Array.isArray(x.lossFirst)&&x.lossFirst.length===2&&x.lossFirst.every(v=>options.lossMae.includes(v))?x.lossFirst.slice():null;
+ const constraintFirst=revealed&&bothLoss(answers)&&answers.lossConstraint&&options.lossConstraint.includes(x.constraintFirst)?x.constraintFirst:null;
  const min=review?3:0,step=Number.isInteger(x.step)?Math.max(min,Math.min(limit,x.step)):min;
- return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,testAttempted,replay,lossFirst,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
+ return {mode:review?'review':'study',step,answers,ran,validated,revealed,history,seen,testAttempted,replay,lossFirst,constraintFirst,justification:typeof x.justification==='string'&&revealed?x.justification.slice(0,1200):'',endpoint:endpoints.includes(x.endpoint)?x.endpoint:(answers.target==='clr'?'clr':'auc')};
 }
 export function canAdvance(s){
  if(s.step===5)return false;
@@ -43,11 +54,12 @@ export function canAdvance(s){
  return groups[s.step].every(k=>s.answers[k]);
 }
 export function choose(s,key,value){
- if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value)return s;
+ if(!groups[s.step].includes(key)||!options[key]?.includes(value)||s.answers[key]===value||(key==='lossConstraint'&&!bothLoss(s.answers)))return s;
  const answers={...s.answers,[key]:value};
  if(s.step<4)for(const k of groups[4])delete answers[k];
  const lossFirst=s.step<3?null:(s.lossFirst||(bothLoss(answers)?[answers.lossMae,answers.lossRmse]:null));
- return restore({...s,answers,lossFirst,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,replay:s.step<3?false:s.replay,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
+ const constraintFirst=s.step<3?null:(s.constraintFirst||(key==='lossConstraint'?value:null));
+ return restore({...s,answers,lossFirst,constraintFirst,ran:s.step<3?false:s.ran,validated:s.step<3?false:s.validated,replay:s.step<3?false:s.replay,revealed:s.step<3?false:s.revealed,seen:s.step<3?[]:s.seen,justification:s.step<3?'':s.justification,endpoint:key==='target'?(value==='clr'?'clr':'auc'):s.endpoint},s.mode);
 }
 export function justify(s,text){return s.step===4&&typeof text==='string'?restore({...s,justification:text.slice(0,1200)},s.mode):s;}
 export function run(s){return s.step===3&&s.mode==='study'?restore({...s,ran:true},s.mode):s;}
@@ -93,6 +105,17 @@ export function mount(root,win=window){
   feedback.forEach(p=>{const [key,value]=p.dataset.caseFeedback.split(':');p.hidden=state.answers[key]!==value||(key.startsWith('loss')&&!bothLoss(state.answers))});
   const lossReady=bothLoss(state.answers);
   get('[data-loss-result]').hidden=!lossReady;
+  get('[data-loss-cap-mission]').hidden=!lossReady;
+  const constraintReady=lossReady&&Boolean(state.answers.lossConstraint);
+  get('[data-loss-cap-result]').hidden=!constraintReady;
+  if(constraintReady){
+   for(const cap of [10,5]){
+    const r=lossCapDecision(cap);
+    for(let i=0;i<2;i++)get('[data-loss-cap="'+cap+'-'+i+'"]').textContent=r.exceed[i]+'/'+lossRows.length;
+   }
+   const first=state.constraintFirst||state.answers.lossConstraint;
+   bilingual(get('[data-loss-cap-report]'),'Contrainte fictive : à 10, référence clinique ; à 5, aucun modèle admissible. '+(first==='clinical-none'?'Choix initial correct.':'Choix initial révisé.')+' Le respect de la limite sur quatre personnes ne garantit pas les erreurs futures.','Fictional cap: at 10, clinical baseline; at 5, neither model eligible. '+(first==='clinical-none'?'Initial choice correct.':'Initial choice revised.')+' Meeting a cap on four people does not guarantee future errors.');
+  }
   if(lossReady){
    const f=state.lossFirst||[state.answers.lossMae,state.answers.lossRmse];
    const corrected=Number(f[0]!=='augmented')+Number(f[1]!=='clinical');

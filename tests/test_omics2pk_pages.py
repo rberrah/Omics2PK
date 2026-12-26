@@ -239,8 +239,8 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertEqual(game.count('data-case-stage="'),6)
         self.assertIn('data-testid="metformin-case"',game)
         self.assertIn('assets/metformin-game.mjs',game)
-        self.assertEqual(game.count('data-case-choice="'),26)
-        self.assertEqual(game.count('data-case-feedback="'),26)
+        self.assertEqual(game.count('data-case-choice="'),30)
+        self.assertEqual(game.count('data-case-feedback="'),30)
         for key in ("aucEvidence","clrEvidence"):
             self.assertEqual(game.count('data-case-choice="'+key+'"'),3)
             for value in ("gain","uncertain","harm"):
@@ -249,6 +249,12 @@ class Omics2PKPagesTests(unittest.TestCase):
             self.assertEqual(game.count('data-case-choice="'+key+'"'),2)
             for value in ("clinical","augmented"):
                 self.assertIn('data-case-feedback="'+key+':'+value+'"',game)
+        self.assertEqual(game.count('data-case-choice="lossConstraint"'),4)
+        for value in ("clinical-none","augmented-both","clinical-augmented","none-both"):
+            self.assertIn('data-case-feedback="lossConstraint:'+value+'"',game)
+        self.assertIn('data-loss-cap-mission hidden',game)
+        self.assertIn('data-loss-cap-result hidden',game)
+        self.assertIn('data-loss-cap-report',game)
         self.assertIn('data-loss-result hidden',game)
         self.assertIn('data-loss-report',game)
         self.assertIn('Fictional transfer case, separate from the Rotroff reanalysis',game)
