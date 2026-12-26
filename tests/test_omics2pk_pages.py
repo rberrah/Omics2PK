@@ -234,6 +234,13 @@ class Omics2PKPagesTests(unittest.TestCase):
             self.assertIn(en,card)
         for term in ("4⁴ = 256","ordered resamples","no refitting or equivalence claim","empirical baseline as known exactly"):
             self.assertIn(term,card)
+        self.assertEqual(card.count('data-bootstrap-plot'),4)
+        for key in expected:
+            self.assertEqual(card.count(f'data-bootstrap-row="{key}"'),2)
+        for left,width in ((6.25,75),(12.5,62.5),(31.25,25)):
+            self.assertIn(f'left:{left:.4f}%;width:{width:.4f}%',card)
+        self.assertIn('left:43.7500%',card)
+        self.assertIn("Same scale for all three schemes",card)
         self.assertIn("it does not refit models",guide)
         self.assertIn("keep their visit block together",guide)
 

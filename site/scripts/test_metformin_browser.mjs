@@ -321,6 +321,15 @@ try{
     assert.ok(await section.locator('[data-paired-answer]').evaluate(el=>document.activeElement===el));
    }else assert.ok(await buttons.first().evaluate(el=>document.activeElement===el));
    await section.locator('details summary').click();assert.ok(await section.locator('details').evaluate(el=>el.open));
+   if(key==='paired-bootstrap'){
+    const plot=section.locator('details [data-bootstrap-plot]');
+    assert.equal(await plot.locator('[data-bootstrap-row]').count(),3);
+    const geometry=await plot.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,rows:[...el.querySelectorAll('[data-bootstrap-row]')].map(r=>[r.dataset.bootstrapRow,parseFloat(r.querySelector('.ci-line').style.left),parseFloat(r.querySelector('.ci-line').style.width),parseFloat(r.querySelector('.ci-dot').style.left)])}));
+    assert.ok(geometry.scroll<=geometry.width+1);
+    assert.deepEqual(geometry.rows,[['paired',6.25,75,43.75],['separate',12.5,62.5,43.75],['fixed',31.25,25,43.75]]);
+    await plot.screenshot({path:resolve(output,[width,lang,theme,'bootstrap-comparison'].join('-')+'.png'),animations:'disabled'});
+   }
+
   }
   const endpoint=page.locator('[data-practice-case=endpoint]');
   await endpoint.locator('[data-practice-choice=auc]').click();
@@ -330,6 +339,9 @@ try{
   assert.ok((await endpoint.locator('[data-practice-feedback=auc]').innerText()).includes(practiceCases.endpoint.auc[other==='fr'?0:1]));
   const bootstrap=page.locator('[data-practice-case=paired-bootstrap]');
   await bootstrap.locator('[data-practice-choice=paired]').click();
+  assert.equal(await bootstrap.locator('[data-practice-feedback=paired]:visible [data-bootstrap-row=paired]').count(),1);
+  assert.equal(await bootstrap.locator('[data-practice-feedback=separate]:visible [data-bootstrap-plot]').count(),0);
+
   assert.ok((await bootstrap.locator('[data-practice-feedback=paired]').innerText()).includes(practiceCases['paired-bootstrap'].paired[other==='fr'?0:1]));
   await page.reload();assert.equal(await page.locator('[data-practice-feedback]:visible').count(),0);
   assert.deepEqual(errors,[]);await context.close();
