@@ -7,6 +7,7 @@ The legacy /learn/ route is retained as a compatibility alias for the guided cou
 from __future__ import annotations
 import argparse
 import json
+from itertools import product
 from html import escape
 from pathlib import Path
 
@@ -267,7 +268,12 @@ def guide(base):
         +t('La sortie principale doit comparer les performances sur exactement les mêmes sujets : ΔMAE, ΔRMSE, biais, P20 et incertitude. Un modèle omique plus complexe qui n’améliore pas la référence est un résultat négatif informatif, pas un échec logiciel.',
            'The main output should compare performance on exactly the same people: ΔMAE, ΔRMSE, bias, P20 and uncertainty. A more complex omics model that does not improve the baseline is an informative negative result, not a software failure.','p')
         +'<div class="takeaway"><strong>'+t('Exemple réel du dépôt','Real repository example')+'</strong>'+t('Dans la cohorte metformine n32, clinique + métabolomique n’améliore pratiquement pas l’AUC et dégrade le MAE de CLr. La conclusion correcte est « valeur ajoutée non confirmée ».','In the n32 metformin cohort, clinical + metabolomics hardly changes AUC performance and worsens CLr MAE. The correct conclusion is “added value not confirmed”.','span')+'</div>'
-        +'<p>'+a('practice/#paired-errors','S’entraîner à calculer et interpréter des erreurs appariées','Practise calculating and interpreting paired errors',base=base)+'</p>'
+        +'<div class="method-note"><strong>'+t('Quelle unité rééchantillonner ?','What is the resampling unit?')+'</strong>'
+        +t('Pour une comparaison sur les mêmes personnes, calculez pour chacune dᵢ = erreur absolue enrichie − erreur absolue clinique, puis rééchantillonnez les personnes et leurs deux erreurs ensemble. L’intervalle de la moyenne des dᵢ conserve ainsi la dépendance des erreurs. Rééchantillonner les modèles séparément la détruit ; un intervalle plus étroit ne rend pas cette méthode valide. Si une personne a plusieurs visites, gardez son bloc de visites ensemble.',
+           'For a comparison on the same people, compute each person’s dᵢ = augmented absolute error − clinical absolute error, then resample people together with both errors. The interval for the mean dᵢ thus preserves error dependence. Resampling models separately destroys it; a narrower interval does not make that method valid. If a person has multiple visits, keep their visit block together.','p')
+        +t('Sur des prédictions hors pli déjà calculées, ce bootstrap est descriptif : il ne réestime pas les modèles et n’intègre pas toute l’incertitude d’apprentissage. Un intervalle contenant zéro ne démontre ni l’équivalence ni une absence de gain.',
+           'For already-computed out-of-fold predictions, this bootstrap is descriptive: it does not refit models or capture all training uncertainty. An interval containing zero establishes neither equivalence nor absence of gain.','p')+'</div>'
+        +'<p>'+a('practice/#paired-errors','Calculer la différence des erreurs appariées','Calculate the paired error difference',base=base)+' · '+a('practice/#paired-bootstrap','Comparer trois rééchantillonnages sur les mêmes données','Compare three resampling schemes on the same data',base=base)+'</p>' 
         +'</div></section>'
         '<section class="course-step"><div class="step-number">9</div><div>'
         +t('Ne passer au PopPK qu’après avoir une question et des données compatibles','Move to PopPK only when the question and data support it','h2')
@@ -407,8 +413,34 @@ def game(base):
     return out+'<section class="section">'+t('Poursuivre','Continue','h2')+a('guide/','Étudier la méthode complète','Study the full method',base=base)+' · '+a('demo/#metformin','Consulter les preuves','Review the evidence',base=base)+' · '+a('practice/','S’exercer','Practice',base=base)+'</section>'
 
 
+PAIRED_TEACHING_ERRORS = (('A',8,3),('B',2,5),('C',6,4),('D',4,6))
+
+def paired_bootstrap_examples():
+    """Exact enumeration of the empirical resampling distribution for four fictional pairs.
+    The two counterexamples deliberately violate the scientific resampling unit.
+    Linear interpolation of sorted statistics at rank (N-1)*p (type 7).
+    """
+    clinical = tuple(row[1] for row in PAIRED_TEACHING_ERRORS)
+    augmented = tuple(row[2] for row in PAIRED_TEACHING_ERRORS)
+    n = len(clinical)
+    diffs = tuple(a-c for c,a in zip(clinical,augmented,strict=True))
+    mean = lambda x: sum(x)/n
+    pair = [mean(x) for x in product(diffs, repeat=n)]
+    c_means = [mean(x) for x in product(clinical, repeat=n)]
+    a_means = [mean(x) for x in product(augmented, repeat=n)]
+    independent = [a-c for a in a_means for c in c_means]
+    fixed = [a-mean(clinical) for a in a_means]
+    def summarize(values):
+        values.sort()
+        def quantile(p):
+            rank=(len(values)-1)*p
+            i=int(rank)
+            return values[i]+(rank-i)*(values[min(i+1,len(values)-1)]-values[i])
+        return (len(values),quantile(.025),quantile(.975))
+    return {'paired':summarize(pair),'separate':summarize(independent),'fixed':summarize(fixed)}
+
 def paired_gain_calculation():
-    rows = [('A',8,3),('B',2,5),('C',6,4),('D',4,6)]
+    rows = PAIRED_TEACHING_ERRORS
     table = '<table class="paired-errors"><caption>'+t('Erreurs absolues — unités fictives','Absolute errors — fictional units')+'</caption><thead><tr><th scope="col">'+t('Personne','Person')+'</th><th scope="col">'+t('Clinique','Clinical')+'</th><th scope="col">'+t('Enrichi','Augmented')+'</th></tr></thead><tbody>'
     for person,clinical,augmented in rows:
         table += f'<tr data-pair-clinical="{clinical}" data-pair-augmented="{augmented}"><th scope="row">{person}</th><td>{clinical}</td><td>{augmented}</td></tr>'
@@ -429,6 +461,11 @@ def paired_gain_calculation():
 
 
 def practice(base):
+    boot = paired_bootstrap_examples()
+    def interval(key,fr):
+        count,lo,hi=boot[key]
+        fmt=lambda v: str(v).replace('-', '−').replace('.',',' if fr else '.')
+        return '['+fmt(lo)+' ; '+fmt(hi)+']'
     exercises = [
       ('Débutant','Beginner','Identifier la cible PK','Identify the PK endpoint',
        'Dans une étude, vous mesurez l’activité CYP sur hépatocytes, l’AUC du médicament chez des volontaires et un score ARN. Quelle mesure constitue une cible PK clinique ?',
@@ -445,6 +482,11 @@ def practice(base):
        'Entirely fictional example, distinct from the metformin benchmark. These are absolute errors from two models for the same four test participants. Calculate the difference in MAE, then choose the defensible conclusion.',
        'MAE clinique = (8 + 2 + 6 + 4)/4 = 5 ; MAE enrichie = (3 + 5 + 4 + 6)/4 = 4,5. Les différences appariées sont −5, +3, −2, +2 ; leur moyenne est −0,5 unité fictive (−10 % par rapport à la référence). Deux personnes s’améliorent et deux se dégradent. L’avantage moyen observé ne suffit pas pour conclure à un gain généralisable : évaluez l’incertitude de la différence appariée, par exemple en rééchantillonnant les personnes, et confirmez sur une cohorte indépendante.',
        'Clinical MAE = (8 + 2 + 6 + 4)/4 = 5; augmented MAE = (3 + 5 + 4 + 6)/4 = 4.5. Paired differences are −5, +3, −2, +2; their mean is −0.5 fictional units (−10% relative to baseline). Two participants improve and two worsen. The observed mean advantage does not establish a generalizable gain: assess uncertainty in the paired difference, e.g. by resampling participants, and confirm in an independent cohort.'),
+      ('Avancé','Advanced','Préserver l’appariement dans le bootstrap','Preserve pairing in the bootstrap',
+       'Reprenez les quatre personnes fictives A–D : erreurs cliniques 8, 2, 6, 4 ; enrichies 3, 5, 4, 6. ΔMAE = −0,5 unité fictive. Pour obtenir un intervalle descriptif de ΔMAE, quelle stratégie de rééchantillonnage choisissez-vous ? Comparez son résultat aux deux alternatives.',
+       'Use the same four fictional people A–D: clinical errors 8, 2, 6, 4; augmented errors 3, 5, 4, 6. ΔMAE = −0.5 fictional units. Which resampling scheme gives a descriptive interval for ΔMAE? Compare its result with the two alternatives.',
+       f"Chaque tirage de quatre personnes avec remise conserve les paires et leurs différences (−5, +3, −2, +2). Il y a 4⁴ = {boot['paired'][0]} tirages ordonnés équiprobables. Les quantiles 2,5 et 97,5 % de leur moyenne (interpolation linéaire au rang (N−1)p) donnent {interval('paired',True)}. Zéro est inclus : le gain moyen observé n’est pas établi au-delà de cet échantillon. Avec quatre personnes, cet intervalle est seulement une illustration descriptive ; ce n’est ni une garantie de couverture ni un test d’équivalence.",
+       f"Each draw of four people with replacement preserves pairs and their differences (−5, +3, −2, +2). There are 4⁴ = {boot['paired'][0]} equally likely ordered resamples. The 2.5th and 97.5th percentiles of their means (linear interpolation at rank (N−1)p) give {interval('paired',False)}. Zero is included: the observed mean gain is not established beyond this sample. With four people, this interval is only a descriptive illustration, neither a coverage guarantee nor an equivalence test."),
       ('Avancé','Advanced','Éviter la fuite temporelle et statistique','Avoid temporal and statistical leakage',
        'Dans un plan avec 32 participants, trois prélèvements par personne (avant et après dose) et validation leave-one-person-out, décrivez les données autorisées pour apprendre une PCA pré-dose.',
        'In a 32-person study with three samples per person (pre- and postdose) and leave-one-person-out validation, describe the data allowed for fitting a predose PCA.',
@@ -486,6 +528,17 @@ def practice(base):
          'Incorrect : compter les améliorations ne tient pas compte de leur amplitude. Une équivalence nécessiterait une marge définie à l’avance et une analyse adaptée ; elle ne découle pas de ce décompte.',
          'Incorrect: counting improvements ignores their magnitude. Equivalence would require a prespecified margin and an appropriate analysis; it does not follow from these counts.')
       ]),
+      ('paired-bootstrap', [
+        ('separate','Tirer séparément quatre erreurs cliniques et quatre erreurs enrichies','Independently draw four clinical and four augmented errors',
+         f"Incorrect : l’intervalle {interval('separate',True)} ({format(boot['separate'][0], ',').replace(',', ' ')} combinaisons) est plus étroit ici, mais les erreurs d’une même personne ne restent plus ensemble. Ce n’est pas la distribution de la comparaison appariée.",
+         f"Incorrect: interval {interval('separate',False)} ({boot['separate'][0]:,} combinations) is narrower here, but one person’s errors are no longer kept together. This is not the distribution of the paired comparison."),
+        ('paired','Tirer quatre personnes avec remise, en conservant leurs deux erreurs','Draw four people with replacement, keeping both errors',
+         f"Exact : {boot['paired'][0]} tirages donnent {interval('paired',True)}. Cette distribution conserve les différences par personne ; zéro est inclus. L’intervalle est descriptif, sans réajustement ni preuve d’équivalence.",
+         f"Correct: {boot['paired'][0]} resamples give {interval('paired',False)}. This distribution preserves person-level differences; zero is included. The interval is descriptive, with no refitting or equivalence claim."),
+        ('fixed','Garder la MAE clinique fixe et rééchantillonner les erreurs enrichies seules','Hold clinical MAE fixed and resample only augmented errors',
+         f"Incorrect : l’intervalle {interval('fixed',True)} ({boot['fixed'][0]} tirages) traite la référence empirique comme connue exactement. Sa variabilité et sa dépendance avec le modèle enrichi sont perdues.",
+         f"Incorrect: interval {interval('fixed',False)} ({boot['fixed'][0]} draws) treats the empirical baseline as known exactly. Its variability and dependence on the augmented model are lost.")
+      ]),
       ('leakage', [
         ('all', 'Pré-dose des 32 personnes', 'Predose samples from all 32 people',
          'Incorrect : la PCA est non supervisée, mais son centrage et ses axes seraient informés par le sujet test. Apprenez-les seulement sur les 31 personnes d’entraînement.',
@@ -498,10 +551,10 @@ def practice(base):
          'Incorrect: even with person-level separation, PCA fitted on postdose samples can incorporate a treatment-induced molecular state. Exclude these measurements for this predose PCA.')
       ])
     ]
-    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1))
+    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
-        anchor = ' id="paired-errors"' if key == 'paired-gain' else ''
+        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else '')
         out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         if key == 'paired-gain':
             out += paired_gain_calculation()
@@ -512,7 +565,7 @@ def practice(base):
         for value,ofr,oen,ffr,fen in options:
             out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
         out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details>'
-        if key == 'paired-gain':
+        if key in ('paired-gain','paired-bootstrap'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
         out += '</div></section>'
     out += '<noscript>'+t('Activez JavaScript pour vérifier les calculs et répondre aux choix ; les corrections détaillées restent disponibles.','Enable JavaScript to check calculations and select answers; worked answers remain available.')+'</noscript>'
