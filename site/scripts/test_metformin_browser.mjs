@@ -159,9 +159,18 @@ try{
   assert.ok(await lossResult.isHidden());assert.deepEqual(await page.locator('[data-loss-rows] tr').evaluateAll(rows=>rows.map(r=>[...r.querySelectorAll('td')].map(c=>Number(c.textContent)))),[[6,1],[6,1],[6,1],[6,16]]);
   await choice('lossMae','clinical').click();assert.ok(await lossResult.isHidden());await choice('lossRmse','augmented').click();assert.ok(await lossResult.isVisible());assert.ok(await go.isDisabled());
   assert.match(await page.locator('[data-loss-selected]').innerText(),/6[,.]00.*8[,.]05/);assert.ok(await page.locator('[data-case-feedback="lossMae:clinical"]').isVisible());assert.ok(await page.locator('[data-case-feedback="lossRmse:augmented"]').isVisible());
-  await evidenceAt('loss-tradeoff-wrong');await choice('lossMae','augmented').click();assert.ok(await go.isDisabled());await choice('lossRmse','clinical').click();assert.match(await page.locator('[data-loss-selected]').innerText(),/4[,.]75.*6[,.]00/);assert.ok(await go.isEnabled());
+  await evidenceAt('loss-tradeoff-wrong');await choice('lossMae','augmented').click();assert.ok(await go.isDisabled());await choice('lossRmse','clinical').click();assert.match(await page.locator('[data-loss-selected]').innerText(),/4[,.]75.*6[,.]00/);assert.ok(await go.isDisabled());
+  const capResult=page.locator('[data-loss-cap-result]');assert.ok(await capResult.isHidden());
+  await choice('lossConstraint','augmented-both').click();assert.ok(await go.isDisabled());assert.ok(await capResult.isVisible());
+  assert.deepEqual(await page.locator('[data-loss-cap]').allTextContents(),['0/4','1/4','4/4','1/4']);
+  assert.ok(await page.locator('[data-case-feedback="lossConstraint:augmented-both"]').isVisible());
+  await page.reload();await capResult.waitFor({state:'visible'});assert.ok(await go.isDisabled());assert.equal(await choice('lossConstraint','augmented-both').getAttribute('aria-pressed'),'true');
+  await evidenceAt('constraint-wrong');
+  for(const wrong of ['clinical-augmented','none-both']){await choice('lossConstraint',wrong).click();assert.ok(await go.isDisabled());assert.ok(await page.locator('[data-case-feedback="lossConstraint:'+wrong+'"]').isVisible());}
+  await choice('lossConstraint','clinical-none').click();assert.ok(await go.isEnabled());assert.ok(await page.locator('[data-case-feedback="lossConstraint:clinical-none"]').isVisible());
+  await evidenceAt('constraint-revised');
   await page.reload();await lossResult.waitFor({state:'visible'});assert.ok(await go.isEnabled());await evidenceAt('endpoint-evidence');await go.click();await stage(5);assert.equal(await page.locator('[data-case-justification-text]').innerText(),note);
-  assert.ok(await page.getByTestId('metformin-report').isVisible());assert.match(await page.locator('[data-loss-report]').innerText(),/2\/2/);assert.match(await page.locator('[data-case-summary]').innerText(),/test fixe \(sensibilité\)|fixed test \(sensitivity\)/);assert.ok(await go.isDisabled());
+  assert.ok(await page.getByTestId('metformin-report').isVisible());assert.match(await page.locator('[data-loss-report]').innerText(),/2\/2/);assert.match(await page.locator('[data-loss-cap-report]').innerText(),/Choix initial révisé|Initial choice revised/);assert.match(await page.locator('[data-case-summary]').innerText(),/test fixe \(sensibilité\)|fixed test \(sensitivity\)/);assert.ok(await go.isDisabled());
   await page.locator('[data-case-reset]').click();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});assert.ok(await go.isDisabled());
   assert.equal(await page.evaluate(()=>localStorage.getItem('o2pk-metformin-test-attempted-v1')),'1');
   await page.reload();await page.locator('[data-case-stage="0"]').waitFor({state:'visible'});
@@ -179,7 +188,7 @@ try{
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('o2pk-metformin-v4-study')).replay),true);
   await evidenceAt('corrupt-save-replay');
   await page.goto(origin+'/game/?lang='+lang+'#interpret-results');await page.locator('[data-case-review]').waitFor({state:'visible'});assert.ok(await prev.isDisabled());assert.ok(await go.isDisabled());assert.ok(await real.isVisible());assert.ok(await page.locator('[data-case-simulation]').isHidden());
-  await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());await go.click();await choice('conclusion','uncertain').click();assert.ok(await go.isDisabled());await choice('aucEvidence','uncertain').click();await choice('clrEvidence','uncertain').click();assert.ok(await go.isDisabled());await choice('lossMae','augmented').click();await choice('lossRmse','clinical').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());assert.match(await page.locator('[data-loss-report]').innerText(),/Deux choix initiaux corrects|Both initial choices correct/);
+  await page.locator('label[for=game-metformin-clr]').click();assert.ok(await go.isEnabled());await go.click();await choice('conclusion','uncertain').click();assert.ok(await go.isDisabled());await choice('aucEvidence','uncertain').click();await choice('clrEvidence','uncertain').click();assert.ok(await go.isDisabled());await choice('lossMae','augmented').click();await choice('lossRmse','clinical').click();assert.ok(await go.isDisabled());await choice('lossConstraint','clinical-none').click();await go.click();assert.ok(await page.getByTestId('metformin-report').isVisible());assert.match(await page.locator('[data-loss-report]').innerText(),/Deux choix initiaux corrects|Both initial choices correct/);assert.match(await page.locator('[data-loss-cap-report]').innerText(),/Choix initial correct|Initial choice correct/);
 
   // Independent Tools entry, no Game progression or sensitive data entry.
   await page.goto(origin+'/analyze/?lang='+lang+'#study-design');
