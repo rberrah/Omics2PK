@@ -1,5 +1,5 @@
 // Educational study-design triage, not a validated research or clinical analyzer.
-// Answers stay in memory; no free-text, identifiers, uploads, storage or network.
+// Answers stay in memory; optional local text export only. No free-text, identifiers, uploads, storage or network.
 export const checks=[
   {
     "id": "target",
@@ -50,14 +50,31 @@ const copy={
  fr:{revise:'Le plan doit être corrigé avant d’interpréter un gain omique.',incomplete:'Informations manquantes : le plan ne peut pas encore être évalué.',documented:'Les six conditions déclarées sont documentées. Cela ne démontre ni validité du modèle ni gain prédictif.',no:'À corriger : ',unknown:'À vérifier : '},
  en:{revise:'Revise the study design before interpreting an omics gain.',incomplete:'Information is missing: the design cannot yet be assessed.',documented:'All six declared conditions are documented. This establishes neither model validity nor predictive gain.',no:'To revise: ',unknown:'To verify: '}
 };
+// Reproducible self-review report: status labels, all six declarations, ordered actions.
+export function designReport(answers={},lang='fr',fictional=false){
+ lang=lang==='en'?'en':'fr';const c=copy[lang],en=lang==='en';
+ const a=Object.fromEntries(checks.map(ch=>[ch.id,valid.has(answers[ch.id])?answers[ch.id]:'unknown']));
+ const r=assess(a),labels=en?{yes:'Yes, declared documented',no:'No',unknown:'Not documented'}:{yes:'Oui, déclaré documenté',no:'Non',unknown:'Non renseigné'};
+ const lines=[en?'Omics2PK — declared study-design review':'Omics2PK — revue déclarative du plan d’étude',
+  fictional?(en?'Context: fictional training example (possibly revised).':'Contexte : exemple pédagogique fictif (éventuellement révisé).'):(en?'Context: user-declared protocol checklist.':'Contexte : liste de contrôle déclarée par l’utilisateur.'),
+  en?'Scope: preparation aid, not model validation, a clinical tool or a substitute for review. No patient data included.':'Portée : aide à la préparation, ni validation du modèle, ni outil clinique, ni substitut à une revue. Aucune donnée patient incluse.',
+  '',c[r.status],en?'DECLARATIONS (not independently verified)':'DÉCLARATIONS (non vérifiées indépendamment)'];
+ for(const check of checks)lines.push('['+check.id+'] '+labels[a[check.id]]+' — '+check[lang]);
+ lines.push('',en?'PRIORITY ACTIONS':'ACTIONS PRIORITAIRES');
+ for(const [ids,prefix] of [[r.failed,c.no],[r.unknown,c.unknown]])for(const id of ids)lines.push('['+id+'] '+prefix+checks.find(ch=>ch.id===id)[lang]);
+ if(!r.failed.length&&!r.unknown.length)lines.push(en?'No missing or negative declarations. Independently document the evidence, protocol versions and evaluation before interpreting results.':'Aucune déclaration manquante ou négative. Documentez indépendamment les preuves, versions du protocole et évaluation avant d’interpréter les résultats.');
+ lines.push('',en?'Keep this local review with the study protocol; revise and rerun the checklist after changes. No numerical validation score.':'Conservez cette revue locale avec le protocole ; révisez et relancez la liste après modification. Aucun score numérique de validation.');
+ return lines.join('\n')+'\n';
+}
 export function mount(root,doc=document){
  const controls=Array.from(root.querySelectorAll('[data-design-answer]'));
  const status=root.querySelector('[data-design-status]'),actions=root.querySelector('[data-design-actions]');
- const reset=root.querySelector('[data-design-reset]');
+ const reset=root.querySelector('[data-design-reset]'),exportButton=root.querySelector('[data-design-export]');
  const example=root.querySelector('[data-design-example]'),scenario=root.querySelector('[data-design-scenario]');
+ const readValues=()=>Object.fromEntries(controls.map(el=>[el.dataset.designAnswer,valid.has(el.value)?el.value:'unknown']));
  function render(){
   const lang=doc.documentElement.lang==='en'?'en':'fr',c=copy[lang];
-  const values=Object.fromEntries(controls.map(el=>[el.dataset.designAnswer,valid.has(el.value)?el.value:'unknown']));
+  const values=readValues();
   const result=assess(values);
   status.textContent=c[result.status];
   actions.replaceChildren();
@@ -77,6 +94,11 @@ export function mount(root,doc=document){
  example.addEventListener('click',()=>{
   controls.forEach(el=>{el.value=exampleAnswers[el.dataset.designAnswer]});
   scenario.hidden=false;render();controls[0]?.focus();
+ });
+ exportButton.addEventListener('click',()=>{
+  const lang=doc.documentElement.lang==='en'?'en':'fr',win=doc.defaultView;
+  const url=win.URL.createObjectURL(new win.Blob([designReport(readValues(),lang,!scenario.hidden)],{type:'text/plain;charset=utf-8'}));
+  const link=doc.createElement('a');link.href=url;link.download='omics2pk-study-design-'+lang+'.txt';doc.body.append(link);link.click();link.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
  });
  reset.addEventListener('click',()=>{controls.forEach(el=>{el.value='unknown'});scenario.hidden=true;render();controls[0]?.focus()});
  render();

@@ -228,6 +228,22 @@ try{
   assert.match(await scenario.innerText(),/Exemple fictif|Fictional example/);
   assert.deepEqual(await designActions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction)),['baseline','leakage','evaluation','alignment']);
   await toolEvidence('fictional-protocol');
+  const exportReview=async locale=>{
+   const [download]=await Promise.all([page.waitForEvent('download'),tool.locator('[data-design-export]').click()]);
+   assert.equal(download.suggestedFilename(),'omics2pk-study-design-'+locale+'.txt');
+   return readFile(await download.path(),'utf8');
+  };
+  let report=await exportReview(lang);
+  assert.match(report,lang==='fr'?/exemple pédagogique fictif/:/fictional training example/);
+  const actionText=report.split(lang==='fr'?'ACTIONS PRIORITAIRES':'PRIORITY ACTIONS')[1];
+  assert.deepEqual((actionText.match(/\[(target|timing|alignment|baseline|leakage|evaluation)\]/g)||[]).map(x=>x.slice(1,-1)),['baseline','leakage','evaluation','alignment']);
+  if(!await language(other).isVisible()&&await menu.isVisible())await menu.click();
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
+  report=await exportReview(other);assert.match(report,other==='fr'?/DÉCLARATIONS/:/DECLARATIONS/);
+  assert.equal(await timing.inputValue(),'yes');
+  if(!await language(lang).isVisible()&&await menu.isVisible())await menu.click();
+  await language(lang).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
   for(const id of ['baseline','leakage','evaluation'])await tool.locator('[data-design-answer='+id+']').selectOption('yes');
   assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
   assert.deepEqual(await designActions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction)),['alignment']);
@@ -235,6 +251,8 @@ try{
   assert.ok(await designActions.isHidden());
   assert.match(await designStatus.innerText(),/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
   await toolEvidence('documented');
+  report=await exportReview(lang);assert.match(report,lang==='fr'?/Aucune déclaration manquante ou négative/:/No missing or negative declarations/);
+  assert.match(report,lang==='fr'?/non vérifiées indépendamment/:/not independently verified/);
   await tool.locator('[data-design-reset]').click();
   assert.ok(await scenario.isHidden());
   assert.equal(await designActions.locator('li').count(),6);
@@ -244,6 +262,8 @@ try{
   assert.equal(await timing.inputValue(),'unknown');
   assert.equal(await designActions.locator('li').count(),6);
   await toolEvidence('reset');
+  report=await exportReview(lang);assert.match(report,lang==='fr'?/liste de contrôle déclarée/:/user-declared protocol checklist/);
+  assert.equal((report.match(lang==='fr'?/Non renseigné/g:/Not documented/g)||[]).length,6);
 
   // Independent practice exercises: every choice explains its specific misconception.
   await page.goto(origin+'/practice/?lang='+lang);

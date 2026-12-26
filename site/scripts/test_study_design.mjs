@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checks,assess,mount,exampleAnswers} from '../assets/study-design.mjs';
+import {checks,assess,mount,exampleAnswers,designReport} from '../assets/study-design.mjs';
 let n=0;
 for(let i=0;i<3**checks.length;i++){
  let x=i;const a={};
@@ -8,10 +8,19 @@ for(let i=0;i<3**checks.length;i++){
  assert.deepEqual(result.failed,checks.filter(c=>a[c.id]==='no').map(c=>c.id));
  assert.deepEqual(result.unknown,checks.filter(c=>a[c.id]==='unknown').map(c=>c.id));
  assert.equal(result.status,result.failed.length?'revise':result.unknown.length?'incomplete':'documented');
+ for(const lang of ['fr','en']){
+  const report=designReport(a,lang),[declarations,actions]=report.split(lang==='fr'?'ACTIONS PRIORITAIRES':'PRIORITY ACTIONS');
+  assert.equal((declarations.match(/\[(target|timing|alignment|baseline|leakage|evaluation)\]/g)||[]).length,6);
+  assert.deepEqual((actions.match(/\[(target|timing|alignment|baseline|leakage|evaluation)\]/g)||[]).map(x=>x.slice(1,-1)),[...result.failed,...result.unknown]);
+ }
  n++;
 }
 assert.equal(assess({target:'invalid'}).unknown.length,checks.length);
 assert.equal(assess().status,'incomplete');
+assert.match(designReport(exampleAnswers,'fr',true),/exemple pédagogique fictif/);
+assert.match(designReport(exampleAnswers,'en',true),/fictional training example/);
+assert.match(designReport({target:'<private>'},'en'),/\[target\] Not documented/);
+assert.ok(!designReport({target:'<private>'},'en').includes('<private>'));
 assert.equal(new Set(checks.map(c=>c.id)).size,checks.length);
 for(const c of checks)assert.ok(c.fr&&c.en&&c.fr!==c.en);
 console.log(n+' study-design states, invalid inputs and bilingual action coverage passed');
@@ -25,9 +34,10 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  };
  const controls=checks.map(c=>({dataset:{designAnswer:c.id},value:'unknown',events:{},addEventListener(k,fn){this.events[k]=fn},focus(){this.focused=true}}));
  const status={textContent:''},actions={children:[],hidden:false,replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
- const reset={addEventListener(k,fn){this.click=fn}},example={addEventListener(k,fn){this.click=fn}},scenario={hidden:true};
- const doc={documentElement:{lang:'fr'},createElement(){return {textContent:'',dataset:{}}}};
- const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-reset]':reset,'[data-design-example]':example,'[data-design-scenario]':scenario}[s]}};
+ const reset={addEventListener(k,fn){this.click=fn}},example={addEventListener(k,fn){this.click=fn}},scenario={hidden:true},exportButton={addEventListener(k,fn){this.click=fn}};
+ let exportedBlob,downloadName,revoked=false;
+ const doc={documentElement:{lang:'fr'},createElement(tag){return tag==='a'?{click(){downloadName=this.download},remove(){}}:{textContent:'',dataset:{}}},body:{append(){}},defaultView:{Blob,URL:{createObjectURL(blob){exportedBlob=blob;return 'blob:test'},revokeObjectURL(){revoked=true}},setTimeout(fn){fn()}}};
+ const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-reset]':reset,'[data-design-example]':example,'[data-design-scenario]':scenario,'[data-design-export]':exportButton}[s]}};
  const unmount=mount(root,doc);
  assert.equal(actions.children.length,6);
  assert.ok(status.textContent.includes('Informations manquantes'));
@@ -44,6 +54,8 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  assert.deepEqual(actions.children.map(c=>c.dataset.designAction),['baseline','leakage','evaluation','alignment']);
  assert.match(actions.children[0].textContent,/To revise:/);
  assert.match(actions.children[3].textContent,/To verify:/);
+ exportButton.click();assert.equal(downloadName,'omics2pk-study-design-en.txt');assert.ok(revoked);
+ assert.equal(await exportedBlob.text(),designReport(exampleAnswers,'en',true));
  const byId=id=>controls.find(c=>c.dataset.designAnswer===id);
  for(const id of ['baseline','leakage','evaluation']){byId(id).value='yes';byId(id).events.change()}
  assert.match(status.textContent,/Information is missing/);
@@ -57,6 +69,8 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  assert.equal(actions.children.length,6);
  assert.equal(controls[0].focused,true);
  assert.ok(controls.every(c=>c.value==='unknown'));
+ doc.documentElement.lang='fr';observerCallback();exportButton.click();assert.equal(downloadName,'omics2pk-study-design-fr.txt');
+ assert.equal(await exportedBlob.text(),designReport({},'fr',false));
  assert.deepEqual(observed.attributeFilter,['lang']);
  unmount();assert.equal(disconnected,true);
  console.log('Study-design UI double: missing, failed, locale, all documented, reset and observer lifecycle passed');
