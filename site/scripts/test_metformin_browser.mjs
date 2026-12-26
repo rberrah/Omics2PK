@@ -237,9 +237,12 @@ try{
   assert.match(report,lang==='fr'?/exemple pédagogique fictif/:/fictional training example/);
   const actionText=report.split(lang==='fr'?'ACTIONS PRIORITAIRES':'PRIORITY ACTIONS')[1];
   assert.deepEqual((actionText.match(/\[(target|timing|alignment|baseline|leakage|evaluation)\]/g)||[]).map(x=>x.slice(1,-1)),['baseline','leakage','evaluation','alignment']);
-  if(await menu.isVisible())await menu.click();await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
+  if(!await language(other).isVisible()&&await menu.isVisible())await menu.click();
+  await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
   report=await exportReview(other);assert.match(report,other==='fr'?/DÉCLARATIONS/:/DECLARATIONS/);
-  assert.equal(await timing.inputValue(),'yes');await language(lang).click();
+  assert.equal(await timing.inputValue(),'yes');
+  if(!await language(lang).isVisible()&&await menu.isVisible())await menu.click();
+  await language(lang).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);
   if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
   for(const id of ['baseline','leakage','evaluation'])await tool.locator('[data-design-answer='+id+']').selectOption('yes');
   assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
