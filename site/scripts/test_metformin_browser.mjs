@@ -271,6 +271,7 @@ try{
    endpoint:{activity:['Incorrect : cette mesure in vitro','Incorrect: this in vitro measurement'],auc:['Exact : l’AUC observée','Correct: observed AUC'],rna:['Incorrect : le score ARN','Incorrect: the RNA score']},
    gain:{negative:['inversé la soustraction','subtraction is reversed'],positive:['augmente d’environ 2,64 %','increases by about 2.64%'],relative:['pas un pourcentage','not a percentage']},
    'paired-gain':{universal:['personnes B et D','participants B and D'],bounded:['−0,5 unité fictive','−0.5 fictional units'],equivalent:['marge définie à l’avance','prespecified margin']},
+   'paired-bootstrap':{separate:['[−3,0 ; 2,0]','[−3.0 ; 2.0]'],paired:['[−3,5 ; 2,5]','[−3.5 ; 2.5]'],fixed:['[−1,5 ; 0,5]','[−1.5 ; 0.5]']},
    leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']}
   };
   for(const [key,expected] of Object.entries(practiceCases)){
@@ -327,6 +328,9 @@ try{
   await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
   assert.equal(await endpoint.locator('[data-practice-choice=auc]').getAttribute('aria-pressed'),'true');
   assert.ok((await endpoint.locator('[data-practice-feedback=auc]').innerText()).includes(practiceCases.endpoint.auc[other==='fr'?0:1]));
+  const bootstrap=page.locator('[data-practice-case=paired-bootstrap]');
+  await bootstrap.locator('[data-practice-choice=paired]').click();
+  assert.ok((await bootstrap.locator('[data-practice-feedback=paired]').innerText()).includes(practiceCases['paired-bootstrap'].paired[other==='fr'?0:1]));
   await page.reload();assert.equal(await page.locator('[data-practice-feedback]:visible').count(),0);
   assert.deepEqual(errors,[]);await context.close();
  }
