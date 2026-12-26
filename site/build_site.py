@@ -439,6 +439,30 @@ def paired_bootstrap_examples():
         return (len(values),quantile(.025),quantile(.975))
     return {'paired':summarize(pair),'separate':summarize(independent),'fixed':summarize(fixed)}
 
+def paired_bootstrap_figure(boot, keys):
+    """Common-scale display of exactly enumerated fictional resampling intervals."""
+    delta=sum(augmented-clinical for _,clinical,augmented in PAIRED_TEACHING_ERRORS)/len(PAIRED_TEACHING_ERRORS)
+    limit=max(1,abs(delta),*(abs(x) for key in boot for x in boot[key][1:]))
+    bound=int(limit)+1
+    pos=lambda v:100*(v+bound)/(2*bound)
+    fmt=lambda v,fr: f"{v:.1f}".replace('-', '−').replace('.',',' if fr else '.')
+    labels={
+      'paired':('Personnes appariées — unité correcte','Paired people — correct unit'),
+      'separate':('Modèles rééchantillonnés séparément — incorrect','Models resampled separately — incorrect'),
+      'fixed':('Référence empirique fixe — incorrect','Fixed empirical baseline — incorrect')
+    }
+    out='<figure data-bootstrap-plot style="margin:.75rem 0;min-width:0;max-width:100%"><figcaption>'+t('ΔMAE enrichi − clinique (unités fictives)','Augmented minus clinical ΔMAE (fictional units)')+'</figcaption>'
+    for key in keys:
+        _,lo,hi=boot[key]
+        out+=f'<div data-bootstrap-row="{key}" style="margin:.8rem 0;min-width:0">'
+        out+=t(*labels[key],'strong')+'<div>'+t(f"[{fmt(lo,True)} ; {fmt(hi,True)}]",f"[{fmt(lo,False)} ; {fmt(hi,False)}]")+'</div>'
+        out+=f'<div class="ci-track" aria-hidden="true"><span class="ci-zero"></span><span class="ci-line" style="left:{pos(lo):.4f}%;width:{pos(hi)-pos(lo):.4f}%"></span><span class="ci-dot" style="left:{pos(delta):.4f}%"></span></div></div>'
+    out+=f'<div aria-hidden="true" style="display:flex;justify-content:space-between"><span>−{bound}</span><span>0</span><span>+{bound}</span></div>'
+    out+=t('Point : différence observée (−0,5). Segment : quantiles 2,5 % et 97,5 % de la distribution rééchantillonnée. Trait vertical : zéro. Même échelle pour les trois méthodes. Un intervalle plus étroit n’est pas préférable si l’unité de rééchantillonnage est incorrecte.',
+           'Dot: observed difference (−0.5). Segment: 2.5% and 97.5% quantiles of the resampling distribution. Vertical line: zero. Same scale for all three schemes. A narrower interval is not preferable when the resampling unit is wrong.','p')
+    return out+'</figure>'
+
+
 def paired_gain_calculation():
     rows = PAIRED_TEACHING_ERRORS
     table = '<table class="paired-errors"><caption>'+t('Erreurs absolues — unités fictives','Absolute errors — fictional units')+'</caption><thead><tr><th scope="col">'+t('Personne','Person')+'</th><th scope="col">'+t('Clinique','Clinical')+'</th><th scope="col">'+t('Enrichi','Augmented')+'</th></tr></thead><tbody>'
@@ -563,8 +587,14 @@ def practice(base):
             out += '<button type="button" disabled aria-pressed="false" data-practice-choice="'+value+'">'+t(ofr,oen)+'</button>'
         out += '</div><div class="practice-feedback" role="status" aria-live="polite">'
         for value,ofr,oen,ffr,fen in options:
-            out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
-        out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')+'</details>'
+            if key == 'paired-bootstrap':
+                out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+paired_bootstrap_figure(boot,(value,))+'</div>'
+            else:
+                out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
+        out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')
+        if key == 'paired-bootstrap':
+            out += paired_bootstrap_figure(boot,('paired','separate','fixed'))
+        out += '</details>'
         if key in ('paired-gain','paired-bootstrap'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
         out += '</div></section>'
