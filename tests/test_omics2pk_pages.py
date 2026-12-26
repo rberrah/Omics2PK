@@ -140,6 +140,8 @@ class Omics2PKPagesTests(unittest.TestCase):
             self.assertEqual(html.count('<option value="'+value+'"'),6)
         self.assertIn('role="status" aria-live="polite" data-design-status',html)
         self.assertIn('data-design-example',html)
+        self.assertIn('data-design-export',html)
+        self.assertIn('Export review (.txt)',html)
         self.assertIn('data-design-scenario hidden',html)
         self.assertIn('Fictional example',html)
         self.assertIn('declared answers do not prove',html)
