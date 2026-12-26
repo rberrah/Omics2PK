@@ -13,6 +13,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         spec=importlib.util.spec_from_file_location("omics2pk_site_build",path)
         module=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        cls.module=module
         cls.generated=tempfile.TemporaryDirectory()
         cls.root=Path(cls.generated.name)
         module.render(cls.root)
@@ -206,18 +207,35 @@ class Omics2PKPagesTests(unittest.TestCase):
     def test_practice_feedback_is_bilingual_scoped_and_preserves_worked_answers(self):
         html=(self.root/"practice/index.html").read_text(encoding="utf-8")
         self.assertIn('assets/practice.mjs',html)
-        self.assertEqual(html.count('data-practice-case="'),4)
-        self.assertEqual(html.count('data-practice-choice="'),12)
-        self.assertEqual(html.count('hidden data-practice-feedback="'),12)
-        self.assertEqual(html.count('class="practice-reset"'),4)
-        self.assertEqual(html.count('data-fr="Voir la correction"'),4)
-        self.assertEqual(html.count('class="practice-feedback" role="status"'),5)
-        for key in ("endpoint","gain","paired-gain","leakage"):
+        self.assertEqual(html.count('data-practice-case="'),5)
+        self.assertEqual(html.count('data-practice-choice="'),15)
+        self.assertEqual(html.count('hidden data-practice-feedback="'),15)
+        self.assertEqual(html.count('class="practice-reset"'),5)
+        self.assertEqual(html.count('data-fr="Voir la correction"'),5)
+        self.assertEqual(html.count('class="practice-feedback" role="status"'),6)
+        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage"):
             self.assertIn('data-practice-case="'+key+'"',html)
             self.assertIn('id="practice-'+key+'-prompt"',html)
         self.assertTrue((self.root/"assets/practice.mjs").is_file())
         for route in ("game","demo","guide","analyze"):
             self.assertNotIn('assets/practice.mjs',(self.root/route/"index.html").read_text(encoding="utf-8"))
+
+    def test_exact_paired_bootstrap_and_misleading_alternatives(self):
+        expected={'paired':(256,-3.5,2.5),'separate':(65536,-3.0,2.0),'fixed':(256,-1.5,.5)}
+        self.assertEqual(self.module.paired_bootstrap_examples(),expected)
+        practice=(self.root/"practice/index.html").read_text(encoding="utf-8")
+        guide=(self.root/"guide/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="paired-bootstrap"',practice)
+        self.assertIn('practice/#paired-bootstrap',guide)
+        card=practice.split('data-practice-case="paired-bootstrap"',1)[1].split('</section>',1)[0]
+        self.assertEqual(card.count('data-practice-choice="'),3)
+        for fr,en in (("[−3,5 ; 2,5]","[−3.5 ; 2.5]"),("[−3,0 ; 2,0]","[−3.0 ; 2.0]"),("[−1,5 ; 0,5]","[−1.5 ; 0.5]")):
+            self.assertIn(fr,card)
+            self.assertIn(en,card)
+        for term in ("4⁴ = 256","ordered resamples","no refitting or equivalence claim","empirical baseline as known exactly"):
+            self.assertIn(term,card)
+        self.assertIn("it does not refit models",guide)
+        self.assertIn("keep their visit block together",guide)
 
     def test_game_and_practice_use_real_aggregate_evidence_and_distinct_formats(self):
         game=(self.root/"game/index.html").read_text(encoding="utf-8")
@@ -227,7 +245,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertIn("physical units unconfirmed",game)
         self.assertIn("3,0336",practice)
         self.assertIn("31 personnes",practice)
-        self.assertEqual(practice.count('data-fr="Voir la correction"'),4)
+        self.assertEqual(practice.count('data-fr="Voir la correction"'),5)
         self.assertEqual(practice.count('data-pair-clinical="'),4)
         self.assertEqual(practice.count('hidden data-paired-result="'),6)
         self.assertIn('data-paired-answer disabled',practice)
