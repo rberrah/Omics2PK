@@ -207,13 +207,13 @@ class Omics2PKPagesTests(unittest.TestCase):
     def test_practice_feedback_is_bilingual_scoped_and_preserves_worked_answers(self):
         html=(self.root/"practice/index.html").read_text(encoding="utf-8")
         self.assertIn('assets/practice.mjs',html)
-        self.assertEqual(html.count('data-practice-case="'),5)
-        self.assertEqual(html.count('data-practice-choice="'),15)
-        self.assertEqual(html.count('hidden data-practice-feedback="'),15)
-        self.assertEqual(html.count('class="practice-reset"'),5)
-        self.assertEqual(html.count('data-fr="Voir la correction"'),5)
-        self.assertEqual(html.count('class="practice-feedback" role="status"'),6)
-        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage"):
+        self.assertEqual(html.count('data-practice-case="'),6)
+        self.assertEqual(html.count('data-practice-choice="'),18)
+        self.assertEqual(html.count('hidden data-practice-feedback="'),18)
+        self.assertEqual(html.count('class="practice-reset"'),6)
+        self.assertEqual(html.count('data-fr="Voir la correction"'),6)
+        self.assertEqual(html.count('class="practice-feedback" role="status"'),7)
+        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage","nested-tuning"):
             self.assertIn('data-practice-case="'+key+'"',html)
             self.assertIn('id="practice-'+key+'-prompt"',html)
         self.assertTrue((self.root/"assets/practice.mjs").is_file())
@@ -241,6 +241,30 @@ class Omics2PKPagesTests(unittest.TestCase):
         card=practice.split('data-practice-case="leakage"',1)[1].split('</section>',1)[0]
         self.assertEqual(card.count('data-leakage-figure='),4)
         self.assertEqual(card.count('data-leakage-figure="train"'),2)
+
+    def test_nested_tuning_roles_and_reuse(self):
+        expected={
+            'nested':(((25,0,0),(0,6,0),(25,6,0),(0,0,1)),()),
+            'prefit':(((25,6,0),(0,6,0),(25,6,0),(0,0,1)),((0,1),)),
+            'outer':(((25,6,0),(0,0,1),(25,6,0),(0,0,1)),((1,2),(3,2)))
+        }
+        for key,(stages,invalid) in expected.items():
+            self.assertEqual(self.module.nested_tuning_plan(key),dict(stages=stages,invalid=invalid))
+            figure=self.module.nested_tuning_figure(key)
+            self.assertEqual(figure.count('data-nested-stage='),12)
+            self.assertEqual(figure.count('data-nested-status="invalid"'),len(invalid))
+            for i,counts in enumerate(stages):
+                for j,count in enumerate(counts):
+                    self.assertIn(f'data-nested-stage="{i}" data-nested-group="{j}" data-nested-count="{count}"',figure)
+        with self.assertRaises(ValueError):
+            self.module.nested_tuning_plan('invalid')
+        practice=(self.root/"practice/index.html").read_text(encoding="utf-8")
+        guide=(self.root/"guide/index.html").read_text(encoding="utf-8")
+        self.assertIn('practice/#nested-tuning',guide)
+        card=practice.split('data-practice-case="nested-tuning"',1)[1].split('</section>',1)[0]
+        self.assertEqual(card.count('data-nested-figure='),4)
+        self.assertEqual(card.count('data-nested-figure="nested"'),2)
+        self.assertIn('10.1186/1471-2105-7-91',card)
 
     def test_exact_paired_bootstrap_and_misleading_alternatives(self):
         expected={'paired':(256,-3.5,2.5),'separate':(65536,-3.0,2.0),'fixed':(256,-1.5,.5)}
@@ -274,7 +298,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertIn("physical units unconfirmed",game)
         self.assertIn("3,0336",practice)
         self.assertIn("31 personnes",practice)
-        self.assertEqual(practice.count('data-fr="Voir la correction"'),5)
+        self.assertEqual(practice.count('data-fr="Voir la correction"'),6)
         self.assertEqual(practice.count('data-pair-clinical="'),4)
         self.assertEqual(practice.count('hidden data-paired-result="'),6)
         self.assertIn('data-paired-answer disabled',practice)

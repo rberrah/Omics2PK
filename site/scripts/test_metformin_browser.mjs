@@ -272,7 +272,8 @@ try{
    gain:{negative:['inversé la soustraction','subtraction is reversed'],positive:['augmente d’environ 2,64 %','increases by about 2.64%'],relative:['pas un pourcentage','not a percentage']},
    'paired-gain':{universal:['personnes B et D','participants B and D'],bounded:['−0,5 unité fictive','−0.5 fictional units'],equivalent:['marge définie à l’avance','prespecified margin']},
    'paired-bootstrap':{separate:['[−3,0 ; 2,0]','[−3.0 ; 2.0]'],paired:['[−3,5 ; 2,5]','[−3.5 ; 2.5]'],fixed:['[−1,5 ; 0,5]','[−1.5 ; 0.5]']},
-   leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']}
+   leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']},
+   'nested-tuning':{prefit:['ont déjà influencé le prétraitement','already influenced preprocessing'],nested:['entièrement réservé jusqu’à l’évaluation','fully held out until evaluation'],outer:['réutilisé pour choisir k','reused to choose k']}
   };
   for(const [key,expected] of Object.entries(practiceCases)){
    const section=page.locator('[data-practice-case="'+key+'"]'),buttons=section.locator('[data-practice-choice]'),feedback=section.locator('[data-practice-feedback]');
@@ -303,6 +304,15 @@ try{
     assert.ok(await selected.isVisible());
     assert.ok((await selected.innerText()).includes(phrases[lang==='fr'?0:1]));
     assert.equal(await section.locator('[data-practice-feedback]:visible').count(),1);
+    if(key==='nested-tuning'){
+     const figure=selected.locator('[data-nested-figure]');
+     const expected={prefit:[[25,6,0,0,6,0,25,6,0,0,0,1],1],nested:[[25,0,0,0,6,0,25,6,0,0,0,1],0],outer:[[25,6,0,0,0,1,25,6,0,0,0,1],2]}[value];
+     const cells=figure.locator('[data-nested-stage]');
+     assert.deepEqual(await cells.evaluateAll(els=>els.map(el=>Number(el.dataset.nestedCount))),expected[0]);
+     assert.equal(await figure.locator('[data-nested-status=invalid]').count(),expected[1]);
+     assert.ok(await figure.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     await figure.screenshot({path:resolve(output,[width,lang,theme,'nested-tuning-'+value].join('-')+'.png'),animations:'disabled',style:'header.sticky, .mirror-header {visibility:hidden!important}'});
+    }
     if(key==='leakage'){
      const figure=selected.locator('[data-leakage-figure]');
      const counts={all:[32,1,0,1],train:[31,0,0,0],post:[93,0,62,2]}[value];

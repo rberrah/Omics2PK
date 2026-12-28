@@ -261,7 +261,7 @@ def guide(base):
         +t('Valider au niveau de la personne, puis du site','Validate at the person level, then the site','h2')
         +t('Toutes les mesures d’un patient restent dans le même pli. Si plusieurs centres existent, une analyse leave-one-site-out teste mieux le transfert qu’un K-fold mélangeant les centres. Une cohorte externe réellement indépendante reste l’étape la plus forte.',
            'All measurements from one patient stay in the same fold. With multiple centers, leave-one-site-out better tests transportability than K-fold mixing centers. A genuinely independent external cohort remains the strongest step.','p')
-        +'<p>'+a('practice/#predose-fold','Visualiser les lignes autorisées dans un pli','Visualize eligible rows in one fold',base=base)+'</p>'
+        +'<p>'+a('practice/#predose-fold','Visualiser les lignes autorisées dans un pli','Visualize eligible rows in one fold',base=base)+' · '+a('practice/#nested-tuning','Tester le choix de k en validation imbriquée','Test selection of k in nested validation',base=base)+'</p>'
         +'<div class="validation-ladder"><span>'+t('Patient tenu à l’écart','Held-out patient')+'</span><b>→</b><span>'+t('Centre tenu à l’écart','Held-out site')+'</span><b>→</b><span>'+t('Cohorte externe','External cohort')+'</span></div>'
         +'</div></section>'
         '<section class="course-step" id="interpret-gain"><div class="step-number">8</div><div>'
@@ -524,6 +524,40 @@ def predose_fold_figure(choice):
     return out+'</div></figure>'
 
 
+def nested_tuning_plan(choice):
+    """One fictional inner split of a 32-person outer holdout; no fitted model."""
+    if choice not in ('prefit','nested','outer'):
+        raise ValueError('Unknown tuning choice')
+    fit = (25,0,0) if choice == 'nested' else (25,6,0)
+    tune = (0,0,1) if choice == 'outer' else (0,6,0)
+    stages = (fit,tune,(25,6,0),(0,0,1))
+    invalid = ((0,1),) if choice == 'prefit' else ((1,2),(3,2)) if choice == 'outer' else ()
+    return dict(stages=stages,invalid=invalid)
+
+
+def nested_tuning_figure(choice):
+    plan = nested_tuning_plan(choice)
+    labels = [('Ajuster avant le choix de k','Fit before choosing k'),('Comparer les k candidats','Compare candidate k values'),('Réajuster avec k fixé','Refit with fixed k'),('Évaluer le test externe','Evaluate outer test')]
+    groups = [('Train interne (25)','Inner train (25)'),('Validation interne (6)','Inner validation (6)'),('Test externe (1)','Outer test (1)')]
+    out = f'<figure data-nested-figure="{choice}" data-nested-invalid="{len(plan["invalid"])}" style="margin:.75rem 0;min-width:0;max-width:100%">'
+    out += '<figcaption>'+t('Un pli externe, une partition interne fictive','One outer fold, one fictional inner split')+'</figcaption>'
+    out += t('25 + 6 = 31 personnes d’apprentissage externe ; une personne reste réservée. Chaque ligne représente l’utilisation des personnes à une étape.', '25 + 6 = 31 outer training people; one person remains held out. Each row represents how people are used at a stage.','p')
+    out += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:.5rem 0">'
+    for fr,en in groups:
+        out += '<div style="font-size:.9em;font-weight:600;min-width:0;overflow-wrap:break-word">'+t(fr,en)+'</div>'
+    for i,counts in enumerate(plan['stages']):
+        out += '<div style="grid-column:1/-1;font-weight:600;margin-top:.4rem">'+t(*labels[i])+'</div>'
+        for j,count in enumerate(counts):
+            invalid=(i,j) in plan['invalid']
+            color='#b45309' if invalid else '#0e7490' if count else 'currentColor'
+            out += f'<div data-nested-stage="{i}" data-nested-group="{j}" data-nested-count="{count}" data-nested-status="{"invalid" if invalid else "used" if count else "excluded"}" style="min-width:0;padding:.35rem;border:1px solid currentColor;border-inline-start:4px solid {color};border-radius:.3rem;overflow-wrap:break-word">'
+            out += f'<strong>{count}</strong>'
+            out += '<div style="font-size:.85em">'+t(*(('Fuite','Leakage') if invalid else ('Utilisé','Used') if count else ('Exclu','Excluded')) )+'</div></div>'
+    out += '</div>'
+    out += t('Dans une validation imbriquée complète, on répète les partitions internes en apprenant tous les prétraitements sur chaque train interne ; le choix de k se fonde sur les erreurs internes. On réajuste ensuite sur les 31 personnes, puis on évalue une seule fois la personne externe. Les effectifs sont fictifs : ni PCA, ni MAE, ni gain prédictif n’est calculé.', 'In full nested validation, inner splits are repeated, with all learned preprocessing fitted on each inner training set; k is chosen from inner errors. The model is then refitted on all 31 people, and the outer person is evaluated once. Counts are fictional: no PCA, MAE, or predictive gain is calculated.','p')
+    return out+'</figure>'
+
+
 def practice(base):
     boot = paired_bootstrap_examples()
     def interval(key,fr):
@@ -555,7 +589,12 @@ def practice(base):
        'Dans un plan fictif avec 32 participants, un prélèvement avant dose et deux après dose par personne, et validation leave-one-person-out, quelles lignes peuvent apprendre une PCA pré-dose ?',
        'In a fictional 32-person study with one predose and two postdose samples per person and leave-one-person-out validation, which rows may be used to fit a predose PCA?',
        'Utiliser uniquement les prélèvements pré-dose des 31 personnes d’apprentissage. Imputation, normalisation et PCA sont apprises dans ce pli ; le sujet laissé de côté est projeté sans réestimation.',
-       'Use only predose samples from the 31 training people. Fit imputation, scaling and PCA within this fold; project the held-out person without refitting.')
+       'Use only predose samples from the 31 training people. Fit imputation, scaling and PCA within this fold; project the held-out person without refitting.'),
+      ('Avancé','Advanced','Choisir le nombre de composantes sans réutiliser le test','Choose component count without reusing the test set',
+       'Même pli externe : 31 personnes pré-dose pour apprendre, une personne réservée. Une partition interne contient 25 sujets d’apprentissage et 6 de validation. Le nombre de composantes k de la PCA doit être choisi à partir d’erreurs de prédiction PK. Quelle stratégie conserve une évaluation externe indépendante ?',
+       'Same outer fold: 31 predose people for training, one held-out person. An inner split contains 25 training and 6 validation people. PCA component count k is chosen from PK prediction errors. Which strategy preserves independent outer evaluation?',
+       'Apprendre la PCA et le modèle dans chaque train interne, prédire les validations internes sans réestimation et choisir k avec leurs erreurs. Réapprendre sur les 31 sujets avec k fixé, puis prédire le sujet externe une seule fois. La validation interne n’est pas le test externe.',
+       'Fit PCA and the model within each inner training set, predict inner validation people without refitting, and choose k using their errors. Refit on all 31 with fixed k, then predict the outer person once. Inner validation is not the outer test.')
     ]
     out = '<section class="small-hero">'+a('','Retour à Omics2PK','Back to Omics2PK',base=base)+t('Exercices','Practice','h1')+t('Résolvez chaque problème indépendamment avant de consulter sa correction.','Solve each problem independently before revealing its worked answer.','p','lede')+'</section>'
     choices = [
@@ -613,12 +652,23 @@ def practice(base):
         ('post', 'Tous les temps des 31 personnes', 'All time points from the 31 people',
          'Incorrect : même si les personnes sont séparées, une PCA apprise sur des prélèvements post-dose peut incorporer un état moléculaire induit par le traitement. Pour cette PCA pré-dose, excluez ces mesures.',
          'Incorrect: even with person-level separation, PCA fitted on postdose samples can incorporate a treatment-induced molecular state. Exclude these measurements for this predose PCA.')
+      ]),
+      ('nested-tuning', [
+        ('prefit','Apprendre la PCA sur les 31 personnes avant de construire les plis internes','Fit PCA on all 31 before constructing the inner folds',
+         'Incorrect : les six personnes de validation interne ont déjà influencé le prétraitement. Même sans leur cible PK, cette PCA met la sélection de k dans une situation différente d’une prédiction réellement hors échantillon interne.',
+         'Incorrect: the six inner validation people already influenced preprocessing. Even without their PK outcomes, this PCA makes selection of k different from genuinely held-out inner prediction.'),
+        ('nested','Apprendre et évaluer dans les plis internes, réajuster sur les 31 avec k fixé','Fit and evaluate within inner folds, refit on all 31 with k fixed',
+         'Exact : le sujet externe est entièrement réservé jusqu’à l’évaluation. Les six validations internes servent au choix de k, pas à l’ajustement de leur propre PCA. Après choix, les 31 peuvent servir au réajustement.',
+         'Correct: the outer person is fully held out until evaluation. The six inner validation people inform selection of k, not fitting their own PCA. After selection, all 31 can be used for refitting.'),
+        ('outer','Choisir k avec l’erreur de la personne réservée, puis rapporter cette erreur','Choose k using the held-out person’s error, then report that error',
+         'Incorrect : le test externe est réutilisé pour choisir k et pour évaluer ce choix. Le score peut être optimiste ; il faut une nouvelle évaluation indépendante.',
+         'Incorrect: the outer test is reused to choose k and evaluate that choice. The score can be optimistic; a new independent evaluation is required.')
       ])
     ]
-    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1))
+    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1),(2,0,1))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
-        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else ''))
+        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else (' id="nested-tuning"' if key == 'nested-tuning' else '')))
         out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         if key == 'paired-gain':
             out += paired_gain_calculation()
@@ -631,6 +681,8 @@ def practice(base):
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+paired_bootstrap_figure(boot,(value,))+'</div>'
             elif key == 'leakage':
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+predose_fold_figure(value)+'</div>'
+            elif key == 'nested-tuning':
+                out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+nested_tuning_figure(value)+'</div>'
             else:
                 out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
         out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')
@@ -638,6 +690,8 @@ def practice(base):
             out += paired_bootstrap_figure(boot,('paired','separate','fixed'))
         if key == 'leakage':
             out += predose_fold_figure('train')
+        if key == 'nested-tuning':
+            out += nested_tuning_figure('nested')+'<p>'+t('Principe méthodologique :','Methodological principle:')+' <a href="https://doi.org/10.1186/1471-2105-7-91">Varma &amp; Simon (2006)</a>.</p>'
         out += '</details>'
         if key in ('paired-gain','paired-bootstrap'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
