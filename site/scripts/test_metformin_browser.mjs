@@ -303,6 +303,17 @@ try{
     assert.ok(await selected.isVisible());
     assert.ok((await selected.innerText()).includes(phrases[lang==='fr'?0:1]));
     assert.equal(await section.locator('[data-practice-feedback]:visible').count(),1);
+    if(key==='leakage'){
+     const figure=selected.locator('[data-leakage-figure]');
+     const counts={all:[32,1,0,1],train:[31,0,0,0],post:[93,0,62,2]}[value];
+     assert.equal(await figure.getAttribute('data-fit'),String(counts[0]));
+     assert.equal(await figure.getAttribute('data-heldout'),String(counts[1]));
+     assert.equal(await figure.getAttribute('data-postdose'),String(counts[2]));
+     assert.equal(await figure.locator('[data-fold-status=invalid]').count(),counts[3]);
+     assert.equal(await figure.locator('[data-fold-status]').count(),6);
+     assert.ok(await figure.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     await figure.screenshot({path:resolve(output,[width,lang,theme,'predose-fold-'+value].join('-')+'.png'),animations:'disabled',style:'header.sticky, .mirror-header {visibility:hidden!important}'});
+    }
    }
    const audit=await new AxeBuilder({page}).include('[data-practice-case="'+key+'"]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
    const violations=audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));assert.deepEqual(violations,[]);
