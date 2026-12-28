@@ -261,6 +261,7 @@ def guide(base):
         +t('Valider au niveau de la personne, puis du site','Validate at the person level, then the site','h2')
         +t('Toutes les mesures d’un patient restent dans le même pli. Si plusieurs centres existent, une analyse leave-one-site-out teste mieux le transfert qu’un K-fold mélangeant les centres. Une cohorte externe réellement indépendante reste l’étape la plus forte.',
            'All measurements from one patient stay in the same fold. With multiple centers, leave-one-site-out better tests transportability than K-fold mixing centers. A genuinely independent external cohort remains the strongest step.','p')
+        +'<p>'+a('practice/#predose-fold','Visualiser les lignes autorisées dans un pli','Visualize eligible rows in one fold',base=base)+'</p>'
         +'<div class="validation-ladder"><span>'+t('Patient tenu à l’écart','Held-out patient')+'</span><b>→</b><span>'+t('Centre tenu à l’écart','Held-out site')+'</span><b>→</b><span>'+t('Cohorte externe','External cohort')+'</span></div>'
         +'</div></section>'
         '<section class="course-step" id="interpret-gain"><div class="step-number">8</div><div>'
@@ -484,6 +485,45 @@ def paired_gain_calculation():
     return out+'</div></div>'
 
 
+def predose_fold_counts(choice):
+    """Illustrative 32-person outer fold: one predose and two postdose samples each.
+    Counts are records used to FIT preprocessing, not records used for evaluation.
+    """
+    if choice not in ('all','train','post'):
+        raise ValueError('Unknown preprocessing choice')
+    fit = ((31, 1 if choice == 'all' else 0),
+           (31 if choice == 'post' else 0, 0),
+           (31 if choice == 'post' else 0, 0))
+    return dict(fit=fit,total=sum(sum(row) for row in fit),
+                heldout=sum(row[1] for row in fit),postdose=sum(sum(row) for row in fit[1:]))
+
+
+def predose_fold_figure(choice):
+    data = predose_fold_counts(choice)
+    out = f'<figure data-leakage-figure="{choice}" data-fit="{data["total"]}" data-heldout="{data["heldout"]}" data-postdose="{data["postdose"]}" style="margin:.75rem 0;min-width:0;max-width:100%">'
+    out += '<figcaption>'+t('Un seul pli externe fictif : quelles lignes apprennent la PCA ?', 'One fictional outer fold: which rows fit the PCA?')+'</figcaption>'
+    out += t('31 personnes d’apprentissage et une personne entièrement réservée. Chaque personne a un prélèvement avant dose et deux après dose.', '31 training people and one fully held-out person. Each person has one predose and two postdose samples.','p')
+    out += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.75rem 0">'
+    out += '<div style="font-weight:600;overflow-wrap:anywhere">'+t('Apprentissage (31)','Training (31)')+'</div><div style="font-weight:600;overflow-wrap:anywhere">'+t('Test (1)','Held out (1)')+'</div>'
+    for i,row in enumerate(data['fit']):
+        label = [('Avant dose','Predose'),('Après dose 1','Postdose 1'),('Après dose 2','Postdose 2')][i]
+        out += '<div style="grid-column:1/-1;font-weight:600;margin-top:.35rem">'+t(*label)+'</div>'
+        for group,count in enumerate(row):
+            available = 31 if group==0 else 1
+            invalid = count>0 and (i>0 or group==1)
+            status = ('invalid' if invalid else 'fit' if count else 'excluded')
+            color = '#b45309' if invalid else '#0e7490' if count else 'currentColor'
+            out += f'<div data-fold-time="{i}" data-fold-group="{group}" data-fold-status="{status}" style="min-width:0;border:1px solid currentColor;border-inline-start:4px solid {color};border-radius:.3rem;padding:.45rem;overflow-wrap:anywhere">'
+            out += f'<strong>{count} / {available}</strong>'
+            status_text = ('Fuite : inclus','Leakage: included') if invalid else ('Ajustement autorisé','Eligible fit') if count else ('Non utilisé pour ajuster','Not used to fit')
+            out += t(*status_text,'p')+'</div>'
+    out += '</div><div style="border-top:1px solid currentColor;padding-top:.45rem">'
+    out += t('Nombre de prélèvements utilisés pour apprendre : '+str(data['total']), 'Samples used to fit: '+str(data['total']),'strong')
+    out += t(f'Dont {data["heldout"]} chez la personne test et {data["postdose"]} après dose.', f'Including {data["heldout"]} from the held-out person and {data["postdose"]} postdose.','p')
+    out += t('La ligne pré-dose du sujet test sert uniquement à la projection finale avec les transformations figées ; son résultat PK sert à l’évaluation. Aucun score prédictif ni PCA réelle n’est calculé.', 'The held-out predose row is only projected using the frozen transformations; its PK outcome is used for evaluation. No predictive score or actual PCA is computed.','p')
+    return out+'</div></figure>'
+
+
 def practice(base):
     boot = paired_bootstrap_examples()
     def interval(key,fr):
@@ -512,8 +552,8 @@ def practice(base):
        f"Chaque tirage de quatre personnes avec remise conserve les paires et leurs différences (−5, +3, −2, +2). Il y a 4⁴ = {boot['paired'][0]} tirages ordonnés équiprobables. Les quantiles 2,5 et 97,5 % de leur moyenne (interpolation linéaire au rang (N−1)p) donnent {interval('paired',True)}. Zéro est inclus : le gain moyen observé n’est pas établi au-delà de cet échantillon. Avec quatre personnes, cet intervalle est seulement une illustration descriptive ; ce n’est ni une garantie de couverture ni un test d’équivalence.",
        f"Each draw of four people with replacement preserves pairs and their differences (−5, +3, −2, +2). There are 4⁴ = {boot['paired'][0]} equally likely ordered resamples. The 2.5th and 97.5th percentiles of their means (linear interpolation at rank (N−1)p) give {interval('paired',False)}. Zero is included: the observed mean gain is not established beyond this sample. With four people, this interval is only a descriptive illustration, neither a coverage guarantee nor an equivalence test."),
       ('Avancé','Advanced','Éviter la fuite temporelle et statistique','Avoid temporal and statistical leakage',
-       'Dans un plan avec 32 participants, trois prélèvements par personne (avant et après dose) et validation leave-one-person-out, décrivez les données autorisées pour apprendre une PCA pré-dose.',
-       'In a 32-person study with three samples per person (pre- and postdose) and leave-one-person-out validation, describe the data allowed for fitting a predose PCA.',
+       'Dans un plan fictif avec 32 participants, un prélèvement avant dose et deux après dose par personne, et validation leave-one-person-out, quelles lignes peuvent apprendre une PCA pré-dose ?',
+       'In a fictional 32-person study with one predose and two postdose samples per person and leave-one-person-out validation, which rows may be used to fit a predose PCA?',
        'Utiliser uniquement les prélèvements pré-dose des 31 personnes d’apprentissage. Imputation, normalisation et PCA sont apprises dans ce pli ; le sujet laissé de côté est projeté sans réestimation.',
        'Use only predose samples from the 31 training people. Fit imputation, scaling and PCA within this fold; project the held-out person without refitting.')
     ]
@@ -578,7 +618,7 @@ def practice(base):
     orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
-        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else '')
+        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else ''))
         out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         if key == 'paired-gain':
             out += paired_gain_calculation()
@@ -589,11 +629,15 @@ def practice(base):
         for value,ofr,oen,ffr,fen in options:
             if key == 'paired-bootstrap':
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+paired_bootstrap_figure(boot,(value,))+'</div>'
+            elif key == 'leakage':
+                out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+predose_fold_figure(value)+'</div>'
             else:
                 out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
         out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')
         if key == 'paired-bootstrap':
             out += paired_bootstrap_figure(boot,('paired','separate','fixed'))
+        if key == 'leakage':
+            out += predose_fold_figure('train')
         out += '</details>'
         if key in ('paired-gain','paired-bootstrap'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
