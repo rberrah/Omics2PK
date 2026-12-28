@@ -220,6 +220,28 @@ class Omics2PKPagesTests(unittest.TestCase):
         for route in ("game","demo","guide","analyze"):
             self.assertNotIn('assets/practice.mjs',(self.root/route/"index.html").read_text(encoding="utf-8"))
 
+    def test_predose_fold_record_selection_and_figure(self):
+        expected={'all':(32,1,0,((31,1),(0,0),(0,0))),
+                  'train':(31,0,0,((31,0),(0,0),(0,0))),
+                  'post':(93,0,62,((31,0),(31,0),(31,0)))}
+        for key,(total,heldout,postdose,fit) in expected.items():
+            value=self.module.predose_fold_counts(key)
+            self.assertEqual(value,dict(total=total,heldout=heldout,postdose=postdose,fit=fit))
+            figure=self.module.predose_fold_figure(key)
+            self.assertEqual(figure.count('data-fold-status='),6)
+            self.assertIn(f'data-fit="{total}"',figure)
+            self.assertIn(f'data-heldout="{heldout}"',figure)
+            self.assertIn(f'data-postdose="{postdose}"',figure)
+        with self.assertRaises(ValueError):
+            self.module.predose_fold_counts('invalid')
+        practice=(self.root/"practice/index.html").read_text(encoding="utf-8")
+        guide=(self.root/"guide/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="predose-fold"',practice)
+        self.assertIn('practice/#predose-fold',guide)
+        card=practice.split('data-practice-case="leakage"',1)[1].split('</section>',1)[0]
+        self.assertEqual(card.count('data-leakage-figure='),4)
+        self.assertEqual(card.count('data-leakage-figure="train"'),2)
+
     def test_exact_paired_bootstrap_and_misleading_alternatives(self):
         expected={'paired':(256,-3.5,2.5),'separate':(65536,-3.0,2.0),'fixed':(256,-1.5,.5)}
         self.assertEqual(self.module.paired_bootstrap_examples(),expected)
