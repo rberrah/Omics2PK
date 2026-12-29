@@ -207,13 +207,13 @@ class Omics2PKPagesTests(unittest.TestCase):
     def test_practice_feedback_is_bilingual_scoped_and_preserves_worked_answers(self):
         html=(self.root/"practice/index.html").read_text(encoding="utf-8")
         self.assertIn('assets/practice.mjs',html)
-        self.assertEqual(html.count('data-practice-case="'),6)
-        self.assertEqual(html.count('data-practice-choice="'),18)
-        self.assertEqual(html.count('hidden data-practice-feedback="'),18)
-        self.assertEqual(html.count('class="practice-reset"'),6)
-        self.assertEqual(html.count('data-fr="Voir la correction"'),6)
-        self.assertEqual(html.count('class="practice-feedback" role="status"'),7)
-        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage","nested-tuning"):
+        self.assertEqual(html.count('data-practice-case="'),7)
+        self.assertEqual(html.count('data-practice-choice="'),21)
+        self.assertEqual(html.count('hidden data-practice-feedback="'),21)
+        self.assertEqual(html.count('class="practice-reset"'),7)
+        self.assertEqual(html.count('data-fr="Voir la correction"'),7)
+        self.assertEqual(html.count('class="practice-feedback" role="status"'),8)
+        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage","nested-tuning","weighted-tuning"):
             self.assertIn('data-practice-case="'+key+'"',html)
             self.assertIn('id="practice-'+key+'-prompt"',html)
         self.assertTrue((self.root/"assets/practice.mjs").is_file())
@@ -241,6 +241,26 @@ class Omics2PKPagesTests(unittest.TestCase):
         card=practice.split('data-practice-case="leakage"',1)[1].split('</section>',1)[0]
         self.assertEqual(card.count('data-leakage-figure='),4)
         self.assertEqual(card.count('data-leakage-figure="train"'),2)
+
+    def test_weighted_tuning_reverses_selection_without_external_data(self):
+        rows=self.module.weighted_tuning_rows()
+        self.assertEqual([row['fold_mean'] for row in rows],[5,7])
+        self.assertAlmostEqual(rows[0]['person_mean'],212/31)
+        self.assertAlmostEqual(rows[1]['person_mean'],179/31)
+        self.assertLess(rows[1]['person_mean'],rows[0]['person_mean'])
+        for key in ('fold','person','outer'):
+            fig=self.module.weighted_tuning_figure(key)
+            self.assertEqual(fig.count('data-weighted-metric='),4)
+            self.assertIn('data-weighted-tuning="'+key+'"',fig)
+            self.assertIn('No fitting or outer score is calculated here.',fig)
+        with self.assertRaises(ValueError):
+            self.module.weighted_tuning_figure('invalid')
+        practice=(self.root/"practice/index.html").read_text(encoding="utf-8")
+        guide=(self.root/"guide/index.html").read_text(encoding="utf-8")
+        self.assertIn('practice/#weighted-tuning',guide)
+        card=practice.split('data-practice-case="weighted-tuning"',1)[1].split('</section>',1)[0]
+        self.assertEqual(card.count('data-weighted-tuning='),4)
+        self.assertEqual(card.count('data-weighted-tuning="person"'),2)
 
     def test_nested_tuning_roles_and_reuse(self):
         expected={
@@ -298,7 +318,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertIn("physical units unconfirmed",game)
         self.assertIn("3,0336",practice)
         self.assertIn("31 personnes",practice)
-        self.assertEqual(practice.count('data-fr="Voir la correction"'),6)
+        self.assertEqual(practice.count('data-fr="Voir la correction"'),7)
         self.assertEqual(practice.count('data-pair-clinical="'),4)
         self.assertEqual(practice.count('hidden data-paired-result="'),6)
         self.assertIn('data-paired-answer disabled',practice)

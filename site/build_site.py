@@ -261,7 +261,7 @@ def guide(base):
         +t('Valider au niveau de la personne, puis du site','Validate at the person level, then the site','h2')
         +t('Toutes les mesures d’un patient restent dans le même pli. Si plusieurs centres existent, une analyse leave-one-site-out teste mieux le transfert qu’un K-fold mélangeant les centres. Une cohorte externe réellement indépendante reste l’étape la plus forte.',
            'All measurements from one patient stay in the same fold. With multiple centers, leave-one-site-out better tests transportability than K-fold mixing centers. A genuinely independent external cohort remains the strongest step.','p')
-        +'<p>'+a('practice/#predose-fold','Visualiser les lignes autorisées dans un pli','Visualize eligible rows in one fold',base=base)+' · '+a('practice/#nested-tuning','Tester le choix de k en validation imbriquée','Test selection of k in nested validation',base=base)+'</p>'
+        +'<p>'+a('practice/#predose-fold','Visualiser les lignes autorisées dans un pli','Visualize eligible rows in one fold',base=base)+' · '+a('practice/#nested-tuning','Tester le choix de k en validation imbriquée','Test selection of k in nested validation',base=base)+' · '+a('practice/#weighted-tuning','Comparer la pondération des erreurs internes','Compare weighting of inner validation errors',base=base)+'</p>'
         +'<div class="validation-ladder"><span>'+t('Patient tenu à l’écart','Held-out patient')+'</span><b>→</b><span>'+t('Centre tenu à l’écart','Held-out site')+'</span><b>→</b><span>'+t('Cohorte externe','External cohort')+'</span></div>'
         +'</div></section>'
         '<section class="course-step" id="interpret-gain"><div class="step-number">8</div><div>'
@@ -558,6 +558,28 @@ def nested_tuning_figure(choice):
     return out+'</figure>'
 
 
+def weighted_tuning_rows():
+    """Fictional inner validation errors, for the same 31 people in two disjoint folds."""
+    counts = (6,25)
+    return tuple(dict(k=k,maes=maes,fold_mean=sum(maes)/2,person_mean=sum(n*m for n,m in zip(counts,maes))/sum(counts)) for k,maes in [(1,(2,8)),(2,(9,5))])
+
+
+def weighted_tuning_figure(choice):
+    """Common scale reveals reversal between two estimands; no fitted models."""
+    if choice not in ('fold','person','outer'):
+        raise ValueError('Unknown weighting choice')
+    out = '<figure data-weighted-tuning="'+choice+'" style="margin:.75rem 0;max-width:100%;min-width:0"><figcaption>'+t('Même validation interne, deux agrégations (unités fictives)','Same inner validation, two aggregations (fictional units)')+'</figcaption>'
+    for metric,labels in [('fold_mean',('Moyenne des deux plis','Mean of two folds')),('person_mean',('MAE par personne (31)','Per-person MAE (31)'))]:
+        out += '<p><strong>'+t(*labels)+'</strong></p>'
+        for row in weighted_tuning_rows():
+            value=row[metric]
+            out += f'<div data-weighted-metric="{metric}" data-weighted-k="{row["k"]}" data-weighted-value="{value:.9f}" style="margin:.35rem 0;min-width:0"><div style="display:flex;justify-content:space-between;gap:.5rem"><span>k = {row["k"]}</span><strong>'+t(f'{value:.2f}'.replace('.',','),f'{value:.2f}')+'</strong></div>'
+            out += f'<div aria-hidden="true" style="border:1px solid currentColor;height:1rem;border-radius:.2rem"><div style="width:{value/10*100:.6f}%;height:100%;background:#0e7490"></div></div></div>'
+        out += '<div aria-hidden="true" style="display:flex;justify-content:space-between;font-size:.85em"><span>0</span><span>5</span><span>10</span></div>'
+    out += t('Échelle commune 0–10. La moyenne des plis favorise k = 1 (5 contre 7) ; la MAE par personne favorise k = 2 (5,77 contre 6,84). Le critère doit être fixé avant de regarder le test externe. Aucun ajustement ni score externe n’est calculé ici.','Common 0–10 scale. The mean of folds favors k = 1 (5 versus 7); per-person MAE favors k = 2 (5.77 versus 6.84). Prespecify the criterion before inspecting the outer test. No fitting or outer score is calculated here.','p')
+    return out+'</figure>'
+
+
 def practice(base):
     boot = paired_bootstrap_examples()
     def interval(key,fr):
@@ -594,7 +616,12 @@ def practice(base):
        'Même pli externe : 31 personnes pré-dose pour apprendre, une personne réservée. Une partition interne contient 25 sujets d’apprentissage et 6 de validation. Le nombre de composantes k de la PCA doit être choisi à partir d’erreurs de prédiction PK. Quelle stratégie conserve une évaluation externe indépendante ?',
        'Same outer fold: 31 predose people for training, one held-out person. An inner split contains 25 training and 6 validation people. PCA component count k is chosen from PK prediction errors. Which strategy preserves independent outer evaluation?',
        'Apprendre la PCA et le modèle dans chaque train interne, prédire les validations internes sans réestimation et choisir k avec leurs erreurs. Réapprendre sur les 31 sujets avec k fixé, puis prédire le sujet externe une seule fois. La validation interne n’est pas le test externe.',
-       'Fit PCA and the model within each inner training set, predict inner validation people without refitting, and choose k using their errors. Refit on all 31 with fixed k, then predict the outer person once. Inner validation is not the outer test.')
+       'Fit PCA and the model within each inner training set, predict inner validation people without refitting, and choose k using their errors. Refit on all 31 with fixed k, then predict the outer person once. Inner validation is not the outer test.'),
+      ('Suite : application','Follow-up: application','Choisir k selon le critère préspécifié','Choose k using the prespecified criterion',
+       'Exemple fictif : les 31 personnes d’apprentissage externe sont réparties en deux plis internes de validation de 6 et 25 personnes. Après ajustement dans leurs trains respectifs, k = 1 donne des MAE de 2 et 8 ; k = 2 donne 9 et 5, dans des unités fictives. Chaque personne doit avoir le même poids dans la MAE de sélection. Quel k retenir avant le test externe ?',
+       'Fictional example: the 31 outer-training people are divided into two inner validation folds of 6 and 25 people. After fitting in their respective training sets, k = 1 gives MAEs of 2 and 8; k = 2 gives 9 and 5, in fictional units. Each person must have equal weight in the selection MAE. Which k should be chosen before outer testing?',
+       'k = 2. La MAE pondérée par personne vaut (6 × 2 + 25 × 8)/31 = 6,84 pour k = 1 et (6 × 9 + 25 × 5)/31 = 5,77 pour k = 2. La moyenne non pondérée donne 5 et 7 : elle compare un autre objectif. Un même poids par personne est le critère fixé ici ; les données et erreurs sont fictives.',
+       'k = 2. Per-person MAE is (6 × 2 + 25 × 8)/31 = 6.84 for k = 1 and (6 × 9 + 25 × 5)/31 = 5.77 for k = 2. The unweighted mean gives 5 and 7: it targets a different objective. Equal person weight is the prespecified criterion here; data and errors are fictional.')
     ]
     out = '<section class="small-hero">'+a('','Retour à Omics2PK','Back to Omics2PK',base=base)+t('Exercices','Practice','h1')+t('Résolvez chaque problème indépendamment avant de consulter sa correction.','Solve each problem independently before revealing its worked answer.','p','lede')+'</section>'
     choices = [
@@ -663,12 +690,23 @@ def practice(base):
         ('outer','Choisir k avec l’erreur de la personne réservée, puis rapporter cette erreur','Choose k using the held-out person’s error, then report that error',
          'Incorrect : le test externe est réutilisé pour choisir k et pour évaluer ce choix. Le score peut être optimiste ; il faut une nouvelle évaluation indépendante.',
          'Incorrect: the outer test is reused to choose k and evaluate that choice. The score can be optimistic; a new independent evaluation is required.')
+      ]),
+      ('weighted-tuning', [
+        ('fold','k = 1 : moyenner les deux MAE des plis','k = 1: average the two fold MAEs',
+         'À revoir : 5 contre 7 est correct pour une moyenne des plis, mais le petit pli reçoit alors le même poids que le grand. Ce n’est pas le critère par personne demandé.',
+         'Review: 5 versus 7 is correct for a fold average, but the small fold receives the same weight as the large fold. This is not the requested per-person criterion.'),
+        ('person','k = 2 : pondérer les MAE par les effectifs','k = 2: weight fold MAEs by participant counts',
+         'Exact : 5,77 est inférieur à 6,84 pour la MAE par personne. Fixer k = 2 puis réajuster sur les 31 personnes avant de tester.',
+         'Correct: 5.77 is lower than 6.84 for per-person MAE. Lock k = 2 then refit on the 31 people before testing.'),
+        ('outer','Choisir k selon l’erreur du sujet externe','Choose k using the held-out person’s error',
+         'À revoir : cela utilise le test comme validation et rend son évaluation dépendante du choix de k. La MAE de sélection doit provenir des plis internes.',
+         'Review: this uses the test as validation and makes its evaluation depend on the choice of k. Selection MAE must come from the inner folds.')
       ])
     ]
-    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1),(2,0,1))
+    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1),(2,0,1),(2,0,1))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
-        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else (' id="nested-tuning"' if key == 'nested-tuning' else '')))
+        anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else (' id="nested-tuning"' if key == 'nested-tuning' else (' id="weighted-tuning"' if key == 'weighted-tuning' else ''))))
         out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         if key == 'paired-gain':
             out += paired_gain_calculation()
@@ -683,6 +721,8 @@ def practice(base):
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+predose_fold_figure(value)+'</div>'
             elif key == 'nested-tuning':
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+nested_tuning_figure(value)+'</div>'
+            elif key == 'weighted-tuning':
+                out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+weighted_tuning_figure(value)+'</div>'
             else:
                 out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
         out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')
@@ -692,6 +732,8 @@ def practice(base):
             out += predose_fold_figure('train')
         if key == 'nested-tuning':
             out += nested_tuning_figure('nested')+'<p>'+t('Principe méthodologique :','Methodological principle:')+' <a href="https://doi.org/10.1186/1471-2105-7-91">Varma &amp; Simon (2006)</a>.</p>'
+        if key == 'weighted-tuning':
+            out += weighted_tuning_figure('person')
         out += '</details>'
         if key in ('paired-gain','paired-bootstrap'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
