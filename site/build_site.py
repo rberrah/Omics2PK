@@ -795,6 +795,9 @@ def study_design_tool(base):
            'Prespecified objective: predict AUC from predose data. Samples are predose, but matching to PK visits remains undocumented. Clinical and augmented models use different people; PCA is fitted before splitting, and visits from the same person can enter the test set. Revise the plan below as you propose corrections: declared answers do not prove that the corrections were performed.','p')+'</div>'
         +'<div class="design-controls">'+''.join(controls)+'</div>'
         +'<p role="status" aria-live="polite" data-design-status></p><ul data-design-actions></ul>'
+        +'<details data-design-evidence><summary>'+t('Quelles preuves joindre au protocole ?','What evidence should accompany the protocol?')+'</summary>'
+        +t('Exemples de documents à préparer, y compris pour les réponses « oui ». Ce sont des suggestions méthodologiques, pas une certification ; ne saisissez aucune donnée patient ici.','Examples of records to prepare, including for yes answers. These are methodological suggestions, not certification; do not enter any patient data here.','p')
+        +'<ul data-design-evidence-list></ul></details>'
         +'<div class="actions"><button type="button" class="btn btn-outline" data-design-export>'+t('Exporter la revue (.txt)','Export review (.txt)')+'</button> <button type="button" class="btn btn-outline" data-design-reset>'+t('Réinitialiser','Reset')+'</button></div>'
         +'<p>'+a('guide/#checklist','Consulter le protocole méthodologique','Review the methodological protocol',base=base)+' · '+a('demo/#metformin','Comparer les erreurs PK dans l’exemple metformine','Compare PK errors in the metformin example',base=base)+'</p>'
         +'<noscript>'+t('JavaScript est nécessaire pour afficher les points à vérifier.','JavaScript is required to display the items needing review.','p')+'</noscript>'
