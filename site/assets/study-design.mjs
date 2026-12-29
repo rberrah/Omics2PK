@@ -3,31 +3,43 @@
 export const checks=[
   {
     "id": "target",
+    "evidenceFr": "Fiche de cible versionnée : définition, unité, méthode de mesure, moment de prédiction et usage prévu ; gelée avant comparaison.",
+    "evidenceEn": "Versioned target specification: definition, unit, measurement method, prediction time and intended use; frozen before comparison.",
     "fr": "Fixer la cible (p. ex. AUC ou clairance), ses unités, son mode de mesure et le moment de prédiction avant tout choix de modèle.",
     "en": "Prespecify the target (e.g. AUC or clearance), its units, measurement method and prediction time before model selection."
   },
   {
     "id": "timing",
+    "evidenceFr": "Table de disponibilité par variable : instant de prélèvement, délai analytique et instant de décision ; aucune information future dans les prédicteurs.",
+    "evidenceEn": "Predictor-availability table: sampling time, assay turnaround and decision time; no future information among predictors.",
     "fr": "Pour une prédiction a priori, exclure les omiques post-dose et toute information future ; une autre temporalité exige une question distincte.",
     "en": "For a priori prediction, exclude post-dose omics and future information; a different time point requires a separate question."
   },
   {
     "id": "alignment",
+    "evidenceFr": "Diagramme d’appariement et tableau agrégé des inclusions/exclusions : personnes, visites, doublons, fenêtres temporelles, données manquantes.",
+    "evidenceEn": "Matching diagram and aggregate inclusion/exclusion table: people, visits, duplicates, time windows and missing data.",
     "fr": "Vérifier les identifiants et fenêtres temporelles, les doublons et les appariements avant de construire la matrice d’analyse.",
     "en": "Verify identifiers and time windows, duplicates and matching before building the analysis matrix."
   },
   {
     "id": "baseline",
+    "evidenceFr": "Spécification des deux modèles et manifeste des partitions communes : populations comparées, covariables disponibles et même critère d’erreur.",
+    "evidenceEn": "Specifications of both models and a shared split manifest: compared populations, available covariates and identical error metric.",
     "fr": "Définir une référence adaptée à la cible et aux données disponibles ; comparer sur les mêmes personnes, avec les mêmes partitions et critères.",
     "en": "Define a baseline appropriate to the target and available data; compare on the same people with the same splits and metrics."
   },
   {
     "id": "leakage",
+    "evidenceFr": "Schéma de validation croisée imbriquée et journal des étapes ajustées par pli : imputation, mise à l’échelle, sélection, hyperparamètres ; test externe au réglage.",
+    "evidenceEn": "Nested cross-validation diagram and fold-wise fitting log: imputation, scaling, selection, hyperparameters; evaluation fold excluded from tuning.",
     "fr": "Répéter l’imputation, la normalisation apprise, la sélection et le réglage dans les plis d’entraînement appropriés ; ne pas consulter le test pour les choisir.",
     "en": "Repeat imputation, learned scaling, selection and tuning in the appropriate training folds; do not use test data to choose them."
   },
   {
     "id": "evaluation",
+    "evidenceFr": "Manifeste de partitions par personne, prédictions hors échantillon appariées, différence d’erreur avec incertitude et plan de validation externe.",
+    "evidenceEn": "Person-level split manifest, paired out-of-sample predictions, error difference with uncertainty and external validation plan.",
     "fr": "Garder chaque personne dans une seule partition ; définir l’évaluation indépendante, les erreurs appariées et leur incertitude. Une validation externe reste nécessaire pour la transportabilité.",
     "en": "Keep each person in one partition; define independent evaluation, paired errors and their uncertainty. External validation remains necessary for transportability."
   }
@@ -36,6 +48,8 @@ export const checks=[
 export const exampleAnswers=Object.freeze({
  target:'yes',timing:'yes',alignment:'unknown',baseline:'no',leakage:'no',evaluation:'no'
 });
+const evidenceFor=(item,lang)=>lang==='en'?item.evidenceEn:item.evidenceFr;
+const evidenceLabel=lang=>lang==='en'?'Evidence to document: ':'Preuve à documenter : ';
 const valid=new Set(['unknown','no','yes']);
 export function assess(answers={}){
  const failed=[],unknown=[];
@@ -59,16 +73,16 @@ export function designReport(answers={},lang='fr',fictional=false){
   fictional?(en?'Context: fictional training example (possibly revised).':'Contexte : exemple pédagogique fictif (éventuellement révisé).'):(en?'Context: user-declared protocol checklist.':'Contexte : liste de contrôle déclarée par l’utilisateur.'),
   en?'Scope: preparation aid, not model validation, a clinical tool or a substitute for review. No patient data included.':'Portée : aide à la préparation, ni validation du modèle, ni outil clinique, ni substitut à une revue. Aucune donnée patient incluse.',
   '',c[r.status],en?'DECLARATIONS (not independently verified)':'DÉCLARATIONS (non vérifiées indépendamment)'];
- for(const check of checks)lines.push('['+check.id+'] '+labels[a[check.id]]+' — '+check[lang]);
+ for(const check of checks)lines.push('['+check.id+'] '+labels[a[check.id]]+' — '+check[lang]+' '+evidenceLabel(lang)+evidenceFor(check,lang));
  lines.push('',en?'PRIORITY ACTIONS':'ACTIONS PRIORITAIRES');
- for(const [ids,prefix] of [[r.failed,c.no],[r.unknown,c.unknown]])for(const id of ids)lines.push('['+id+'] '+prefix+checks.find(ch=>ch.id===id)[lang]);
+ for(const [ids,prefix] of [[r.failed,c.no],[r.unknown,c.unknown]])for(const id of ids)lines.push('['+id+'] '+prefix+checks.find(ch=>ch.id===id)[lang]+' '+evidenceLabel(lang)+evidenceFor(checks.find(ch=>ch.id===id),lang));
  if(!r.failed.length&&!r.unknown.length)lines.push(en?'No missing or negative declarations. Independently document the evidence, protocol versions and evaluation before interpreting results.':'Aucune déclaration manquante ou négative. Documentez indépendamment les preuves, versions du protocole et évaluation avant d’interpréter les résultats.');
  lines.push('',en?'Keep this local review with the study protocol; revise and rerun the checklist after changes. No numerical validation score.':'Conservez cette revue locale avec le protocole ; révisez et relancez la liste après modification. Aucun score numérique de validation.');
  return lines.join('\n')+'\n';
 }
 export function mount(root,doc=document){
  const controls=Array.from(root.querySelectorAll('[data-design-answer]'));
- const status=root.querySelector('[data-design-status]'),actions=root.querySelector('[data-design-actions]');
+ const status=root.querySelector('[data-design-status]'),actions=root.querySelector('[data-design-actions]'),evidenceList=root.querySelector('[data-design-evidence-list]');
  const reset=root.querySelector('[data-design-reset]'),exportButton=root.querySelector('[data-design-export]');
  const example=root.querySelector('[data-design-example]'),scenario=root.querySelector('[data-design-scenario]');
  const readValues=()=>Object.fromEntries(controls.map(el=>[el.dataset.designAnswer,valid.has(el.value)?el.value:'unknown']));
@@ -84,11 +98,12 @@ export function mount(root,doc=document){
     const item=checks.find(check=>check.id===id);
     const li=doc.createElement('li');
     li.dataset.designAction=id;
-    li.textContent=prefix+item[lang];
+    li.textContent=prefix+item[lang]+' '+evidenceLabel(lang)+evidenceFor(item,lang);
     actions.append(li);
    }
   }
   actions.hidden=!result.failed.length&&!result.unknown.length;
+  if(evidenceList){evidenceList.replaceChildren();for(const item of checks){const li=doc.createElement('li');li.dataset.designEvidenceItem=item.id;li.textContent=item[lang]+' '+evidenceLabel(lang)+evidenceFor(item,lang);evidenceList.append(li);}}
  }
  controls.forEach(el=>{el.value='unknown';el.addEventListener('change',render)});
  example.addEventListener('click',()=>{

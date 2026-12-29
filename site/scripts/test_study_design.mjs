@@ -22,7 +22,7 @@ assert.match(designReport(exampleAnswers,'en',true),/fictional training example/
 assert.match(designReport({target:'<private>'},'en'),/\[target\] Not documented/);
 assert.ok(!designReport({target:'<private>'},'en').includes('<private>'));
 assert.equal(new Set(checks.map(c=>c.id)).size,checks.length);
-for(const c of checks)assert.ok(c.fr&&c.en&&c.fr!==c.en);
+for(const c of checks){assert.ok(c.fr&&c.en&&c.fr!==c.en);assert.ok(c.evidenceFr&&c.evidenceEn&&c.evidenceFr!==c.evidenceEn);for(const lang of ['fr','en'])assert.ok(designReport({},lang).includes(lang==='fr'?c.evidenceFr:c.evidenceEn));}
 console.log(n+' study-design states, invalid inputs and bilingual action coverage passed');
 
  // Minimal DOM double: actual mount, change/reset and locale observer callbacks.
@@ -34,19 +34,21 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  };
  const controls=checks.map(c=>({dataset:{designAnswer:c.id},value:'unknown',events:{},addEventListener(k,fn){this.events[k]=fn},focus(){this.focused=true}}));
  const status={textContent:''},actions={children:[],hidden:false,replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
+ const evidenceList={children:[],replaceChildren(){this.children=[]},append(el){this.children.push(el)}};
  const reset={addEventListener(k,fn){this.click=fn}},example={addEventListener(k,fn){this.click=fn}},scenario={hidden:true},exportButton={addEventListener(k,fn){this.click=fn}};
  let exportedBlob,downloadName,revoked=false;
  const doc={documentElement:{lang:'fr'},createElement(tag){return tag==='a'?{click(){downloadName=this.download},remove(){}}:{textContent:'',dataset:{}}},body:{append(){}},defaultView:{Blob,URL:{createObjectURL(blob){exportedBlob=blob;return 'blob:test'},revokeObjectURL(){revoked=true}},setTimeout(fn){fn()}}};
- const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-reset]':reset,'[data-design-example]':example,'[data-design-scenario]':scenario,'[data-design-export]':exportButton}[s]}};
+ const root={querySelectorAll(){return controls},querySelector(s){return {'[data-design-status]':status,'[data-design-actions]':actions,'[data-design-evidence-list]':evidenceList,'[data-design-reset]':reset,'[data-design-example]':example,'[data-design-scenario]':scenario,'[data-design-export]':exportButton}[s]}};
  const unmount=mount(root,doc);
  assert.equal(actions.children.length,6);
+ assert.equal(evidenceList.children.length,6);assert.match(evidenceList.children[4].textContent,/Schéma de validation croisée imbriquée/);
  assert.ok(status.textContent.includes('Informations manquantes'));
  controls[1].value='no';controls[1].events.change();
  assert.ok(status.textContent.includes('corrigé'));
  assert.ok(actions.children[0].textContent.includes('post-dose'));
  doc.documentElement.lang='en';observerCallback();
  assert.ok(status.textContent.includes('Revise'));
- assert.ok(actions.children[0].textContent.startsWith('To revise:'));
+ assert.ok(actions.children[0].textContent.startsWith('To revise:'));assert.match(evidenceList.children[4].textContent,/Nested cross-validation diagram/);
  assert.equal(controls[1].value,'no');
  example.click();
  assert.equal(scenario.hidden,false);
@@ -62,7 +64,7 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  assert.deepEqual(actions.children.map(c=>c.dataset.designAction),['alignment']);
  assert.equal(scenario.hidden,false);
  for(const control of controls){control.value='yes';control.events.change()}
- assert.equal(actions.hidden,true);
+ assert.equal(actions.hidden,true);assert.equal(evidenceList.children.length,6);
  assert.ok(status.textContent.includes('neither model validity nor predictive gain'));
  reset.click();
  assert.equal(scenario.hidden,true);

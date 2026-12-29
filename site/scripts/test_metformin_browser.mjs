@@ -196,6 +196,7 @@ try{
   await designStatus.waitFor({state:'visible'});
   assert.equal(await answers.count(),6);
   assert.equal(await designActions.locator('li').count(),6);
+  const evidencePanel=tool.locator('[data-design-evidence]');await evidencePanel.locator('summary').click();assert.equal(await evidencePanel.locator('[data-design-evidence-item]').count(),6);assert.match(await evidencePanel.innerText(),lang==='fr'?/Schéma de validation croisée imbriquée/:/Nested cross-validation diagram/);
   assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
   assert.equal(await page.locator('input[type=file],form').count(),0);
   const timing=tool.locator('[data-design-answer=timing]');
@@ -206,7 +207,7 @@ try{
   if(await menu.isVisible())await menu.click();
   await language(other).click();assert.equal(await page.locator('html').getAttribute('lang'),other);
   assert.equal(await timing.inputValue(),'no');
-  assert.match(await designActions.innerText(),other==='en'?/To revise:/:/À corriger :/);
+  assert.match(await designActions.innerText(),other==='en'?/To revise:/:/À corriger :/);assert.match(await evidencePanel.innerText(),other==='fr'?/Schéma de validation croisée imbriquée/:/Nested cross-validation diagram/);
   await language(lang).click();
   if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
   async function toolEvidence(name){
@@ -248,11 +249,11 @@ try{
   assert.match(await designStatus.innerText(),/Informations manquantes|Information is missing/);
   assert.deepEqual(await designActions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction)),['alignment']);
   for(const answer of await answers.all())await answer.selectOption('yes');
-  assert.ok(await designActions.isHidden());
+  assert.ok(await designActions.isHidden());assert.ok(await evidencePanel.locator('[data-design-evidence-item=leakage]').isVisible());
   assert.match(await designStatus.innerText(),/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
   await toolEvidence('documented');
   report=await exportReview(lang);assert.match(report,lang==='fr'?/Aucune déclaration manquante ou négative/:/No missing or negative declarations/);
-  assert.match(report,lang==='fr'?/non vérifiées indépendamment/:/not independently verified/);
+  assert.match(report,lang==='fr'?/non vérifiées indépendamment/:/not independently verified/);assert.match(report,lang==='fr'?/Schéma de validation croisée imbriquée/:/Nested cross-validation diagram/);
   await tool.locator('[data-design-reset]').click();
   assert.ok(await scenario.isHidden());
   assert.equal(await designActions.locator('li').count(),6);
