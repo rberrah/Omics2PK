@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checks,assess,mount,exampleAnswers,designReport} from '../assets/study-design.mjs';
+import {checks,assess,mount,exampleAnswers,designReport,availabilityReview,availabilityText} from '../assets/study-design.mjs';
 let n=0;
 for(let i=0;i<3**checks.length;i++){
  let x=i;const a={};
@@ -76,3 +76,20 @@ console.log(n+' study-design states, invalid inputs and bilingual action coverag
  assert.deepEqual(observed.attributeFilter,['lang']);
  unmount();assert.equal(disconnected,true);
  console.log('Study-design UI double: missing, failed, locale, all documented, reset and observer lifecycle passed');
+
+const availabilityExample={total:'6',paired:'3',full:'6',matched:'3',augmented:'4'};
+const a=availabilityReview(availabilityExample);
+assert.deepEqual(a,{status:'ok',coverage:.5,full:6,matched:3,augmented:4,naive:-2,delta:1,selection:-3,excluded:9});
+assert.match(availabilityText(a,'fr').join(' '),/Le signe s’inverse/);
+assert.match(availabilityText(a,'en').join(' '),/sign reverses/);
+assert.equal(availabilityReview({...availabilityExample,paired:'0'}).status,'invalid');
+assert.equal(availabilityReview({...availabilityExample,paired:'7'}).status,'invalid');
+assert.equal(availabilityReview({...availabilityExample,paired:'3.5'}).status,'invalid');
+assert.equal(availabilityReview({...availabilityExample,full:'0x6'}).status,'invalid');
+assert.equal(availabilityReview({...availabilityExample,full:'-1'}).status,'invalid');
+assert.equal(availabilityReview({...availabilityExample,full:'1'}).status,'inconsistent');
+assert.equal(availabilityReview({...availabilityExample,paired:'6'}).status,'inconsistent');
+assert.equal(availabilityReview({...availabilityExample,augmented:''}).status,'missing');
+assert.equal(availabilityReview({...availabilityExample,augmented:'3,5'}).delta,.5);
+assert.equal(availabilityReview({...availabilityExample,paired:'6',full:'3'}).excluded,null);
+console.log('Aggregate availability review: 13 assertions passed');
