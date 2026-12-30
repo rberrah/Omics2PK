@@ -274,7 +274,7 @@ def guide(base):
            'For a comparison on the same people, compute each person’s dᵢ = augmented absolute error − clinical absolute error, then resample people together with both errors. The interval for the mean dᵢ thus preserves error dependence. Resampling models separately destroys it; a narrower interval does not make that method valid. If a person has multiple visits, keep their visit block together.','p')
         +t('Sur des prédictions hors pli déjà calculées, ce bootstrap est descriptif : il ne réestime pas les modèles et n’intègre pas toute l’incertitude d’apprentissage. Un intervalle contenant zéro ne démontre ni l’équivalence ni une absence de gain.',
            'For already-computed out-of-fold predictions, this bootstrap is descriptive: it does not refit models or capture all training uncertainty. An interval containing zero establishes neither equivalence nor absence of gain.','p')+'</div>'
-        +'<p>'+a('practice/#paired-errors','Calculer la différence des erreurs appariées','Calculate the paired error difference',base=base)+' · '+a('practice/#paired-bootstrap','Comparer trois rééchantillonnages sur les mêmes données','Compare three resampling schemes on the same data',base=base)+'</p>' 
+        +'<p>'+a('practice/#paired-errors','Calculer la différence des erreurs appariées','Calculate the paired error difference',base=base)+' · '+a('practice/#paired-bootstrap','Comparer trois rééchantillonnages sur les mêmes données','Compare three resampling schemes on the same data',base=base)+' · '+a('practice/#availability','Détecter un faux gain par sélection des sujets','Detect false gain from participant selection',base=base)+'</p>' 
         +'</div></section>'
         '<section class="course-step"><div class="step-number">9</div><div>'
         +t('Ne passer au PopPK qu’après avoir une question et des données compatibles','Move to PopPK only when the question and data support it','h2')
@@ -580,6 +580,42 @@ def weighted_tuning_figure(choice):
     return out+'</figure>'
 
 
+def matched_availability_rows():
+    """Synthetic held-out absolute errors; absent omics predictions stay absent."""
+    return tuple(zip("ABCDEF", (1,3,5,9,9,9), (3,4,5,None,None,None)))
+
+
+def matched_availability_metrics():
+    rows = matched_availability_rows()
+    matched = [r for r in rows if r[2] is not None]
+    return (sum(r[1] for r in rows)/len(rows),
+            sum(r[1] for r in matched)/len(matched),
+            sum(r[2] for r in matched)/len(matched))
+
+
+def matched_availability_table():
+    out = '<table class="paired-errors" data-availability-table><caption>'+t('Erreurs absolues hors apprentissage (unités fictives)','Held-out absolute errors (fictional units)')+'</caption><thead><tr>'
+    for fr,en in [('Sujet','Person'),('Clinique','Clinical'),('Clinique + omiques','Clinical + omics')]:
+        out += '<th scope="col">'+t(fr,en)+'</th>'
+    out += '</tr></thead><tbody>'
+    for person,clinical,augmented in matched_availability_rows():
+        out += f'<tr data-person="{person}" data-clinical="{clinical}" data-augmented="{augmented if augmented is not None else ""}"><th scope="row">{person}</th><td>{clinical}</td><td>'
+        out += str(augmented) if augmented is not None else t('Non disponible','Unavailable')
+        out += '</td></tr>'
+    return out+'</tbody></table>'
+
+
+def matched_availability_figure():
+    all_clinical, matched_clinical, matched_augmented = matched_availability_metrics()
+    out = '<figure data-availability-figure style="margin:.75rem 0;min-width:0"><figcaption>'+t('Même échelle, deux comparaisons : MAE (unités fictives)','Same scale, two comparisons: MAE (fictional units)')+'</figcaption>'
+    for label, rows in [(('Comparaison non appariée (6 contre 3)','Unmatched comparison (6 versus 3)'), [('all',all_clinical,('Clinique : 6','Clinical: 6')),('augmented',matched_augmented,('Enrichi : 3','Augmented: 3'))]), (('Comparaison appariée (A, B, C)','Matched comparison (A, B, C)'), [('matched',matched_clinical,('Clinique : 3','Clinical: 3')),('augmented',matched_augmented,('Enrichi : 3','Augmented: 3'))])]:
+        out += '<p><strong>'+t(*label)+'</strong></p>'
+        for key,value,names in rows:
+            out += f'<div data-availability-metric="{key}" data-availability-value="{value:g}" style="margin:.35rem 0"><div style="display:flex;justify-content:space-between;gap:.5rem"><span>'+t(*names)+f'</span><strong>{value:g}</strong></div><div aria-hidden="true" style="border:1px solid currentColor;height:1rem;border-radius:.2rem"><div style="width:{value/6*100:.6f}%;height:100%;background:#0e7490"></div></div></div>'
+        out += '<div aria-hidden="true" style="display:flex;justify-content:space-between"><span>0</span><span>3</span><span>6</span></div>'
+    return out+t('ΔMAE : 4 − 6 = −2 (non apparié) ; 4 − 3 = +1 (apparié). La seconde comparaison est valide pour les trois sujets ayant des omiques, pas pour l’ensemble des six.','ΔMAE: 4 − 6 = −2 (unmatched); 4 − 3 = +1 (matched). The second comparison is valid for the three people with omics, not for all six.','p')+'</figure>'
+
+
 def practice(base):
     boot = paired_bootstrap_examples()
     def interval(key,fr):
@@ -621,7 +657,12 @@ def practice(base):
        'Exemple fictif : les 31 personnes d’apprentissage externe sont réparties en deux plis internes de validation de 6 et 25 personnes. Après ajustement dans leurs trains respectifs, k = 1 donne des MAE de 2 et 8 ; k = 2 donne 9 et 5, dans des unités fictives. Chaque personne doit avoir le même poids dans la MAE de sélection. Quel k retenir avant le test externe ?',
        'Fictional example: the 31 outer-training people are divided into two inner validation folds of 6 and 25 people. After fitting in their respective training sets, k = 1 gives MAEs of 2 and 8; k = 2 gives 9 and 5, in fictional units. Each person must have equal weight in the selection MAE. Which k should be chosen before outer testing?',
        'k = 2. La MAE pondérée par personne vaut (6 × 2 + 25 × 8)/31 = 6,84 pour k = 1 et (6 × 9 + 25 × 5)/31 = 5,77 pour k = 2. La moyenne non pondérée donne 5 et 7 : elle compare un autre objectif. Un même poids par personne est le critère fixé ici ; les données et erreurs sont fictives.',
-       'k = 2. Per-person MAE is (6 × 2 + 25 × 8)/31 = 6.84 for k = 1 and (6 × 9 + 25 × 5)/31 = 5.77 for k = 2. The unweighted mean gives 5 and 7: it targets a different objective. Equal person weight is the prespecified criterion here; data and errors are fictional.')
+       'k = 2. Per-person MAE is (6 × 2 + 25 × 8)/31 = 6.84 for k = 1 and (6 × 9 + 25 × 5)/31 = 5.77 for k = 2. The unweighted mean gives 5 and 7: it targets a different objective. Equal person weight is the prespecified criterion here; data and errors are fictional.'),
+      ('Avancé','Advanced','Détecter un faux gain lié à la disponibilité omique','Detect a false gain due to omics availability',
+       'Six sujets réservés ont une erreur clinique ; seuls A, B et C ont aussi une prédiction enrichie. Les erreurs sont absolues et fictives. Quel ΔMAE (enrichi − clinique) répond à la question de la valeur ajoutée sur les mêmes sujets ?',
+       'Six held-out people have clinical errors; only A, B and C also have augmented predictions. These are fictional absolute errors. Which delta MAE (augmented minus clinical) addresses incremental value in the same people?',
+       'Sur A, B et C, la MAE clinique est (1 + 3 + 5)/3 = 3 et la MAE enrichie (3 + 4 + 5)/3 = 4 : ΔMAE = +1 unité. Comparer à la MAE clinique des six (6) donne −2, mais confond performance et sélection des sujets. Le résultat apparié ne démontre ni une dégradation généralisable ni la performance chez D, E et F ; étudier la disponibilité omique et valider sur une population cible indépendante.',
+       'In A, B and C, clinical MAE is (1 + 3 + 5)/3 = 3 and augmented MAE is (3 + 4 + 5)/3 = 4: delta MAE = +1 unit. Comparing to clinical MAE in all six (6) gives −2 but confounds performance with participant selection. The matched result establishes neither generalizable deterioration nor performance in D, E and F; investigate omics availability and validate in an independent target population.')
     ]
     out = '<section class="small-hero">'+a('','Retour à Omics2PK','Back to Omics2PK',base=base)+t('Exercices','Practice','h1')+t('Résolvez chaque problème indépendamment avant de consulter sa correction.','Solve each problem independently before revealing its worked answer.','p','lede')+'</section>'
     choices = [
@@ -702,14 +743,29 @@ def practice(base):
          'À revoir : cela utilise le test comme validation et rend son évaluation dépendante du choix de k. La MAE de sélection doit provenir des plis internes.',
          'Review: this uses the test as validation and makes its evaluation depend on the choice of k. Selection MAE must come from the inner folds.')
       ])
+      ,('availability', [
+         ('naive','−2 : gain de l’enrichissement','−2: benefit from augmentation',
+          'Incorrect : les deux moyennes portent sur des sujets différents. Une baisse apparente ne démontre pas un gain incrémental.',
+          'Incorrect: the two means concern different people. An apparent reduction does not demonstrate incremental benefit.'),
+         ('zero','−4 : remplacer les erreurs manquantes par zéro','−4: replace missing errors with zero',
+          'Incorrect : une prédiction absente n’est pas une prédiction parfaite. (3 + 4 + 5)/6 = 2 donne −4 face à 6, mais cette imputation ne mesure pas la performance.',
+          'Incorrect: a missing prediction is not a perfect prediction. (3 + 4 + 5)/6 = 2 gives −4 versus 6, but this imputation does not measure performance.'),
+         ('matched','+1 : erreur moyenne plus grande sur A, B et C','+1: higher mean error in A, B and C',
+          'Exact : 4 − 3 = +1 sur les trois mêmes sujets. Aucun gain observé sur ce sous-groupe ; aucune conclusion directe pour les trois autres.',
+          'Correct: 4 − 3 = +1 in the same three people. No observed benefit in this subgroup; no direct conclusion for the other three.')
+       ])
     ]
-    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1),(2,0,1),(2,0,1))
+    orders = ((0,1,2),(1,2,0),(2,0,1),(2,0,1),(2,0,1),(2,0,1),(2,0,1),(1,0,2))
     for (lfr,len_,hfr,hen,qfr,qen,afr,aen),(key,options),order in zip(exercises,choices,orders,strict=True):
         options = [options[i] for i in order]
         anchor = ' id="paired-errors"' if key == 'paired-gain' else (' id="paired-bootstrap"' if key == 'paired-bootstrap' else (' id="predose-fold"' if key == 'leakage' else (' id="nested-tuning"' if key == 'nested-tuning' else (' id="weighted-tuning"' if key == 'weighted-tuning' else ''))))
+        if key == 'availability':
+            anchor = ' id="availability"'
         out += '<section class="course-step"'+anchor+' data-practice-case="'+key+'"><div class="step-number">?</div><div>'+t(lfr,len_,'p')+t(hfr,hen,'h2')+t(qfr,qen,'p')
         if key == 'paired-gain':
             out += paired_gain_calculation()
+        if key == 'availability':
+            out += matched_availability_table()
         out += '<div class="practice-choices" role="group" aria-labelledby="practice-'+key+'-prompt">'+t('Choisissez une réponse','Choose an answer','p').replace('<p ', '<p id="practice-'+key+'-prompt" ',1)
         for value,ofr,oen,ffr,fen in options:
             out += '<button type="button" disabled aria-pressed="false" data-practice-choice="'+value+'">'+t(ofr,oen)+'</button>'
@@ -723,6 +779,8 @@ def practice(base):
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+nested_tuning_figure(value)+'</div>'
             elif key == 'weighted-tuning':
                 out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+weighted_tuning_figure(value)+'</div>'
+            elif key == 'availability':
+                out += '<div hidden data-practice-feedback="'+value+'">'+t(ffr,fen,'p')+matched_availability_figure()+'</div>'
             else:
                 out += t(ffr,fen,'p').replace('<p ', '<p hidden data-practice-feedback="'+value+'" ',1)
         out += '</div><button type="button" disabled class="practice-reset" data-practice-reset>'+t('Réessayer','Try again')+'</button><details class="method-note"><summary>'+t('Voir la correction','Reveal worked answer')+'</summary>'+t(afr,aen,'p')
@@ -734,8 +792,10 @@ def practice(base):
             out += nested_tuning_figure('nested')+'<p>'+t('Principe méthodologique :','Methodological principle:')+' <a href="https://doi.org/10.1186/1471-2105-7-91">Varma &amp; Simon (2006)</a>.</p>'
         if key == 'weighted-tuning':
             out += weighted_tuning_figure('person')
+        if key == 'availability':
+            out += matched_availability_figure()
         out += '</details>'
-        if key in ('paired-gain','paired-bootstrap'):
+        if key in ('paired-gain','paired-bootstrap','availability'):
             out += '<p>'+a('guide/#interpret-gain','Revoir la méthode d’interprétation du gain','Review the method for interpreting gain',base=base)+'</p>'
         out += '</div></section>'
     out += '<noscript>'+t('Activez JavaScript pour vérifier les calculs et répondre aux choix ; les corrections détaillées restent disponibles.','Enable JavaScript to check calculations and select answers; worked answers remain available.')+'</noscript>'
