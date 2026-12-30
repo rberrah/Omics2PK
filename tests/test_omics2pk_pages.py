@@ -334,7 +334,7 @@ class Omics2PKPagesTests(unittest.TestCase):
         self.assertIn("physical units unconfirmed",game)
         self.assertIn("3,0336",practice)
         self.assertIn("31 personnes",practice)
-        self.assertEqual(practice.count('data-fr="Voir la correction"'),7)
+        self.assertEqual(practice.count('data-fr="Voir la correction"'),8)
         self.assertEqual(practice.count('data-pair-clinical="'),4)
         self.assertEqual(practice.count('hidden data-paired-result="'),6)
         self.assertIn('data-paired-answer disabled',practice)
