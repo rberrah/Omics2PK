@@ -192,6 +192,18 @@ try{
 
   // Independent Tools entry, no Game progression or sensitive data entry.
   await page.goto(origin+'/analyze/?lang='+lang+'#study-design');
+  const availability=page.getByTestId('availability-review'),outputAvailability=availability.locator('[data-availability-output]');
+  await availability.locator('[data-availability-example]').click();assert.match(await outputAvailability.innerText(),lang==='fr'?/Le signe s’inverse/:/sign reverses/);assert.match(await outputAvailability.innerText(),/50/);
+  const fieldsAvailability=availability.locator('[data-availability-input]');
+  assert.equal(await fieldsAvailability.count(),5);
+  await availability.locator('[data-availability-input=paired]').fill('7');assert.match(await outputAvailability.innerText(),lang==='fr'?/effectifs entiers positifs/:/positive integer counts/);
+  await availability.locator('[data-availability-input=paired]').fill('3');
+  await availability.locator('[data-availability-input=full]').fill('1');assert.match(await outputAvailability.innerText(),lang==='fr'?/incompatibles/:/inconsistent/);
+  await availability.locator('[data-availability-example]').click();
+  assert.ok(await availability.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.equal((await new AxeBuilder({page}).include('[data-testid=availability-review]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()).violations.length,0);
+  await availability.screenshot({path:resolve(output,[width,lang,theme,'availability-review'].join('-')+'.png'),animations:'disabled',style:'header.sticky, .mirror-header {visibility:hidden!important}'});
+  await availability.locator('[data-availability-reset]').click();assert.deepEqual(await fieldsAvailability.evaluateAll(els=>els.map(e=>e.value)),['','','','','']);
   const tool=page.getByTestId('study-design-tool'),designStatus=tool.locator('[data-design-status]'),designActions=tool.locator('[data-design-actions]'),answers=tool.locator('[data-design-answer]');
   await designStatus.waitFor({state:'visible'});
   assert.equal(await answers.count(),6);

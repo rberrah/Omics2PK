@@ -608,7 +608,7 @@ def matched_availability_table():
 def matched_availability_figure():
     all_clinical, matched_clinical, matched_augmented = matched_availability_metrics()
     out = '<figure data-availability-figure style="margin:.75rem 0;min-width:0"><figcaption>'+t('Même échelle, deux comparaisons : MAE (unités fictives)','Same scale, two comparisons: MAE (fictional units)')+'</figcaption>'
-    for label, rows in [(('Comparaison non appariée (6 contre 3)','Unmatched comparison (6 versus 3)'), [('all',all_clinical,('Clinique : 6','Clinical: 6')),('augmented',matched_augmented,('Enrichi : 3','Augmented: 3'))]), (('Comparaison appariée (A, B, C)','Matched comparison (A, B, C)'), [('matched',matched_clinical,('Clinique : 3','Clinical: 3')),('augmented',matched_augmented,('Enrichi : 3','Augmented: 3'))])]:
+    for label, rows in [(('Comparaison non appariée (6 contre 3)','Unmatched comparison (6 versus 3)'), [('all',all_clinical,('Clinique (n = 6)','Clinical (n = 6)')),('augmented',matched_augmented,('Enrichi (n = 3)','Augmented (n = 3)'))]), (('Comparaison appariée (A, B, C)','Matched comparison (A, B, C)'), [('matched',matched_clinical,('Clinique (n = 3)','Clinical (n = 3)')),('augmented',matched_augmented,('Enrichi (n = 3)','Augmented (n = 3)'))])]:
         out += '<p><strong>'+t(*label)+'</strong></p>'
         for key,value,names in rows:
             out += f'<div data-availability-metric="{key}" data-availability-value="{value:g}" style="margin:.35rem 0"><div style="display:flex;justify-content:space-between;gap:.5rem"><span>'+t(*names)+f'</span><strong>{value:g}</strong></div><div aria-hidden="true" style="border:1px solid currentColor;height:1rem;border-radius:.2rem"><div style="width:{value/6*100:.6f}%;height:100%;background:#0e7490"></div></div></div>'
@@ -805,6 +805,16 @@ def learn(base):
     # Legacy route kept for old links; the navigation now points to /guide/.
     return guide(base)
 
+def availability_review_tool(base):
+    fields = [('total','Nombre de sujets évalués par la référence clinique','People evaluated by clinical baseline'),('paired','Nombre de sujets évalués par les deux modèles','People evaluated by both models'),('full','MAE clinique : tous les sujets','Clinical MAE: all people'),('matched','MAE clinique : sujets appariés','Clinical MAE: matched people'),('augmented','MAE enrichie : mêmes sujets appariés','Augmented MAE: same matched people')]
+    controls = ''.join('<div class="design-check"><label for="avail-'+key+'">'+t(fr,en)+'</label><input id="avail-'+key+'" data-availability-input="'+key+'" type="text" inputmode="'+('numeric' if key in ('total','paired') else 'decimal')+'" autocomplete="off"></div>' for key,fr,en in fields)
+    return ('<section id="availability-review" class="construction study-design" data-testid="availability-review">'+t('Comparer les performances sur une cohorte appariée','Compare performance on a matched cohort','h2')
+      +t('Outil pratique : utilisez uniquement des effectifs agrégés et des MAE hors apprentissage calculées dans les mêmes unités, sur la même cible et les mêmes partitions pertinentes. Ne saisissez ni identifiant ni donnée individuelle. Rien n’est envoyé ni enregistré.','Practical tool: enter only aggregate counts and held-out MAEs computed in the same units, for the same endpoint and relevant splits. Enter no identifier or individual data. Nothing is sent or stored.','p')
+      +'<div class="design-controls">'+controls+'</div><div class="actions"><button type="button" class="btn btn-outline" data-availability-example>'+t('Charger l’exemple fictif','Load fictional example')+'</button> <button type="button" class="btn btn-outline" data-availability-reset>'+t('Réinitialiser','Reset')+'</button></div><div role="status" aria-live="polite" data-availability-output></div>'
+      +t('La couverture est celle de l’échantillon évalué, pas de la population cible. Le calcul ne vérifie ni les identifiants, ni l’indépendance, ni l’incertitude ; une différence descriptive n’établit pas un bénéfice généralisable. Utilisez des MAE calculées par personne, non une moyenne non pondérée de plis.','Coverage concerns the evaluated sample, not the target population. The calculation does not verify identities, independence or uncertainty; a descriptive difference does not establish generalizable benefit. Use person-weighted MAEs, not an unweighted fold mean.','p')
+      +'<p>'+a('practice/#availability','Comprendre le piège du gain apparent','Understand the apparent-gain pitfall',base=base)+'</p><noscript>'+t('JavaScript est requis pour calculer les agrégats.','JavaScript is required to calculate aggregates.')+'</noscript></section>')
+
+
 def study_design_tool(base):
     rows = [
       [
@@ -869,7 +879,7 @@ def analyze(base):
         +t('L’outil d’analyse Omics2PK n’est pas encore publié','The Omics2PK analysis tool is not published yet','h1')
         +t('Le dépôt contient déjà des moteurs, contrats, tests et benchmarks de recherche. Mais les exposer comme un outil web prêt à analyser des données réelles serait prématuré : le workflow public ne doit ni accepter des données patients, ni donner l’impression qu’une validation Omics→PK générale est acquise.',
            'The repository already contains research engines, contracts, tests and benchmarks. But exposing them as a web tool ready for real data would be premature: the public workflow must neither accept patient data nor imply that general Omics→PK validation has been achieved.','p','lede')+'</section>'
-        +study_design_tool(base)
+        +study_design_tool(base)+availability_review_tool(base)
         +'<section class="construction" data-testid="analyze-in-progress">'
         '<div class="status-pill">'+t('En cours de développement','In development')+'</div>'
         +t('Ce que devra faire Analyze','What Analyze will eventually do','h2')
