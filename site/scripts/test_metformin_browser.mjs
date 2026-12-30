@@ -275,7 +275,8 @@ try{
    'paired-bootstrap':{separate:['[−3,0 ; 2,0]','[−3.0 ; 2.0]'],paired:['[−3,5 ; 2,5]','[−3.5 ; 2.5]'],fixed:['[−1,5 ; 0,5]','[−1.5 ; 0.5]']},
    leakage:{all:['informés par le sujet test','would use the test person'],train:['appliquez-les sans réestimation','apply them to the test person without refitting'],post:['état moléculaire induit','treatment-induced molecular state']},
    'nested-tuning':{prefit:['ont déjà influencé le prétraitement','already influenced preprocessing'],nested:['entièrement réservé jusqu’à l’évaluation','fully held out until evaluation'],outer:['réutilisé pour choisir k','reused to choose k']},
-   'weighted-tuning':{fold:['même poids que le grand','same weight as the large fold'],person:['5,77 est inférieur à 6,84','5.77 is lower than 6.84'],outer:['utilise le test comme validation','uses the test as validation']}
+   'weighted-tuning':{fold:['même poids que le grand','same weight as the large fold'],person:['5,77 est inférieur à 6,84','5.77 is lower than 6.84'],outer:['utilise le test comme validation','uses the test as validation']},
+   availability:{naive:['sujets différents','different people'],zero:['prédiction absente','missing prediction'],matched:['4 − 3 = +1','4 − 3 = +1']}
   };
   for(const [key,expected] of Object.entries(practiceCases)){
    const section=page.locator('[data-practice-case="'+key+'"]'),buttons=section.locator('[data-practice-choice]'),feedback=section.locator('[data-practice-feedback]');
@@ -306,6 +307,14 @@ try{
     assert.ok(await selected.isVisible());
     assert.ok((await selected.innerText()).includes(phrases[lang==='fr'?0:1]));
     assert.equal(await section.locator('[data-practice-feedback]:visible').count(),1);
+    if(key==='availability'){
+     const table=section.locator('[data-availability-table]'),figure=selected.locator('[data-availability-figure]');
+     assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.map(r=>[Number(r.dataset.clinical),r.dataset.augmented===''?null:Number(r.dataset.augmented)])),[[1,3],[3,4],[5,5],[9,null],[9,null],[9,null]]);
+     assert.deepEqual(await figure.locator('[data-availability-value]').evaluateAll(rows=>rows.map(r=>Number(r.dataset.availabilityValue))),[6,4,3,4]);
+     assert.ok(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     assert.ok(await figure.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     await figure.screenshot({path:resolve(output,[width,lang,theme,'availability-'+value].join('-')+'.png'),animations:'disabled',style:'header.sticky, .mirror-header {visibility:hidden!important}'});
+    }
     if(key==='weighted-tuning'){
      const figure=selected.locator('[data-weighted-tuning]');
      const rows=await figure.locator('[data-weighted-value]').evaluateAll(els=>els.map(el=>[el.dataset.weightedMetric,Number(el.dataset.weightedK),Number(el.dataset.weightedValue)]));
