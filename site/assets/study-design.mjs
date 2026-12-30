@@ -24,8 +24,8 @@ export const checks=[
   },
   {
     "id": "baseline",
-    "evidenceFr": "Spécification des deux modèles et manifeste des partitions communes : populations comparées, covariables disponibles et même critère d’erreur.",
-    "evidenceEn": "Specifications of both models and a shared split manifest: compared populations, available covariates and identical error metric.",
+    "evidenceFr": "Spécification des deux modèles et manifeste des partitions communes : populations comparées, covariables disponibles et même critère d’erreur. Documenter les effectifs de la cohorte cible évaluée et de la sous-cohorte appariée, les motifs de disponibilité et la MAE de référence dans chacune.",
+    "evidenceEn": "Specifications of both models and a shared split manifest: compared populations, available covariates and identical error metric. Document the evaluated target-cohort and matched-subcohort counts, reasons for availability, and baseline MAE in each.",
     "fr": "Définir une référence adaptée à la cible et aux données disponibles ; comparer sur les mêmes personnes, avec les mêmes partitions et critères.",
     "en": "Define a baseline appropriate to the target and available data; compare on the same people with the same splits and metrics."
   },
@@ -121,7 +121,51 @@ export function mount(root,doc=document){
  observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  return ()=>observer.disconnect();
 }
+
+const availabilityKeys=['total','paired','full','matched','augmented'];
+const aggregateNumber=v=>{const s=String(v??'').trim();return /^\d+(?:[.,]\d+)?$/.test(s)?Number(s.replace(',','.')):NaN;};
+export function availabilityReview(input){
+ if(availabilityKeys.some(k=>String(input?.[k]??'').trim()===''))return {status:'missing'};
+ const [total,paired,full,matched,augmented]=availabilityKeys.map(k=>aggregateNumber(input[k]));
+ if(!Number.isSafeInteger(total)||!Number.isSafeInteger(paired)||total<1||paired<1||paired>total||![full,matched,augmented].every(v=>Number.isFinite(v)&&v>=0))return {status:'invalid'};
+ const coverage=paired/total;
+ const diff=full-coverage*matched,tol=1e-10*Math.max(1,full,matched);
+ if((paired===total&&Math.abs(full-matched)>tol)||(paired<total&&diff<-tol))return {status:'inconsistent'};
+ const excluded=paired===total?null:Math.max(0,diff/(1-coverage));
+ if(excluded!==null&&!Number.isFinite(excluded))return {status:'invalid'};
+ return {status:'ok',coverage,full,matched,augmented,naive:augmented-full,delta:augmented-matched,selection:matched-full,excluded};
+}
+export function availabilityText(result,lang){
+ const en=lang==='en',fmt=v=>new Intl.NumberFormat(en?'en':'fr',{maximumFractionDigits:4}).format(v);
+ if(result.status==='missing')return en?'Enter all five aggregate fields to compare.':'Renseignez les cinq agrégats pour comparer.';
+ if(result.status==='invalid')return en?'Enter positive integer counts (paired ≤ total) and finite nonnegative MAEs. Use decimal comma or point, without thousands separators.':'Renseignez des effectifs entiers positifs (appariés ≤ total) et des MAE finies non négatives. Virgule ou point décimal, sans séparateur de milliers.';
+ if(result.status==='inconsistent')return en?'The clinical MAEs are inconsistent with the counts if treated as exact. Check the populations, units and rounding before interpreting.':'Les MAE cliniques sont incompatibles avec les effectifs si elles sont prises comme exactes. Vérifiez les populations, unités et arrondis avant d’interpréter.';
+ const r=result,coverage=new Intl.NumberFormat(en?'en':'fr',{style:'percent',maximumFractionDigits:1}).format(r.coverage);
+ return [
+ (en?'Matched coverage: ':'Couverture appariée : ')+coverage+'.',
+ (en?'Matched delta MAE (augmented − clinical): ':'ΔMAE appariée (enrichi − clinique) : ')+fmt(r.delta)+'. '+(r.delta<0?(en?'Lower observed MAE.':'MAE observée plus faible.'):r.delta>0?(en?'Higher observed MAE.':'MAE observée plus élevée.'):(en?'Identical observed MAE; this is not equivalence.':'MAE observée identique ; ce n’est pas une équivalence.')),
+ (en?'Clinical MAE shift (matched − all): ':'Écart de MAE clinique (appariés − tous) : ')+fmt(r.selection)+'.',
+ (r.excluded===null?(en?'All evaluated people are matched.':'Tous les sujets évalués sont appariés.'):(en?'Implied clinical MAE in excluded people (if inputs exact): ':'MAE clinique déduite des sujets exclus (si valeurs exactes) : ')+fmt(r.excluded)+'.'),
+ (en?'Unmatched delta MAE: ':'ΔMAE non appariée : ')+fmt(r.naive)+'. '+(r.coverage===1?(en?'Same people if the declared matching is correct.':'Mêmes sujets si l’appariement déclaré est correct.'):(en?'Do not interpret this as incremental benefit: denominators differ.':'Ne pas interpréter comme un gain incrémental : les dénominateurs diffèrent.')),
+ ...(r.coverage<1&&r.naive*r.delta<0?[en?'The sign reverses after matching.':'Le signe s’inverse après appariement.']:[])
+ ];
+}
+export function mountAvailability(root,doc=document){
+ const controls=Array.from(root.querySelectorAll('[data-availability-input]')),output=root.querySelector('[data-availability-output]');
+ const render=()=>{
+  const result=availabilityReview(Object.fromEntries(controls.map(el=>[el.dataset.availabilityInput,el.value]))),content=availabilityText(result,doc.documentElement.lang);
+  output.replaceChildren();
+  if(Array.isArray(content)){for(const line of content){const p=doc.createElement('p');p.textContent=line;output.append(p);}}
+  else output.textContent=content;
+ };
+ controls.forEach(el=>{el.value='';el.addEventListener('input',render)});
+ root.querySelector('[data-availability-example]').addEventListener('click',()=>{const example={total:'6',paired:'3',full:'6',matched:'3',augmented:'4'};controls.forEach(el=>el.value=example[el.dataset.availabilityInput]);render();});
+ root.querySelector('[data-availability-reset]').addEventListener('click',()=>{controls.forEach(el=>el.value='');render();controls[0]?.focus();});
+ render();const observer=new MutationObserver(render);observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});return ()=>observer.disconnect();
+}
 if(typeof document!=='undefined'){
  const root=document.querySelector('[data-testid="study-design-tool"]');
  if(root)mount(root);
+ const availability=document.querySelector('[data-testid="availability-review"]');
+ if(availability)mountAvailability(availability);
 }
