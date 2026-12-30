@@ -210,13 +210,13 @@ class Omics2PKPagesTests(unittest.TestCase):
     def test_practice_feedback_is_bilingual_scoped_and_preserves_worked_answers(self):
         html=(self.root/"practice/index.html").read_text(encoding="utf-8")
         self.assertIn('assets/practice.mjs',html)
-        self.assertEqual(html.count('data-practice-case="'),7)
-        self.assertEqual(html.count('data-practice-choice="'),21)
-        self.assertEqual(html.count('hidden data-practice-feedback="'),21)
-        self.assertEqual(html.count('class="practice-reset"'),7)
-        self.assertEqual(html.count('data-fr="Voir la correction"'),7)
-        self.assertEqual(html.count('class="practice-feedback" role="status"'),8)
-        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage","nested-tuning","weighted-tuning"):
+        self.assertEqual(html.count('data-practice-case="'),8)
+        self.assertEqual(html.count('data-practice-choice="'),24)
+        self.assertEqual(html.count('hidden data-practice-feedback="'),24)
+        self.assertEqual(html.count('class="practice-reset"'),8)
+        self.assertEqual(html.count('data-fr="Voir la correction"'),8)
+        self.assertEqual(html.count('class="practice-feedback" role="status"'),9)
+        for key in ("endpoint","gain","paired-gain","paired-bootstrap","leakage","nested-tuning","weighted-tuning","availability"):
             self.assertIn('data-practice-case="'+key+'"',html)
             self.assertIn('id="practice-'+key+'-prompt"',html)
         self.assertTrue((self.root/"assets/practice.mjs").is_file())
@@ -244,6 +244,19 @@ class Omics2PKPagesTests(unittest.TestCase):
         card=practice.split('data-practice-case="leakage"',1)[1].split('</section>',1)[0]
         self.assertEqual(card.count('data-leakage-figure='),4)
         self.assertEqual(card.count('data-leakage-figure="train"'),2)
+
+    def test_matched_availability_reverses_naive_gain(self):
+        rows = self.module.matched_availability_rows()
+        self.assertEqual(len(rows), 6)
+        self.assertEqual([r[2] for r in rows], [3,4,5,None,None,None])
+        full, matched, augmented = self.module.matched_availability_metrics()
+        self.assertEqual((full,matched,augmented),(6,3,4))
+        self.assertEqual((augmented-full,augmented-matched),(-2,1))
+        html = (self.root/"practice/index.html").read_text(encoding="utf-8")
+        card = html.split('data-practice-case="availability"',1)[1].split('</section>',1)[0]
+        self.assertEqual(card.count('data-availability-figure'),4)
+        self.assertEqual(card.count('data-augmented=""'),3)
+        self.assertIn('practice/#availability',(self.root/"guide/index.html").read_text(encoding="utf-8"))
 
     def test_weighted_tuning_reverses_selection_without_external_data(self):
         rows=self.module.weighted_tuning_rows()
